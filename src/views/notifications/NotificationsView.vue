@@ -5,7 +5,7 @@
       <div>
         <h1 class="page-title">Notifications</h1>
         <p class="text-slate-500 text-sm mt-0.5">
-          <span v-if="unreadCount > 0" class="text-blue-600 font-semibold">{{ unreadCount }} unread</span>
+          <span v-if="notifStore.unreadCount > 0" class="text-blue-600 font-semibold">{{ notifStore.unreadCount }} unread</span>
           <span v-else class="text-slate-400">All caught up</span>
         </p>
       </div>
@@ -16,7 +16,7 @@
           <i class="pi pi-filter text-xs" />
           {{ showUnreadOnly ? 'Unread only' : 'All' }}
         </button>
-        <button v-if="unreadCount > 0"
+        <button v-if="notifStore.unreadCount > 0"
                 @click="markAllRead"
                 class="flex items-center gap-2 px-3 py-2 rounded-lg bg-slate-100 text-slate-600 hover:bg-slate-200 text-sm font-medium transition-all">
           <i class="pi pi-check-square text-xs" />
@@ -114,14 +114,15 @@
 import { ref, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { notificationApi } from '@/api/notifications'
+import { useNotificationStore } from '@/stores/notifications'
 import type { NotificationResponse, NotificationType, NotificationSeverity } from '@/types'
 import Paginator from 'primevue/paginator'
 
 const router         = useRouter()
+const notifStore     = useNotificationStore()
 const items          = ref<NotificationResponse[]>([])
 const loading        = ref(false)
 const total          = ref(0)
-const unreadCount    = ref(0)
 const pageSize       = 20
 const showUnreadOnly = ref(false)
 
@@ -163,7 +164,7 @@ async function handleClick(n: NotificationResponse) {
   if (!n.read) {
     await notificationApi.markRead(n.id)
     n.read = true
-    unreadCount.value = Math.max(0, unreadCount.value - 1)
+    notifStore.decrement()
   }
   router.push(target)
 }
@@ -173,26 +174,24 @@ async function handleClick(n: NotificationResponse) {
 async function load(p = 0) {
   loading.value = true
   try {
-    const [res, cnt] = await Promise.all([
-      notificationApi.list({ page: p, size: pageSize, unreadOnly: showUnreadOnly.value }),
-      notificationApi.unreadCount()
-    ])
-    items.value       = res.data.data.content
-    total.value       = res.data.data.totalElements
-    unreadCount.value = cnt.data.data
+    const res = await notificationApi.list({ page: p, size: pageSize, unreadOnly: showUnreadOnly.value })
+    items.value = res.data.data.content
+    total.value = res.data.data.totalElements
+    await notifStore.fetchCount()   // sync with server truth
   } finally { loading.value = false }
 }
 
 async function markRead(id: string) {
   await notificationApi.markRead(id)
   const n = items.value.find(x => x.id === id)
-  if (n) { n.read = true; unreadCount.value = Math.max(0, unreadCount.value - 1) }
+  if (n && !n.read) { n.read = true; notifStore.decrement() }
 }
 
 async function markAllRead() {
   await notificationApi.markAllRead()
+  const wasUnread = items.value.filter(n => !n.read).length
   items.value.forEach(n => { n.read = true })
-  unreadCount.value = 0
+  notifStore.decrement(wasUnread)
 }
 
 // ── Helpers ────────────────────────────────────────────────────────────────

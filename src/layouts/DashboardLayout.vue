@@ -72,11 +72,11 @@
             </Transition>
 
             <!-- Unread badge -->
-            <span v-if="item.badge && unreadNotifications > 0 && sidebarOpen"
+            <span v-if="item.badge && notifStore.unreadCount > 0 && sidebarOpen"
                   class="bg-red-500 text-white text-xs rounded-full min-w-[18px] h-[18px] flex items-center justify-center px-1 font-bold">
-              {{ unreadNotifications > 9 ? '9+' : unreadNotifications }}
+              {{ notifStore.unreadCount > 9 ? '9+' : notifStore.unreadCount }}
             </span>
-            <span v-if="item.badge && unreadNotifications > 0 && !sidebarOpen"
+            <span v-if="item.badge && notifStore.unreadCount > 0 && !sidebarOpen"
                   class="absolute top-1.5 right-1.5 w-2 h-2 bg-red-500 rounded-full" />
           </RouterLink>
         </template>
@@ -128,7 +128,7 @@
             class="relative w-9 h-9 rounded-lg flex items-center justify-center text-slate-500 hover:bg-slate-100 hover:text-slate-700 transition-colors"
           >
             <i class="pi pi-bell text-sm" />
-            <span v-if="unreadNotifications > 0"
+            <span v-if="notifStore.unreadCount > 0"
                   class="absolute top-1.5 right-1.5 w-2 h-2 bg-red-500 rounded-full border-2 border-white" />
           </RouterLink>
 
@@ -164,7 +164,7 @@
 import { computed, ref, onMounted, onUnmounted, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useAuthStore } from '@/stores/auth'
-import { notificationApi } from '@/api/notifications'
+import { useNotificationStore } from '@/stores/notifications'
 
 const route  = useRoute()
 const router = useRouter()
@@ -184,31 +184,27 @@ function checkMobile() {
   }
 }
 
+const notifStore          = useNotificationStore()
+const unreadNotifications = notifStore
+
+let notifInterval = 0
+
 onMounted(() => {
   checkMobile()
   window.addEventListener('resize', checkMobile)
-  loadNotifications()
+  notifStore.fetchCount()
+  notifInterval = window.setInterval(() => notifStore.fetchCount(), 60_000)
 })
 
 onUnmounted(() => {
   window.removeEventListener('resize', checkMobile)
+  clearInterval(notifInterval)
 })
 
 // Close sidebar on route change (mobile)
 watch(() => route.path, () => {
   if (isMobile.value) sidebarOpen.value = false
 })
-
-// ── Notifications ────────────────────────────────────────────────────────────
-
-const unreadNotifications = ref(0)
-
-async function loadNotifications() {
-  try {
-    const res = await notificationApi.unreadCount()
-    unreadNotifications.value = res.data.data
-  } catch { /* ignore */ }
-}
 
 // ── Navigation ───────────────────────────────────────────────────────────────
 

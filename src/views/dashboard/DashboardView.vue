@@ -227,7 +227,7 @@
         <QuickNav to="/payments"      icon="pi-credit-card"  label="All Payments"  color="blue"   :count="metrics.totalPaymentsAllTime" />
         <QuickNav to="/settlements"   icon="pi-money-bill"   label="Settlements"   color="green"  count="" />
         <QuickNav to="/disputes"      icon="pi-shield"       label="Disputes"      color="orange" :count="metrics.activeDisputes" />
-        <QuickNav to="/notifications" icon="pi-bell"         label="Notifications" color="violet" :count="unreadCount" />
+        <QuickNav to="/notifications" icon="pi-bell"         label="Notifications" color="violet" :count="notifStore.unreadCount" />
       </div>
 
 
@@ -239,13 +239,13 @@
 import { ref, computed, onMounted, onUnmounted, defineComponent, h } from 'vue'
 import { RouterLink, useRouter } from 'vue-router'
 import { metricsApi } from '@/api/metrics'
-import { notificationApi } from '@/api/notifications'
+import { useNotificationStore } from '@/stores/notifications'
 import type { DashboardMetrics } from '@/types'
 
 const router       = useRouter()
+const notifStore   = useNotificationStore()
 const metrics      = ref<DashboardMetrics | null>(null)
 const loading      = ref(false)
-const unreadCount  = ref(0)
 const lastUpdated  = ref<Date | null>(null)
 let   refreshTimer = 0
 
@@ -285,9 +285,11 @@ const todayStatuses = computed(() => {
 async function load() {
   loading.value = true
   try {
-    const [m, n] = await Promise.all([metricsApi.dashboard(), notificationApi.unreadCount()])
+    const [m] = await Promise.all([
+      metricsApi.dashboard(),
+      notifStore.fetchCount()
+    ])
     metrics.value     = m.data.data
-    unreadCount.value = n.data.data
     lastUpdated.value = new Date()
   } finally { loading.value = false }
 }
