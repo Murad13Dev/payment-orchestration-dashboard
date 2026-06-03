@@ -1,0 +1,149 @@
+<template>
+  <div>
+    <div class="flex items-center justify-between mb-6">
+      <div>
+        <h1 class="text-2xl font-bold text-slate-800">Providers</h1>
+        <p class="text-slate-500 text-sm mt-0.5">{{ total }} providers total</p>
+      </div>
+      <Button label="Create Provider" icon="pi pi-plus" @click="openCreate" />
+    </div>
+
+    <div class="flex gap-3 mb-4">
+      <Select v-model="typeFilter" :options="typeOptions" option-label="label" option-value="value"
+              placeholder="All types" class="w-44" @change="load(0)" />
+      <Select v-model="statusFilter" :options="statusOptions" option-label="label" option-value="value"
+              placeholder="All statuses" class="w-44" @change="load(0)" />
+      <Button icon="pi pi-refresh" text @click="load(0)" />
+    </div>
+
+    <div class="bg-white rounded-xl border border-slate-200 overflow-hidden">
+      <DataTable :value="items" :loading="loading" :rows="pageSize" :total-records="total"
+                 lazy paginator @page="onPage">
+        <Column field="name" header="Name" />
+        <Column field="providerType" header="Type" style="width: 120px">
+          <template #body="{ data }">
+            <Tag :value="data.providerType" severity="info" />
+          </template>
+        </Column>
+        <Column field="country" header="Country" style="width: 80px" />
+        <Column field="contactEmail" header="Email" />
+        <Column header="Status" style="width: 110px">
+          <template #body="{ data }">
+            <Tag :value="data.status" :severity="data.status === 'ACTIVE' ? 'success' : 'danger'" />
+          </template>
+        </Column>
+        <Column header="Actions" style="width: 80px">
+          <template #body="{ data }">
+            <Button :icon="data.status === 'ACTIVE' ? 'pi pi-ban' : 'pi pi-check'"
+                    :severity="data.status === 'ACTIVE' ? 'danger' : 'success'"
+                    text rounded size="small" @click="toggleStatus(data)" />
+          </template>
+        </Column>
+        <template #empty><div class="text-center py-12 text-slate-400">No providers found</div></template>
+      </DataTable>
+    </div>
+
+    <Dialog v-model:visible="showCreate" header="Create Provider" :modal="true" :style="{ width: '480px' }">
+      <form class="space-y-4 pt-2" @submit.prevent="handleCreate">
+        <div class="grid grid-cols-2 gap-4">
+          <div class="col-span-2 flex flex-col gap-1.5">
+            <label class="text-sm font-medium text-slate-700">Company Name *</label>
+            <InputText v-model="form.name" required />
+          </div>
+          <div class="flex flex-col gap-1.5">
+            <label class="text-sm font-medium text-slate-700">Country * (ISO 2)</label>
+            <InputText v-model="form.country" maxlength="2" required />
+          </div>
+          <div class="flex flex-col gap-1.5">
+            <label class="text-sm font-medium text-slate-700">Provider Type *</label>
+            <Select v-model="form.providerType" :options="typeOptions" option-label="label" option-value="value" required />
+          </div>
+          <div class="col-span-2 flex flex-col gap-1.5">
+            <label class="text-sm font-medium text-slate-700">Contact Email *</label>
+            <InputText v-model="form.contactEmail" type="email" required />
+          </div>
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <Button label="Cancel" severity="secondary" text @click="showCreate = false" />
+          <Button label="Create" type="submit" :loading="saving" />
+        </div>
+      </form>
+    </Dialog>
+  </div>
+</template>
+
+<script setup lang="ts">
+import { ref, reactive, onMounted } from 'vue'
+import { useToast } from 'primevue/usetoast'
+import { providerApi } from '@/api/providers'
+import type { ProviderResponse } from '@/types'
+import DataTable from 'primevue/datatable'
+import Column from 'primevue/column'
+import Button from 'primevue/button'
+import InputText from 'primevue/inputtext'
+import Select from 'primevue/select'
+import Dialog from 'primevue/dialog'
+import Tag from 'primevue/tag'
+
+const toast  = useToast()
+const items  = ref<ProviderResponse[]>([])
+const total  = ref(0)
+const loading= ref(false)
+const saving = ref(false)
+const showCreate = ref(false)
+const page   = ref(0)
+const pageSize = ref(20)
+const statusFilter = ref<string|null>(null)
+const typeFilter   = ref<string|null>(null)
+
+const statusOptions = [{ label: 'Active', value: 'ACTIVE' }, { label: 'Disabled', value: 'DISABLED' }]
+const typeOptions   = [
+  { label: 'Bank',        value: 'BANK'        },
+  { label: 'PSP',         value: 'PSP'         },
+  { label: 'Aggregator',  value: 'AGGREGATOR'  },
+  { label: 'Wallet',      value: 'WALLET'      }
+]
+
+const form = reactive({ name: '', country: '', contactEmail: '', providerType: '' as any })
+
+async function load(p = page.value) {
+  page.value = p
+  loading.value = true
+  try {
+    const { data } = await providerApi.list({
+      page: p, size: pageSize.value,
+      status: statusFilter.value || undefined,
+      type:   typeFilter.value   || undefined
+    })
+    items.value = data.data.content
+    total.value = data.data.totalElements
+  } finally { loading.value = false }
+}
+
+function onPage(e: any) { pageSize.value = e.rows; load(e.page) }
+
+function openCreate() {
+  Object.assign(form, { name: '', country: '', contactEmail: '', providerType: '' })
+  showCreate.value = true
+}
+
+async function handleCreate() {
+  saving.value = true
+  try {
+    await providerApi.create({ name: form.name, country: form.country.toUpperCase(), contactEmail: form.contactEmail, providerType: form.providerType })
+    showCreate.value = false
+    toast.add({ severity: 'success', summary: 'Provider created', life: 3000 })
+    load(0)
+  } catch (e: any) {
+    toast.add({ severity: 'error', summary: e?.response?.data?.message ?? 'Error', life: 4000 })
+  } finally { saving.value = false }
+}
+
+async function toggleStatus(p: ProviderResponse) {
+  const next = p.status === 'ACTIVE' ? 'DISABLED' : 'ACTIVE'
+  await providerApi.updateStatus(p.id, next)
+  p.status = next
+}
+
+onMounted(() => load())
+</script>
