@@ -30,12 +30,76 @@ export interface AuthResponse {
   expiresIn?: number   // 3600s — no refresh token in v1
 }
 
-// ── Business Entity ───────────────────────────────────────────────────────────
+// ── Business Entity (unified) ─────────────────────────────────────────────────
 
+export type EntityType = 'MERCHANT' | 'PROVIDER'
 export type RegistrationFlow = 'INDIVIDUAL' | 'CORPORATE' | 'SOLE_PROPRIETOR' | 'PARTNERSHIP'
 export type BusinessEntityStatus = 'ACTIVE' | 'INACTIVE' | 'DISABLED'
 
-// ── Merchant ──────────────────────────────────────────────────────────────────
+export interface BusinessEntityResponse {
+  id: string
+  entityType: EntityType
+  merchantId?: string
+  providerId?: string
+  name: string
+  registrationFlow?: RegistrationFlow
+  registryName?: string
+  registrationDate?: string
+  country?: string
+  registeredAddress?: string
+  businessEmail?: string
+  contactEmail?: string
+  contactPhone?: string
+  baseCurrency?: string
+  status: BusinessEntityStatus
+  // Merchant-specific
+  websiteUrl?: string
+  mcc?: string
+  // Provider-specific
+  providerType?: ProviderType
+  providerBrand?: string
+  createdAt: string
+  updatedAt: string
+}
+
+export interface CreateBusinessEntityRequest {
+  entityType: EntityType
+  name: string
+  registrationFlow: RegistrationFlow
+  registryName: string
+  registrationDate?: string
+  country?: string
+  registeredAddress?: string
+  businessEmail?: string
+  contactEmail?: string
+  contactPhone?: string
+  baseCurrency?: string
+  // Merchant-specific
+  websiteUrl?: string
+  mcc?: string
+  // Provider-specific
+  providerType?: ProviderType
+  providerBrand?: string
+}
+
+export interface UpdateBusinessEntityRequest {
+  name: string
+  registrationFlow?: RegistrationFlow
+  registryName?: string
+  registrationDate?: string
+  country?: string
+  registeredAddress?: string
+  businessEmail?: string
+  contactEmail?: string
+  contactPhone?: string
+  baseCurrency?: string
+  websiteUrl?: string
+  mcc?: string
+  providerType?: ProviderType
+  providerBrand?: string
+}
+
+// ── Merchant (kept for backward compat with shop FK display) ──────────────────
 
 export interface MerchantResponse {
   id: string; businessEntityId: string; name: string

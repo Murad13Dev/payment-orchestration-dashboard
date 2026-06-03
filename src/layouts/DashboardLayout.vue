@@ -40,13 +40,10 @@
 
     <!-- Main -->
     <div class="flex-1 flex flex-col min-w-0 overflow-hidden">
-      <!-- Top bar -->
       <header class="bg-white border-b border-slate-200 px-6 py-3 flex items-center justify-between flex-shrink-0">
         <h2 class="text-slate-600 text-sm font-medium">{{ pageTitle }}</h2>
         <span class="text-xs text-slate-400">admin@payment.com</span>
       </header>
-
-      <!-- Content -->
       <main class="flex-1 overflow-y-auto p-6">
         <RouterView />
       </main>
@@ -64,27 +61,25 @@ const router = useRouter()
 const auth   = useAuthStore()
 
 const navItems = [
-  { to: '/merchants',  icon: 'pi-building',    label: 'Merchants'   },
-  { to: '/providers',  icon: 'pi-server',       label: 'Providers'   },
-  { to: '/terminals',  icon: 'pi-tablet',       label: 'Terminals'   },
-  { to: '/shops',      icon: 'pi-shopping-bag', label: 'Shops'       },
-  { to: '/audit-logs', icon: 'pi-history',      label: 'Audit Logs'  }
+  { to: '/business-entities', icon: 'pi-briefcase',    label: 'Business Entities' },
+  { to: '/terminals',         icon: 'pi-tablet',        label: 'Terminals'         },
+  { to: '/shops',             icon: 'pi-shopping-bag',  label: 'Shops'             },
+  { to: '/audit-logs',        icon: 'pi-history',       label: 'Audit Logs'        }
 ]
 
 const pageTitle = computed(() => {
   const labels: Record<string, string> = {
-    merchants: 'Merchants',
-    providers: 'Providers',
-    terminals: 'PSP Terminals',
-    shops: 'Shops',
-    'shop-detail': 'Shop Detail',
-    'audit-logs': 'Audit Logs'
+    'business-entities': 'Business Entities',
+    terminals:           'PSP Terminals',
+    shops:               'Shops',
+    'shop-detail':       'Shop Detail',
+    'audit-logs':        'Audit Logs'
   }
   return labels[route.name as string] ?? ''
 })
 
 async function handleLogout() {
-  await auth.logout()
+  auth.logout()
   router.push('/login')
 }
 </script>

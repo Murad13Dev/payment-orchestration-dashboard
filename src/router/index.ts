@@ -26,17 +26,20 @@ const router = createRouter({
       component: () => import('@/layouts/DashboardLayout.vue'),
       meta: { requiresAuth: true },
       children: [
-        { path: '', redirect: '/merchants' },
-        { path: 'merchants',  name: 'merchants',  component: () => import('@/views/merchants/MerchantsView.vue') },
-        { path: 'providers',  name: 'providers',  component: () => import('@/views/providers/ProvidersView.vue') },
-        { path: 'terminals',  name: 'terminals',  component: () => import('@/views/terminals/TerminalsView.vue') },
-        { path: 'shops',      name: 'shops',      component: () => import('@/views/shops/ShopsView.vue') },
-        { path: 'shops/:id',  name: 'shop-detail',component: () => import('@/views/shops/ShopDetailView.vue') },
-        { path: 'audit-logs', name: 'audit-logs', component: () => import('@/views/audit-logs/AuditLogsView.vue') }
+        { path: '', redirect: '/business-entities' },
+        {
+          path: 'business-entities',
+          name: 'business-entities',
+          component: () => import('@/views/business-entities/BusinessEntitiesView.vue')
+        },
+        { path: 'terminals',  name: 'terminals',   component: () => import('@/views/terminals/TerminalsView.vue') },
+        { path: 'shops',      name: 'shops',        component: () => import('@/views/shops/ShopsView.vue') },
+        { path: 'shops/:id',  name: 'shop-detail',  component: () => import('@/views/shops/ShopDetailView.vue') },
+        { path: 'audit-logs', name: 'audit-logs',   component: () => import('@/views/audit-logs/AuditLogsView.vue') }
       ]
     },
 
-    { path: '/:pathMatch(.*)*', redirect: '/merchants' }
+    { path: '/:pathMatch(.*)*', redirect: '/business-entities' }
   ]
 })
 
@@ -46,7 +49,7 @@ router.beforeEach(to => {
     return { name: 'login' }
   }
   if ((to.name === 'login' || to.name === '2fa') && auth.isAuthenticated) {
-    return { name: 'merchants' }
+    return { name: 'business-entities' }
   }
 })
 
