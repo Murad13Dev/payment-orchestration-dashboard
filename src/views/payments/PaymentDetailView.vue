@@ -142,18 +142,21 @@ const refunds  = ref<RefundResponse[]>([])
 
 onMounted(async () => {
   try {
-    const [p, a, e, f, r] = await Promise.all([
+    const results = await Promise.allSettled([
       paymentApi.getById(id),
       paymentApi.getAttempts(id),
       paymentApi.getEvents(id),
       paymentApi.getFees(id),
       paymentApi.getRefunds(id)
     ])
-    payment.value  = p.data.data
-    attempts.value = a.data.data
-    events.value   = e.data.data
-    fees.value     = Array.isArray(f.data.data) ? f.data.data : (f.data.data as any)?.content ?? []
-    refunds.value  = r.data.data
+    if (results[0].status === 'fulfilled') payment.value  = results[0].value.data.data
+    if (results[1].status === 'fulfilled') attempts.value = results[1].value.data.data ?? []
+    if (results[2].status === 'fulfilled') events.value   = results[2].value.data.data ?? []
+    if (results[3].status === 'fulfilled') {
+      const fd = results[3].value.data.data
+      fees.value = Array.isArray(fd) ? fd : (fd as any)?.content ?? []
+    }
+    if (results[4].status === 'fulfilled') refunds.value  = results[4].value.data.data ?? []
   } finally { loading.value = false }
 })
 

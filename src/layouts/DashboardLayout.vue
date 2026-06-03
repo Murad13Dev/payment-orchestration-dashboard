@@ -148,9 +148,11 @@
       <!-- Page content -->
       <main class="flex-1 overflow-y-auto">
         <div class="p-4 lg:p-6 max-w-screen-2xl mx-auto">
-          <Transition name="slide-up" mode="out-in">
-            <RouterView :key="route.fullPath" />
-          </Transition>
+          <RouterView v-slot="{ Component }">
+            <Transition name="slide-up" mode="out-in">
+              <component :is="Component" :key="route.fullPath" />
+            </Transition>
+          </RouterView>
         </div>
       </main>
     </div>

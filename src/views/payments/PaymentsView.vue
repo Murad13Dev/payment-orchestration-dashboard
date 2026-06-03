@@ -166,19 +166,21 @@ import { ref, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { paymentApi } from '@/api/payments'
 import type { PaymentResponse, PaymentStatus } from '@/types'
+import { useRoute } from 'vue-router'
 import DataTable from 'primevue/datatable'
 import Column from 'primevue/column'
 import InputText from 'primevue/inputtext'
 import Select from 'primevue/select'
 
 const router      = useRouter()
+const route       = useRoute()
 const items        = ref<PaymentResponse[]>([])
 const loading      = ref(false)
 const total        = ref(0)
 const page         = ref(0)
 const pageSize     = 20
-const statusFilter = ref<PaymentStatus | null>(null)
-const shopIdFilter = ref('')
+const statusFilter = ref<PaymentStatus | null>((route.query.status as PaymentStatus) || null)
+const shopIdFilter = ref((route.query.shopId as string) || '')
 const currencyFilter = ref('')
 
 const statusOptions = [
