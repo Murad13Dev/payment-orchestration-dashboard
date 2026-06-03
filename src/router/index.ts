@@ -26,16 +26,22 @@ const router = createRouter({
       component: () => import('@/layouts/DashboardLayout.vue'),
       meta: { requiresAuth: true },
       children: [
-        { path: '', redirect: '/business-entities' },
-        {
-          path: 'business-entities',
-          name: 'business-entities',
-          component: () => import('@/views/business-entities/BusinessEntitiesView.vue')
-        },
-        { path: 'terminals',  name: 'terminals',   component: () => import('@/views/terminals/TerminalsView.vue') },
-        { path: 'shops',      name: 'shops',        component: () => import('@/views/shops/ShopsView.vue') },
-        { path: 'shops/:id',  name: 'shop-detail',  component: () => import('@/views/shops/ShopDetailView.vue') },
-        { path: 'audit-logs', name: 'audit-logs',   component: () => import('@/views/audit-logs/AuditLogsView.vue') }
+        { path: '', redirect: '/dashboard' },
+        { path: 'dashboard',          name: 'dashboard',          component: () => import('@/views/dashboard/DashboardView.vue') },
+        { path: 'business-entities',  name: 'business-entities',  component: () => import('@/views/business-entities/BusinessEntitiesView.vue') },
+        { path: 'terminals',          name: 'terminals',          component: () => import('@/views/terminals/TerminalsView.vue') },
+        { path: 'shops',              name: 'shops',              component: () => import('@/views/shops/ShopsView.vue') },
+        { path: 'shops/:id',          name: 'shop-detail',        component: () => import('@/views/shops/ShopDetailView.vue') },
+        { path: 'audit-logs',         name: 'audit-logs',         component: () => import('@/views/audit-logs/AuditLogsView.vue') },
+        // V2+ pages
+        { path: 'payments',           name: 'payments',           component: () => import('@/views/payments/PaymentsView.vue') },
+        { path: 'payments/:id',       name: 'payment-detail',     component: () => import('@/views/payments/PaymentDetailView.vue') },
+        { path: 'settlements',        name: 'settlements',        component: () => import('@/views/settlements/SettlementsView.vue') },
+        { path: 'reconciliation',     name: 'reconciliation',     component: () => import('@/views/reconciliation/ReconciliationView.vue') },
+        { path: 'reports',            name: 'reports',            component: () => import('@/views/reports/ReportsView.vue') },
+        { path: 'risk',               name: 'risk',               component: () => import('@/views/risk/RiskView.vue') },
+        { path: 'disputes',           name: 'disputes',           component: () => import('@/views/disputes/DisputesView.vue') },
+        { path: 'notifications',      name: 'notifications',      component: () => import('@/views/notifications/NotificationsView.vue') }
       ]
     },
 

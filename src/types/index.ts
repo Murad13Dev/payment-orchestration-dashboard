@@ -280,3 +280,134 @@ export interface AuditLogResponse {
   entityType: AuditEntityType; entityId: string; action: AuditAction
   description?: string; changes?: string; ipAddress?: string; createdAt: string
 }
+
+// ── Payments ──────────────────────────────────────────────────────────────────
+
+export type PaymentStatus =
+  | 'CREATED' | 'PENDING' | 'IN_PROGRESS' | 'AUTHORIZED'
+  | 'SUCCEEDED' | 'FAILED' | 'DECLINED' | 'CANCELLED' | 'EXPIRED'
+  | 'REFUNDED' | 'PARTIALLY_REFUNDED'
+
+export type AttemptStatus = 'PENDING' | 'PROCESSING' | 'SUCCEEDED' | 'FAILED' | 'DECLINED' | 'TIMEOUT' | 'ERROR'
+export type RiskDecision = 'ALLOW' | 'REVIEW' | 'REQUIRE_3DS' | 'BLOCK'
+
+export interface PaymentResponse {
+  id: string; merchantOrderId: string; shopId: string; shopName?: string
+  amount: number; currency: string; status: PaymentStatus; type: string
+  paymentMethod?: string; description?: string; returnUrl?: string
+  selectedConnectorId?: string; selectedTerminalId?: string
+  routingGroup?: string; riskDecision?: RiskDecision
+  customerIp?: string; customerCountry?: string
+  createdAt: string; updatedAt: string
+}
+
+export interface PaymentAttemptResponse {
+  id: string; paymentId: string; connectorId?: string; terminalId?: string
+  providerCode?: string; attemptNumber: number; status: AttemptStatus
+  providerPaymentRef?: string; providerStatus?: string
+  errorCode?: string; errorMessage?: string
+  startedAt?: string; endedAt?: string; createdAt: string
+}
+
+export interface PaymentEventResponse {
+  id: string; paymentId: string; eventType: string
+  oldStatus?: PaymentStatus; newStatus?: PaymentStatus; actor: string; createdAt: string
+}
+
+export interface PaymentFeeResponse {
+  id: string; referenceId: string; feeType: string
+  grossAmount: number; feeAmount: number; netAmount: number
+  feePercent?: number; currency: string; createdAt: string
+}
+
+// ── Refunds ───────────────────────────────────────────────────────────────────
+
+export type RefundStatus = 'CREATED' | 'PENDING' | 'SUCCEEDED' | 'FAILED'
+
+export interface RefundResponse {
+  refundId: string; paymentId: string; amount: number; currency: string
+  status: RefundStatus; reason?: string; createdAt: string
+}
+
+// ── Withdrawals ───────────────────────────────────────────────────────────────
+
+export type WithdrawalStatus = 'CREATED' | 'PENDING' | 'IN_PROGRESS' | 'SUCCEEDED' | 'FAILED'
+
+export interface WithdrawalResponse {
+  withdrawalId: string; merchantWithdrawalId: string; amount: number; currency: string
+  status: WithdrawalStatus; description?: string; createdAt: string
+}
+
+// ── Settlements ───────────────────────────────────────────────────────────────
+
+export type SettlementStatus = 'DRAFT' | 'CONFIRMED' | 'PAID' | 'CANCELLED'
+
+export interface SettlementResponse {
+  id: string; shopId: string; currency: string; status: SettlementStatus
+  periodFrom: string; periodTo: string
+  totalGrossAmount: number; totalFees: number; totalRefunds: number; netAmount: number
+  paymentCount: number; notes?: string; confirmedAt?: string; paidAt?: string; createdAt: string
+}
+
+// ── Reconciliation ────────────────────────────────────────────────────────────
+
+export type ReconciliationImportStatus = 'UPLOADED' | 'PROCESSING' | 'COMPLETED' | 'FAILED'
+export type MatchStatus = 'MATCHED' | 'AMOUNT_MISMATCH' | 'STATUS_MISMATCH' | 'MISSING_INTERNAL' | 'MISSING_PROVIDER'
+export type ReviewStatus = 'PENDING' | 'REVIEWED' | 'IGNORED'
+
+export interface ReconciliationImportResponse {
+  id: string; providerCode: string; fileName: string; status: ReconciliationImportStatus
+  periodFrom?: string; periodTo?: string
+  totalRecords: number; matchedCount: number; mismatchCount: number
+  missingInternalCount: number; missingProviderCount: number
+  errorMessage?: string; createdAt: string; completedAt?: string
+}
+
+export interface ReconciliationItemResponse {
+  id: string; providerRef?: string; providerAmount?: number
+  providerCurrency?: string; providerStatus?: string
+  internalPaymentId?: string; internalAmount?: number; internalStatus?: string
+  matchStatus: MatchStatus; reviewStatus: ReviewStatus; notes?: string; createdAt: string
+}
+
+// ── Risk ──────────────────────────────────────────────────────────────────────
+
+export interface BlockedEmail { id: string; email: string; shopId?: string; reason?: string; createdAt: string }
+export interface BlockedCountry { id: string; countryCode: string; reason?: string; createdAt: string }
+export interface VelocityLimit {
+  id: string; shopId?: string; dimension: 'EMAIL' | 'IP'
+  maxAttempts: number; windowMinutes: number; riskDecision: RiskDecision
+  isActive: boolean; createdAt: string
+}
+
+// ── Disputes ──────────────────────────────────────────────────────────────────
+
+export type DisputeStatus = 'OPEN' | 'EVIDENCE_REQUIRED' | 'UNDER_REVIEW' | 'WON' | 'LOST' | 'CLOSED'
+
+export interface DisputeResponse {
+  id: string; paymentId: string; shopId: string; providerCode?: string
+  providerDisputeRef?: string; status: DisputeStatus; reason?: string
+  amount: number; currency: string; dueDate?: string; notes?: string
+  createdAt: string; updatedAt: string
+}
+
+// ── Notifications ─────────────────────────────────────────────────────────────
+
+export type NotificationType = 'PROVIDER_DOWN' | 'HIGH_DECLINE_RATE' | 'WEBHOOK_DEAD_LETTER' | 'SETTLEMENT_COMPLETED' | 'RECONCILIATION_MISMATCH'
+export type NotificationSeverity = 'INFO' | 'WARNING' | 'CRITICAL'
+
+export interface NotificationResponse {
+  id: string; type: NotificationType; severity: NotificationSeverity
+  title: string; body?: string; read: boolean; referenceId?: string
+  referenceType?: string; createdAt: string
+}
+
+// ── Dashboard Metrics ─────────────────────────────────────────────────────────
+
+export interface DashboardMetrics {
+  generatedAt: string
+  todayPaymentsByStatus: Record<string, number>
+  todayTotalPayments: number; todaySucceeded: number; todaySuccessRatePct: number
+  totalPaymentsAllTime: number; pendingWebhooks: number; deadLetterWebhooks: number
+  activeDisputes: number; openReconciliationMismatches: number; processingPayments: number
+}
