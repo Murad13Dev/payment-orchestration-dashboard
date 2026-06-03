@@ -92,6 +92,7 @@
 
 <script setup lang="ts">
 import { ref, onMounted } from 'vue'
+import { useRoute } from 'vue-router'
 import { reconciliationApi } from '@/api/reconciliation'
 import type { ReconciliationImportResponse, ReconciliationItemResponse } from '@/types'
 import DataTable from 'primevue/datatable'
@@ -102,12 +103,13 @@ import Dialog from 'primevue/dialog'
 import InputText from 'primevue/inputtext'
 import Select from 'primevue/select'
 
+const route         = useRoute()
 const imports       = ref<ReconciliationImportResponse[]>([])
 const loading       = ref(false)
 const showUpload    = ref(false)
 const uploading     = ref(false)
 const uploadForm    = ref({ providerCode: '', periodFrom: '', periodTo: '', file: null as File | null })
-const selectedImportId = ref<string | null>(null)
+const selectedImportId = ref<string | null>((route.query.importId as string) || null)
 const reconItems    = ref<ReconciliationItemResponse[]>([])
 const itemsLoading  = ref(false)
 const itemTotal     = ref(0)
@@ -168,5 +170,11 @@ function matchSeverity(s: string) {
 function fmt(v: number) { return (v / 100).toFixed(2) }
 function formatDate(d: string) { return new Date(d).toLocaleDateString() }
 
-onMounted(() => load())
+onMounted(async () => {
+  await load()
+  // If arrived via notification link, auto-show items for that import
+  if (selectedImportId.value) {
+    loadItems(0)
+  }
+})
 </script>

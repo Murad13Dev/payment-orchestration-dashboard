@@ -166,6 +166,7 @@ import { ref, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { paymentApi } from '@/api/payments'
 import type { PaymentResponse, PaymentStatus } from '@/types'
+import { watch } from 'vue'
 import { useRoute } from 'vue-router'
 import DataTable from 'primevue/datatable'
 import Column from 'primevue/column'
@@ -231,6 +232,13 @@ function statusChip(s: string) {
   }
   return m[s] ?? { cls: 'bg-slate-100 text-slate-600', dot: 'bg-slate-400' }
 }
+
+// Re-apply filters when URL query changes (e.g. navigating from dashboard or notifications)
+watch(() => route.query, (q) => {
+  statusFilter.value   = (q.status as PaymentStatus) || null
+  shopIdFilter.value   = (q.shopId as string) || ''
+  load(0)
+})
 
 onMounted(() => load(0))
 </script>
