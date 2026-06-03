@@ -6,11 +6,19 @@
         <h1 class="text-2xl font-bold text-slate-900 tracking-tight">Dashboard</h1>
         <p class="text-slate-500 text-sm mt-0.5">{{ greeting }}, Admin · {{ todayStr }}</p>
       </div>
-      <button @click="load"
-              class="flex items-center gap-2 px-3 py-2 rounded-lg text-slate-500 hover:bg-slate-100 text-sm transition-colors">
-        <i :class="['pi pi-refresh text-sm', loading && 'animate-spin']" />
-        Refresh
-      </button>
+      <div class="flex items-center gap-3">
+        <span v-if="lastUpdated" class="text-xs text-slate-400 hidden sm:block">
+          Updated {{ lastUpdated.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) }}
+        </span>
+        <button @click="load" :disabled="loading"
+                :class="['flex items-center gap-2 px-3 py-2 rounded-lg text-sm font-medium transition-all',
+                         loading
+                           ? 'bg-blue-50 text-blue-400 cursor-not-allowed'
+                           : 'bg-white border border-slate-200 text-slate-600 hover:border-blue-300 hover:text-blue-600 shadow-sm']">
+          <i :class="['pi pi-refresh text-sm', loading && 'animate-spin']" />
+          <span class="hidden sm:inline">{{ loading ? 'Refreshing…' : 'Refresh' }}</span>
+        </button>
+      </div>
     </div>
 
     <div v-if="loading && !metrics" class="flex justify-center py-20">
@@ -222,25 +230,24 @@
         <QuickNav to="/notifications" icon="pi-bell"         label="Notifications" color="violet" :count="unreadCount" />
       </div>
 
-      <p class="text-xs text-slate-400 text-right mt-4">
-        Last updated {{ new Date(metrics.generatedAt).toLocaleTimeString() }}
-      </p>
 
     </template>
   </div>
 </template>
 
 <script setup lang="ts">
-import { ref, computed, onMounted, defineComponent, h } from 'vue'
+import { ref, computed, onMounted, onUnmounted, defineComponent, h } from 'vue'
 import { RouterLink, useRouter } from 'vue-router'
 import { metricsApi } from '@/api/metrics'
 import { notificationApi } from '@/api/notifications'
 import type { DashboardMetrics } from '@/types'
 
-const router  = useRouter()
-const metrics = ref<DashboardMetrics | null>(null)
-const loading = ref(false)
-const unreadCount = ref(0)
+const router       = useRouter()
+const metrics      = ref<DashboardMetrics | null>(null)
+const loading      = ref(false)
+const unreadCount  = ref(0)
+const lastUpdated  = ref<Date | null>(null)
+let   refreshTimer = 0
 
 const todayStr = new Date().toLocaleDateString('en-US', { weekday:'long', year:'numeric', month:'long', day:'numeric' })
 const hour     = new Date().getHours()
@@ -279,8 +286,9 @@ async function load() {
   loading.value = true
   try {
     const [m, n] = await Promise.all([metricsApi.dashboard(), notificationApi.unreadCount()])
-    metrics.value = m.data.data
+    metrics.value     = m.data.data
     unreadCount.value = n.data.data
+    lastUpdated.value = new Date()
   } finally { loading.value = false }
 }
 
@@ -306,5 +314,10 @@ const QuickNav = defineComponent({
   }
 })
 
-onMounted(() => load())
+onMounted(() => {
+  load()
+  refreshTimer = window.setInterval(load, 30_000)
+})
+
+onUnmounted(() => clearInterval(refreshTimer))
 </script>

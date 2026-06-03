@@ -96,7 +96,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, defineComponent, h } from 'vue'
+import { ref, defineComponent, h, onMounted } from 'vue'
 import api from '@/api/axios'
 import type { ApiResponse, PageResponse } from '@/types'
 import TabView from 'primevue/tabview'
@@ -109,10 +109,10 @@ import InputText from 'primevue/inputtext'
 
 const activeTab = ref(0)
 
-// Shared filters
+// Shared filters — default to last 30 days so seeded data is visible
 const today  = new Date().toISOString().slice(0,10)
-const monthStart = new Date(new Date().getFullYear(), new Date().getMonth(), 1).toISOString().slice(0,10)
-const from = ref(monthStart)
+const thirtyDaysAgo = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString().slice(0,10)
+const from = ref(thirtyDaysAgo)
 const to   = ref(today)
 
 // Row states
@@ -157,6 +157,14 @@ function pSeverity(s: string) {
   return { SUCCEEDED: 'success', FAILED: 'danger', DECLINED: 'danger', PENDING: 'warn' }[s] ?? 'info'
 }
 function fmtDate(d: string) { return new Date(d).toLocaleDateString() }
+
+// Auto-load the active tab on mount
+onMounted(() => {
+  loadPayments()
+  loadProviderRate()
+  loadMerchantVolume()
+  loadRefunds()
+})
 
 // Inline ReportFilters component
 const ReportFilters = defineComponent({
