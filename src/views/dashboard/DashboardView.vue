@@ -21,7 +21,7 @@
 
     <template v-else-if="metrics">
       <!-- Primary KPIs -->
-      <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
         <KpiCard
           title="Today's Payments"
           :value="metrics.todayTotalPayments"
@@ -62,7 +62,7 @@
       </div>
 
       <!-- Operational health -->
-      <div class="grid grid-cols-2 lg:grid-cols-3 gap-4 mb-6">
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
         <AlertCard
           title="Pending Webhooks"
           :value="metrics.pendingWebhooks"
@@ -86,7 +86,7 @@
         />
       </div>
 
-      <!-- Today's breakdown + recon mismatches -->
+      <!-- Today's breakdown + quick stats -->
       <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
         <!-- Payment status breakdown -->
         <div class="lg:col-span-2 card">

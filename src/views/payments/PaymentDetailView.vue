@@ -13,9 +13,9 @@
     </div>
 
     <!-- Info + tabs -->
-    <div class="grid grid-cols-3 gap-6 mb-6">
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 lg:gap-6 mb-6">
       <!-- Payment info -->
-      <div class="col-span-1 bg-white rounded-xl border border-slate-200 p-5 space-y-3 text-sm">
+      <div class="lg:col-span-1 bg-white rounded-xl border border-slate-200 p-5 space-y-3 text-sm">
         <InfoRow label="Amount" :value="`${(payment.amount / 100).toFixed(2)} ${payment.currency}`" mono />
         <InfoRow label="Type" :value="payment.type" />
         <InfoRow label="Method" :value="payment.paymentMethod || '—'" />
@@ -27,7 +27,7 @@
       </div>
 
       <!-- Right: tabs -->
-      <div class="col-span-2">
+      <div class="lg:col-span-2">
         <TabView>
           <!-- Attempts -->
           <TabPanel header="Attempts">
