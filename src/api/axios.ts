@@ -30,7 +30,10 @@ api.interceptors.response.use(
   async error => {
     const original = error.config
 
-    if (error.response?.status !== 401 || original._retry) {
+    // Auth endpoints (login, 2fa, refresh) must NOT trigger token refresh —
+    // a 401 there means wrong credentials, not an expired session.
+    const isAuthEndpoint = original.url?.includes('/auth/')
+    if (error.response?.status !== 401 || original._retry || isAuthEndpoint) {
       return Promise.reject(error)
     }
 

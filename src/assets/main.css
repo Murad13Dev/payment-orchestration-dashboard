@@ -1,8 +1,13 @@
-@tailwind base;
+/* Skip @tailwind base — it conflicts with PrimeVue component base styles */
 @tailwind components;
 @tailwind utilities;
 
 body {
   font-family: 'Inter', system-ui, sans-serif;
   background-color: #f8fafc;
+  margin: 0;
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
 }
