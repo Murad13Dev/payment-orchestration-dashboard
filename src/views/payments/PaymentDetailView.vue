@@ -152,7 +152,7 @@ onMounted(async () => {
     payment.value  = p.data.data
     attempts.value = a.data.data
     events.value   = e.data.data
-    fees.value     = f.data.data?.content ?? []
+    fees.value     = Array.isArray(f.data.data) ? f.data.data : (f.data.data as any)?.content ?? []
     refunds.value  = r.data.data
   } finally { loading.value = false }
 })
