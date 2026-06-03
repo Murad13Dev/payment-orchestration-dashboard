@@ -5,50 +5,42 @@
       <Button icon="pi pi-arrow-left" text rounded @click="router.push('/shops')" />
       <div class="flex-1">
         <div class="flex items-center gap-3">
-          <h1 class="text-2xl font-bold text-slate-800">{{ shop.name }}</h1>
-          <Tag :value="shop.status" :severity="shop.status === 'ACTIVE' ? 'success' : 'danger'" />
+          <h1 class="text-2xl font-bold text-slate-800">{{ shop.displayName || shop.name }}</h1>
+          <Tag :value="shop.status" :severity="shop.status === 'ACTIVE' ? 'success' : 'warn'" />
         </div>
-        <p class="text-slate-500 text-sm mt-0.5">{{ shop.merchantName }}</p>
+        <p class="text-slate-500 text-sm">{{ shop.merchantName }}</p>
       </div>
+      <Button label="Edit" icon="pi pi-pencil" outlined size="small" @click="showEditDialog = true" />
     </div>
 
-    <!-- Tabs -->
     <Tabs v-model:value="activeTab">
       <TabList>
         <Tab value="0">Basic Info</Tab>
         <Tab value="1">Processing</Tab>
-        <Tab value="2">Checkout</Tab>
+        <Tab value="2">Checkout Settings</Tab>
         <Tab value="3">Connectors</Tab>
         <Tab value="4">Checkout Options</Tab>
         <Tab value="5">API Keys</Tab>
       </TabList>
 
-      <!-- ── Basic Info ─────────────────────────────────────────────────────── -->
       <TabPanels>
-        <TabPanel value="0">
-          <div class="grid grid-cols-2 gap-6 max-w-2xl">
-            <div class="col-span-2 bg-white rounded-xl border border-slate-200 p-5">
-              <h3 class="font-semibold text-slate-700 mb-4">Shop Information</h3>
-              <form class="space-y-4" @submit.prevent="saveShop">
-                <div class="flex flex-col gap-1.5">
-                  <label class="text-sm font-medium text-slate-700">Name</label>
-                  <InputText v-model="editForm.name" />
-                </div>
-                <div class="flex flex-col gap-1.5">
-                  <label class="text-sm font-medium text-slate-700">Description</label>
-                  <InputText v-model="editForm.description" />
-                </div>
-                <div class="flex flex-col gap-1.5">
-                  <label class="text-sm font-medium text-slate-700">URL</label>
-                  <InputText v-model="editForm.url" />
-                </div>
-                <Button label="Save Changes" type="submit" :loading="savingShop" size="small" />
-              </form>
-            </div>
 
-            <div class="col-span-2 bg-white rounded-xl border border-slate-200 p-5">
+        <!-- ── Basic Info ── -->
+        <TabPanel value="0">
+          <div class="max-w-2xl space-y-4">
+            <div class="bg-white rounded-xl border border-slate-200 p-5">
+              <h3 class="font-semibold text-slate-700 mb-4">Shop Information</h3>
+              <div class="grid grid-cols-2 gap-3 text-sm">
+                <div><span class="text-slate-500">Name: </span><span class="font-medium">{{ shop.name }}</span></div>
+                <div><span class="text-slate-500">Display: </span><span class="font-medium">{{ shop.displayName || '—' }}</span></div>
+                <div><span class="text-slate-500">URL: </span><span class="font-medium">{{ shop.url || '—' }}</span></div>
+                <div><span class="text-slate-500">Country: </span><span class="font-medium">{{ shop.addressCountry || '—' }}</span></div>
+                <div><span class="text-slate-500">Return URL: </span><span class="font-medium">{{ shop.returnUrl || '—' }}</span></div>
+                <div><span class="text-slate-500">Webhook: </span><span class="font-medium">{{ shop.webhookUrl || '—' }}</span></div>
+              </div>
+            </div>
+            <div class="bg-white rounded-xl border border-slate-200 p-5">
               <h3 class="font-semibold text-slate-700 mb-2">Signing Key</h3>
-              <p class="text-sm text-slate-500 mb-4">Used to verify webhook callbacks from the payment system.</p>
               <div class="flex items-center gap-3">
                 <code class="flex-1 bg-slate-100 px-3 py-2 rounded-lg text-sm font-mono">{{ shop.signingKeyMasked }}</code>
                 <Button label="Regenerate" icon="pi pi-refresh" severity="danger" outlined size="small"
@@ -58,85 +50,67 @@
           </div>
         </TabPanel>
 
-        <!-- ── Processing Settings ───────────────────────────────────────────── -->
+        <!-- ── Processing ── -->
         <TabPanel value="1">
-          <div class="max-w-2xl bg-white rounded-xl border border-slate-200 p-5" v-if="processing">
+          <div class="max-w-xl bg-white rounded-xl border border-slate-200 p-5" v-if="processing">
             <h3 class="font-semibold text-slate-700 mb-4">Processing Settings</h3>
-            <form class="space-y-4" @submit.prevent="saveProcessing">
-              <div class="grid grid-cols-2 gap-4">
-                <div class="flex flex-col gap-1.5">
-                  <label class="text-sm font-medium text-slate-700">Default Currency</label>
-                  <InputText v-model="processing.defaultCurrency" maxlength="3" />
-                </div>
-                <div class="flex flex-col gap-1.5">
-                  <label class="text-sm font-medium text-slate-700">Capture Mode</label>
-                  <Select v-model="processing.captureMode" :options="captureModes" option-label="label" option-value="value" />
-                </div>
-                <div class="flex flex-col gap-1.5">
-                  <label class="text-sm font-medium text-slate-700">Min Amount</label>
-                  <InputNumber v-model="processing.minAmount" mode="decimal" :min-fraction-digits="2" />
-                </div>
-                <div class="flex flex-col gap-1.5">
-                  <label class="text-sm font-medium text-slate-700">Max Amount</label>
-                  <InputNumber v-model="processing.maxAmount" mode="decimal" :min-fraction-digits="2" />
-                </div>
-                <div class="flex flex-col gap-1.5">
-                  <label class="text-sm font-medium text-slate-700">Retry Attempts</label>
-                  <InputNumber v-model="processing.retryAttempts" :min="1" :max="10" />
-                </div>
-                <div class="flex flex-col gap-1.5">
-                  <label class="text-sm font-medium text-slate-700">Descriptor</label>
-                  <InputText v-model="processing.descriptor" placeholder="My Shop" />
+            <div class="space-y-3">
+              <div v-for="(label, key) in processingFields" :key="key"
+                   class="flex items-start gap-3 p-3 border border-slate-200 rounded-lg">
+                <ToggleSwitch v-model="(processing as any)[key]" @change="saveProcessing" />
+                <div>
+                  <p class="font-medium text-sm">{{ label.title }}</p>
+                  <p class="text-xs text-slate-500">{{ label.desc }}</p>
                 </div>
               </div>
-              <div class="flex gap-6">
-                <label class="flex items-center gap-2 text-sm">
-                  <ToggleSwitch v-model="processing.threeDsEnabled" />
-                  3D Secure
-                </label>
-                <label class="flex items-center gap-2 text-sm">
-                  <ToggleSwitch v-model="processing.retryEnabled" />
-                  Retry on failure
-                </label>
-              </div>
-              <Button label="Save Processing Settings" type="submit" :loading="savingProcessing" size="small" />
-            </form>
+            </div>
           </div>
         </TabPanel>
 
-        <!-- ── Checkout Settings ─────────────────────────────────────────────── -->
+        <!-- ── Checkout Settings ── -->
         <TabPanel value="2">
           <div class="max-w-2xl bg-white rounded-xl border border-slate-200 p-5" v-if="checkout">
             <h3 class="font-semibold text-slate-700 mb-4">Checkout Settings</h3>
-            <form class="space-y-4" @submit.prevent="saveCheckout">
-              <div class="grid grid-cols-2 gap-4">
-                <div class="flex flex-col gap-1.5">
-                  <label class="text-sm font-medium text-slate-700">Default Language</label>
-                  <InputText v-model="checkout.defaultLanguage" maxlength="2" />
-                </div>
-                <div class="flex flex-col gap-1.5">
-                  <label class="text-sm font-medium text-slate-700">Theme Color</label>
-                  <InputText v-model="checkout.themeColor" placeholder="#4A90E2" />
-                </div>
-                <div class="col-span-2 flex flex-col gap-1.5">
-                  <label class="text-sm font-medium text-slate-700">Success URL</label>
-                  <InputText v-model="checkout.successUrl" placeholder="https://..." />
-                </div>
-                <div class="col-span-2 flex flex-col gap-1.5">
-                  <label class="text-sm font-medium text-slate-700">Cancel URL</label>
-                  <InputText v-model="checkout.cancelUrl" placeholder="https://..." />
-                </div>
-                <div class="col-span-2 flex flex-col gap-1.5">
-                  <label class="text-sm font-medium text-slate-700">Webhook URL</label>
-                  <InputText v-model="checkout.webhookUrl" placeholder="https://..." />
+            <form @submit.prevent="saveCheckout">
+              <div class="grid grid-cols-2 gap-3 mb-4">
+                <div v-for="(label, key) in booleanCheckoutFields" :key="key"
+                     class="flex items-center gap-2">
+                  <ToggleSwitch v-model="(checkout as any)[key]" />
+                  <span class="text-sm">{{ label }}</span>
                 </div>
               </div>
-              <Button label="Save Checkout Settings" type="submit" :loading="savingCheckout" size="small" />
+              <div class="grid grid-cols-2 gap-4">
+                <div class="flex flex-col gap-1.5">
+                  <label class="text-sm font-medium text-slate-700">Checkout Timeout (min)</label>
+                  <InputNumber v-model="checkout.checkoutTimeoutMinutes" :min="1" />
+                </div>
+                <div class="flex flex-col gap-1.5">
+                  <label class="text-sm font-medium text-slate-700">In Progress Timeout (sec)</label>
+                  <InputNumber v-model="checkout.inProgressTimeoutSec" :min="1" />
+                </div>
+                <div class="flex flex-col gap-1.5">
+                  <label class="text-sm font-medium text-slate-700">Cascade Confirm Timeout (sec)</label>
+                  <InputNumber v-model="checkout.cascadingConfirmationTimeoutSec" :min="1" />
+                </div>
+                <div class="flex flex-col gap-1.5">
+                  <label class="text-sm font-medium text-slate-700">Result Redirect Timeout (sec)</label>
+                  <InputNumber v-model="checkout.resultPageRedirectTimeoutSec" :min="1" />
+                </div>
+                <div class="flex flex-col gap-1.5">
+                  <label class="text-sm font-medium text-slate-700">Checkout URL</label>
+                  <InputText v-model="checkout.checkoutUrl" placeholder="https://checkout.example.com/pay/{id}" />
+                </div>
+                <div class="flex flex-col gap-1.5">
+                  <label class="text-sm font-medium text-slate-700">Theme Code</label>
+                  <InputText v-model="checkout.checkoutThemeCode" placeholder="default" />
+                </div>
+              </div>
+              <Button label="Save Settings" type="submit" :loading="savingCheckout" size="small" class="mt-4" />
             </form>
           </div>
         </TabPanel>
 
-        <!-- ── Connectors ────────────────────────────────────────────────────── -->
+        <!-- ── Connectors ── -->
         <TabPanel value="3">
           <div class="flex justify-between items-center mb-4">
             <h3 class="font-semibold text-slate-700">Connectors</h3>
@@ -145,41 +119,58 @@
           <div class="bg-white rounded-xl border border-slate-200 overflow-hidden">
             <DataTable :value="connectors" :loading="loadingConnectors">
               <Column field="name" header="Name" />
-              <Column field="pspTerminalName" header="Terminal" />
-              <Column field="priority" header="Priority" style="width: 80px" />
-              <Column field="weight" header="Weight" style="width: 80px" />
-              <Column header="Filters" style="width: 80px">
+              <Column field="paymentMethod" header="Method" style="width:110px">
+                <template #body="{ data }"><Tag :value="data.paymentMethod || '—'" severity="info" /></template>
+              </Column>
+              <Column field="terminalCurrency" header="Curr." style="width:70px" />
+              <Column field="priority" header="Pri." style="width:55px" />
+              <Column field="weight" header="Wt." style="width:55px" />
+              <Column header="DP Comm" style="width:100px">
                 <template #body="{ data }">
-                  <Tag :value="`${data.filters?.length ?? 0}`" severity="info" />
+                  <span class="text-xs">{{ data.dpMinCommission || 0 }} / {{ data.dpCommissionPercent || 0 }}%</span>
                 </template>
               </Column>
-              <Column header="Status" style="width: 110px">
+              <Column header="WD Comm" style="width:100px">
+                <template #body="{ data }">
+                  <span class="text-xs">{{ data.wdMinCommission || 0 }} / {{ data.wdCommissionPercent || 0 }}%</span>
+                </template>
+              </Column>
+              <Column header="Status" style="width:100px">
                 <template #body="{ data }">
                   <Tag :value="data.status" :severity="data.status === 'ACTIVE' ? 'success' : 'danger'" />
                 </template>
               </Column>
-              <Column header="Actions" style="width: 80px">
+              <Column header="" style="width:60px">
                 <template #body="{ data }">
                   <Button :icon="data.status === 'ACTIVE' ? 'pi pi-ban' : 'pi pi-check'"
                           :severity="data.status === 'ACTIVE' ? 'danger' : 'success'"
                           text rounded size="small" @click="toggleConnectorStatus(data)" />
                 </template>
               </Column>
-              <template #empty><div class="text-center py-10 text-slate-400">No connectors</div></template>
+              <template #empty><div class="text-center py-8 text-slate-400">No connectors</div></template>
             </DataTable>
           </div>
 
-          <Dialog v-model:visible="showAddConnector" header="Add Connector" :modal="true" :style="{ width: '440px' }">
-            <form class="space-y-4 pt-2" @submit.prevent="handleAddConnector">
-              <div class="flex flex-col gap-1.5">
-                <label class="text-sm font-medium text-slate-700">Terminal ID *</label>
-                <InputText v-model="connectorForm.pspTerminalId" required />
-              </div>
-              <div class="flex flex-col gap-1.5">
-                <label class="text-sm font-medium text-slate-700">Name *</label>
-                <InputText v-model="connectorForm.name" required />
-              </div>
+          <Dialog v-model:visible="showAddConnector" header="Add Connector" :modal="true" :style="{ width: '580px' }">
+            <form class="pt-2" @submit.prevent="handleAddConnector">
               <div class="grid grid-cols-2 gap-4">
+                <div class="col-span-2 flex flex-col gap-1.5">
+                  <label class="text-sm font-medium text-slate-700">Terminal ID *</label>
+                  <InputText v-model="connectorForm.pspTerminalId" required />
+                </div>
+                <div class="col-span-2 flex flex-col gap-1.5">
+                  <label class="text-sm font-medium text-slate-700">Name *</label>
+                  <InputText v-model="connectorForm.name" required />
+                </div>
+                <div class="flex flex-col gap-1.5">
+                  <label class="text-sm font-medium text-slate-700">Payment Method</label>
+                  <Select v-model="connectorForm.paymentMethod" :options="paymentMethodOptions"
+                          option-label="label" option-value="value" show-clear />
+                </div>
+                <div class="flex flex-col gap-1.5">
+                  <label class="text-sm font-medium text-slate-700">Terminal Currency</label>
+                  <InputText v-model="connectorForm.terminalCurrency" maxlength="3" placeholder="USD" />
+                </div>
                 <div class="flex flex-col gap-1.5">
                   <label class="text-sm font-medium text-slate-700">Priority</label>
                   <InputNumber v-model="connectorForm.priority" :min="1" :max="100" />
@@ -188,8 +179,24 @@
                   <label class="text-sm font-medium text-slate-700">Weight</label>
                   <InputNumber v-model="connectorForm.weight" :min="1" :max="1000" />
                 </div>
+                <div class="flex flex-col gap-1.5">
+                  <label class="text-sm font-medium text-slate-700">DP Min Commission</label>
+                  <InputNumber v-model="connectorForm.dpMinCommission" mode="decimal" :min="0" :min-fraction-digits="2" />
+                </div>
+                <div class="flex flex-col gap-1.5">
+                  <label class="text-sm font-medium text-slate-700">DP Commission %</label>
+                  <InputNumber v-model="connectorForm.dpCommissionPercent" mode="decimal" :min="0" :max="100" :min-fraction-digits="4" />
+                </div>
+                <div class="flex flex-col gap-1.5">
+                  <label class="text-sm font-medium text-slate-700">WD Min Commission</label>
+                  <InputNumber v-model="connectorForm.wdMinCommission" mode="decimal" :min="0" :min-fraction-digits="2" />
+                </div>
+                <div class="flex flex-col gap-1.5">
+                  <label class="text-sm font-medium text-slate-700">WD Commission %</label>
+                  <InputNumber v-model="connectorForm.wdCommissionPercent" mode="decimal" :min="0" :max="100" :min-fraction-digits="4" />
+                </div>
               </div>
-              <div class="flex justify-end gap-2 pt-2">
+              <div class="flex justify-end gap-2 pt-4">
                 <Button label="Cancel" severity="secondary" text @click="showAddConnector = false" />
                 <Button label="Add" type="submit" :loading="savingConnector" />
               </div>
@@ -197,47 +204,98 @@
           </Dialog>
         </TabPanel>
 
-        <!-- ── Checkout Options ──────────────────────────────────────────────── -->
+        <!-- ── Checkout Options ── -->
         <TabPanel value="4">
           <div class="flex justify-between items-center mb-4">
             <h3 class="font-semibold text-slate-700">Checkout Options</h3>
-            <Button label="Add Option" icon="pi pi-plus" size="small" @click="openAddCheckoutOption" />
+            <Button label="Add Option" icon="pi pi-plus" size="small" @click="openAddOption" />
           </div>
           <div class="bg-white rounded-xl border border-slate-200 overflow-hidden">
             <DataTable :value="checkoutOptions" :loading="loadingOptions">
               <Column field="name" header="Name" />
-              <Column field="paymentMethod" header="Method" style="width: 130px">
+              <Column field="paymentMethod" header="Method" style="width:110px">
                 <template #body="{ data }"><Tag :value="data.paymentMethod" severity="info" /></template>
               </Column>
-              <Column field="sortOrder" header="Sort" style="width: 60px" />
-              <Column header="Status" style="width: 110px">
+              <Column field="paymentType" header="Type" style="width:100px">
+                <template #body="{ data }"><Tag :value="data.paymentType" severity="secondary" /></template>
+              </Column>
+              <Column field="currency" header="Curr." style="width:70px" />
+              <Column field="sortOrder" header="Sort" style="width:60px" />
+              <Column header="Status" style="width:110px">
                 <template #body="{ data }">
-                  <Tag :value="data.status" :severity="data.status === 'ACTIVE' ? 'success' : 'danger'" />
+                  <Tag :value="data.status" :severity="data.status === 'ENABLED' ? 'success' : 'danger'" />
                 </template>
               </Column>
-              <Column header="Actions" style="width: 80px">
+              <Column header="" style="width:60px">
                 <template #body="{ data }">
-                  <Button :icon="data.status === 'ACTIVE' ? 'pi pi-ban' : 'pi pi-check'"
-                          :severity="data.status === 'ACTIVE' ? 'danger' : 'success'"
+                  <Button :icon="data.status === 'ENABLED' ? 'pi pi-ban' : 'pi pi-check'"
+                          :severity="data.status === 'ENABLED' ? 'danger' : 'success'"
                           text rounded size="small" @click="toggleOptionStatus(data)" />
                 </template>
               </Column>
-              <template #empty><div class="text-center py-10 text-slate-400">No checkout options</div></template>
+              <template #empty><div class="text-center py-8 text-slate-400">No checkout options</div></template>
             </DataTable>
           </div>
 
-          <Dialog v-model:visible="showAddOption" header="Add Checkout Option" :modal="true" :style="{ width: '440px' }">
-            <form class="space-y-4 pt-2" @submit.prevent="handleAddOption">
-              <div class="flex flex-col gap-1.5">
-                <label class="text-sm font-medium text-slate-700">Name *</label>
-                <InputText v-model="optionForm.name" required />
+          <Dialog v-model:visible="showAddOption" header="Add Checkout Option" :modal="true" :style="{ width: '640px' }">
+            <form class="pt-2" @submit.prevent="handleAddOption">
+              <div class="grid grid-cols-2 gap-4">
+                <div class="flex flex-col gap-1.5">
+                  <label class="text-sm font-medium text-slate-700">Name *</label>
+                  <InputText v-model="optionForm.name" required />
+                </div>
+                <div class="flex flex-col gap-1.5">
+                  <label class="text-sm font-medium text-slate-700">Custom Name</label>
+                  <InputText v-model="optionForm.customName" />
+                </div>
+                <div class="flex flex-col gap-1.5">
+                  <label class="text-sm font-medium text-slate-700">Payment Method *</label>
+                  <Select v-model="optionForm.paymentMethod" :options="paymentMethodOptions"
+                          option-label="label" option-value="value" required />
+                </div>
+                <div class="flex flex-col gap-1.5">
+                  <label class="text-sm font-medium text-slate-700">Payment Type *</label>
+                  <Select v-model="optionForm.paymentType" :options="paymentTypeOptions"
+                          option-label="label" option-value="value" required />
+                </div>
+                <div class="flex flex-col gap-1.5">
+                  <label class="text-sm font-medium text-slate-700">Currency (ISO 3)</label>
+                  <InputText v-model="optionForm.currency" maxlength="3" placeholder="USD" />
+                </div>
+                <div class="flex flex-col gap-1.5">
+                  <label class="text-sm font-medium text-slate-700">Customer Country (ISO 2)</label>
+                  <InputText v-model="optionForm.customerCountry" maxlength="2" />
+                </div>
+                <div class="flex flex-col gap-1.5">
+                  <label class="text-sm font-medium text-slate-700">Min Amount</label>
+                  <InputNumber v-model="optionForm.minAmount" mode="decimal" :min="0" :min-fraction-digits="2" />
+                </div>
+                <div class="flex flex-col gap-1.5">
+                  <label class="text-sm font-medium text-slate-700">Max Amount</label>
+                  <InputNumber v-model="optionForm.maxAmount" mode="decimal" :min="0" :min-fraction-digits="2" />
+                </div>
+                <div class="flex flex-col gap-1.5">
+                  <label class="text-sm font-medium text-slate-700">Default Amount</label>
+                  <InputNumber v-model="optionForm.defaultAmount" mode="decimal" :min="0" :min-fraction-digits="2" />
+                </div>
+                <div class="flex flex-col gap-1.5">
+                  <label class="text-sm font-medium text-slate-700">Sort Order</label>
+                  <InputNumber v-model="optionForm.sortOrder" :min="0" />
+                </div>
+                <div class="col-span-2 flex flex-col gap-1.5">
+                  <label class="text-sm font-medium text-slate-700">Routing Group</label>
+                  <InputText v-model="optionForm.routingGroup" />
+                </div>
+                <div class="col-span-2 flex flex-col gap-1.5">
+                  <label class="text-sm font-medium text-slate-700">Footer Text</label>
+                  <InputText v-model="optionForm.footerText" />
+                </div>
+                <div class="col-span-2 flex items-center gap-2">
+                  <ToggleSwitch v-model="optionForm.exitIframe" />
+                  <span class="text-sm">Exit Iframe</span>
+                </div>
               </div>
-              <div class="flex flex-col gap-1.5">
-                <label class="text-sm font-medium text-slate-700">Payment Method *</label>
-                <Select v-model="optionForm.paymentMethod" :options="paymentMethodOptions"
-                        option-label="label" option-value="value" required />
-              </div>
-              <div class="flex justify-end gap-2 pt-2">
+              <div class="flex justify-end gap-2 pt-4">
                 <Button label="Cancel" severity="secondary" text @click="showAddOption = false" />
                 <Button label="Add" type="submit" :loading="savingOption" />
               </div>
@@ -245,67 +303,112 @@
           </Dialog>
         </TabPanel>
 
-        <!-- ── API Keys ──────────────────────────────────────────────────────── -->
+        <!-- ── API Keys ── -->
         <TabPanel value="5">
           <div class="flex justify-between items-center mb-4">
             <h3 class="font-semibold text-slate-700">API Keys</h3>
-            <Button label="Create Key" icon="pi pi-plus" size="small" @click="openCreateKey" />
+            <Button label="Create API Key" icon="pi pi-plus" size="small" @click="openCreateKey" />
           </div>
           <div class="bg-white rounded-xl border border-slate-200 overflow-hidden">
             <DataTable :value="apiKeys" :loading="loadingKeys">
               <Column field="name" header="Name" />
-              <Column header="Key" style="width: 220px">
+              <Column header="Public Key" style="width:230px">
                 <template #body="{ data }">
-                  <code class="text-xs bg-slate-100 px-2 py-0.5 rounded font-mono">{{ data.keyMasked }}</code>
+                  <code class="text-xs bg-blue-50 px-2 py-0.5 rounded font-mono text-blue-700">{{ data.publicKey || '—' }}</code>
                 </template>
               </Column>
-              <Column header="Last used" style="width: 140px">
-                <template #body="{ data }">{{ data.lastUsedAt ? formatDate(data.lastUsedAt) : '—' }}</template>
+              <Column header="Secret Key" style="width:180px">
+                <template #body="{ data }">
+                  <code class="text-xs bg-slate-100 px-2 py-0.5 rounded font-mono">{{ data.secretKeyMasked }}</code>
+                </template>
               </Column>
-              <Column header="Status" style="width: 110px">
+              <Column header="Status" style="width:100px">
                 <template #body="{ data }">
                   <Tag :value="data.status" :severity="data.status === 'ACTIVE' ? 'success' : 'danger'" />
                 </template>
               </Column>
-              <Column header="Actions" style="width: 80px">
+              <Column header="" style="width:60px">
                 <template #body="{ data }">
                   <Button :icon="data.status === 'ACTIVE' ? 'pi pi-ban' : 'pi pi-check'"
                           :severity="data.status === 'ACTIVE' ? 'danger' : 'success'"
                           text rounded size="small" @click="toggleKeyStatus(data)" />
                 </template>
               </Column>
-              <template #empty><div class="text-center py-10 text-slate-400">No API keys</div></template>
+              <template #empty><div class="text-center py-8 text-slate-400">No API keys</div></template>
             </DataTable>
           </div>
 
           <Dialog v-model:visible="showCreateKey" header="Create API Key" :modal="true" :style="{ width: '400px' }">
-            <form class="space-y-4 pt-2" @submit.prevent="handleCreateKey">
+            <form class="pt-2" @submit.prevent="handleCreateKey">
               <div class="flex flex-col gap-1.5">
                 <label class="text-sm font-medium text-slate-700">Key Name *</label>
                 <InputText v-model="keyForm.name" placeholder="Production Key" required />
               </div>
-              <div class="flex justify-end gap-2 pt-2">
+              <div class="flex justify-end gap-2 pt-4">
                 <Button label="Cancel" severity="secondary" text @click="showCreateKey = false" />
                 <Button label="Create" type="submit" :loading="savingKey" />
               </div>
             </form>
           </Dialog>
 
-          <!-- Show new key once -->
-          <Dialog v-model:visible="showNewKeyDialog" header="New API Key Created" :modal="true" :style="{ width: '500px' }">
+          <Dialog v-model:visible="showNewKeyDialog" header="API Key Created" :modal="true" :style="{ width: '560px' }">
             <Message severity="warn" :closable="false" class="mb-4">
-              This key will not be shown again. Copy and store it securely.
+              Secret key shown only once — store both keys securely.
             </Message>
-            <div class="bg-slate-900 rounded-lg p-4 font-mono text-sm text-green-400 break-all">
-              {{ newApiKey }}
+            <div class="space-y-3">
+              <div>
+                <label class="text-xs text-slate-500 font-medium uppercase tracking-wide">Public Key (always visible)</label>
+                <div class="bg-blue-50 rounded-lg p-3 font-mono text-sm text-blue-700 break-all mt-1">{{ newPublicKey }}</div>
+              </div>
+              <div>
+                <label class="text-xs text-slate-500 font-medium uppercase tracking-wide">Secret Key (shown once only)</label>
+                <div class="bg-slate-900 rounded-lg p-3 font-mono text-sm text-green-400 break-all mt-1">{{ newSecretKey }}</div>
+              </div>
             </div>
             <template #footer>
-              <Button label="I copied the key" @click="showNewKeyDialog = false" />
+              <Button label="I copied both keys" @click="showNewKeyDialog = false" />
             </template>
           </Dialog>
         </TabPanel>
+
       </TabPanels>
     </Tabs>
+
+    <!-- Edit Dialog -->
+    <Dialog v-model:visible="showEditDialog" header="Edit Shop" :modal="true" :style="{ width: '560px' }">
+      <form class="pt-2" @submit.prevent="saveShop">
+        <div class="grid grid-cols-2 gap-4">
+          <div class="flex flex-col gap-1.5">
+            <label class="text-sm font-medium text-slate-700">Name *</label>
+            <InputText v-model="editForm.name" required />
+          </div>
+          <div class="flex flex-col gap-1.5">
+            <label class="text-sm font-medium text-slate-700">Display Name</label>
+            <InputText v-model="editForm.displayName" />
+          </div>
+          <div class="flex flex-col gap-1.5">
+            <label class="text-sm font-medium text-slate-700">Shop URL</label>
+            <InputText v-model="editForm.url" />
+          </div>
+          <div class="flex flex-col gap-1.5">
+            <label class="text-sm font-medium text-slate-700">Address Country</label>
+            <InputText v-model="editForm.addressCountry" maxlength="2" />
+          </div>
+          <div class="flex flex-col gap-1.5">
+            <label class="text-sm font-medium text-slate-700">Return URL</label>
+            <InputText v-model="editForm.returnUrl" />
+          </div>
+          <div class="flex flex-col gap-1.5">
+            <label class="text-sm font-medium text-slate-700">Webhook URL</label>
+            <InputText v-model="editForm.webhookUrl" />
+          </div>
+        </div>
+        <div class="flex justify-end gap-2 pt-4">
+          <Button label="Cancel" severity="secondary" text @click="showEditDialog = false" />
+          <Button label="Save" type="submit" :loading="savingShop" />
+        </div>
+      </form>
+    </Dialog>
   </div>
 
   <div v-else-if="loadingShop" class="flex justify-center py-20">
@@ -322,127 +425,68 @@ import { connectorApi } from '@/api/connectors'
 import { checkoutOptionApi } from '@/api/checkoutOptions'
 import { apiKeyApi } from '@/api/apiKeys'
 import type { ShopResponse, ProcessingSettingsResponse, CheckoutSettingsResponse, ConnectorResponse, CheckoutOptionResponse, ApiKeyResponse } from '@/types'
-import Tabs from 'primevue/tabs'
-import TabList from 'primevue/tablist'
-import Tab from 'primevue/tab'
-import TabPanels from 'primevue/tabpanels'
-import TabPanel from 'primevue/tabpanel'
-import Button from 'primevue/button'
-import InputText from 'primevue/inputtext'
-import InputNumber from 'primevue/inputnumber'
-import ToggleSwitch from 'primevue/toggleswitch'
-import Select from 'primevue/select'
-import DataTable from 'primevue/datatable'
-import Column from 'primevue/column'
-import Tag from 'primevue/tag'
-import Dialog from 'primevue/dialog'
-import Message from 'primevue/message'
+import Tabs from 'primevue/tabs'; import TabList from 'primevue/tablist'; import Tab from 'primevue/tab'
+import TabPanels from 'primevue/tabpanels'; import TabPanel from 'primevue/tabpanel'
+import Button from 'primevue/button'; import InputText from 'primevue/inputtext'; import InputNumber from 'primevue/inputnumber'
+import ToggleSwitch from 'primevue/toggleswitch'; import Select from 'primevue/select'
+import DataTable from 'primevue/datatable'; import Column from 'primevue/column'
+import Tag from 'primevue/tag'; import Dialog from 'primevue/dialog'; import Message from 'primevue/message'
 
-const route  = useRoute()
-const router = useRouter()
-const toast  = useToast()
+const route = useRoute(); const router = useRouter(); const toast = useToast()
 const shopId = route.params.id as string
+const shop = ref<ShopResponse | null>(null); const loadingShop = ref(true); const activeTab = ref('0')
+const showEditDialog = ref(false); const savingShop = ref(false); const regenerating = ref(false)
+const editForm = reactive({ name: '', displayName: '', url: '', addressCountry: '', returnUrl: '', webhookUrl: '' })
 
-// ── Shop ──────────────────────────────────────────────────────────────────────
-const shop        = ref<ShopResponse | null>(null)
-const loadingShop = ref(true)
-const savingShop  = ref(false)
-const regenerating= ref(false)
-const editForm    = reactive({ name: '', description: '', url: '' })
+const processing = ref<ProcessingSettingsResponse | null>(null)
+const processingFields = {
+  acceptCardData: { title: 'Accept Card Data', desc: 'System can receive raw card data through API' },
+  terminalViaApi: { title: 'Terminal Via API', desc: 'Merchant can specify terminal identifier via API request' },
+  terminalAmountViaApi: { title: 'Terminal Amount Via API', desc: 'Amount can be determined via terminal/API logic' }
+}
 
-const activeTab = ref('0')
+const checkout = ref<CheckoutSettingsResponse | null>(null); const savingCheckout = ref(false)
+const booleanCheckoutFields: Record<string, string> = {
+  exitIframe: 'Exit Iframe', backToShopButton: 'Back to Shop', cancelButton: 'Cancel Button',
+  showLogo: 'Show Logo', showShopInfo: 'Show Shop Info', showDeclineReason: 'Show Decline Reason',
+  showCreationDate: 'Show Creation Date', skipCheckoutPage: 'Skip Checkout Page',
+  customerCards: 'Customer Cards', customerProfile: 'Customer Profile',
+  useJwt: 'Use JWT', preFillCheckoutFields: 'Pre-fill Fields'
+}
 
-// ── Processing ────────────────────────────────────────────────────────────────
-const processing      = ref<ProcessingSettingsResponse | null>(null)
-const savingProcessing= ref(false)
-const captureModes    = [{ label: 'Auto', value: 'AUTO' }, { label: 'Manual', value: 'MANUAL' }]
+const connectors = ref<ConnectorResponse[]>([]); const loadingConnectors = ref(false)
+const showAddConnector = ref(false); const savingConnector = ref(false)
+const connectorForm = reactive({ pspTerminalId: '', name: '', paymentMethod: '', terminalCurrency: '', priority: 1, weight: 100, dpMinCommission: 0, dpCommissionPercent: 0, wdMinCommission: 0, wdCommissionPercent: 0 })
 
-// ── Checkout ──────────────────────────────────────────────────────────────────
-const checkout       = ref<CheckoutSettingsResponse | null>(null)
-const savingCheckout = ref(false)
+const checkoutOptions = ref<CheckoutOptionResponse[]>([]); const loadingOptions = ref(false)
+const showAddOption = ref(false); const savingOption = ref(false)
+const optionForm = reactive({ name: '', customName: '', paymentMethod: '' as any, paymentType: 'DEPOSIT' as any, currency: '', customerCountry: '', minAmount: undefined as any, maxAmount: undefined as any, defaultAmount: undefined as any, routingGroup: '', footerText: '', exitIframe: false, sortOrder: 0 })
 
-// ── Connectors ────────────────────────────────────────────────────────────────
-const connectors        = ref<ConnectorResponse[]>([])
-const loadingConnectors = ref(false)
-const showAddConnector  = ref(false)
-const savingConnector   = ref(false)
-const connectorForm     = reactive({ pspTerminalId: '', name: '', priority: 1, weight: 100 })
+const apiKeys = ref<ApiKeyResponse[]>([]); const loadingKeys = ref(false)
+const showCreateKey = ref(false); const savingKey = ref(false)
+const showNewKeyDialog = ref(false); const newPublicKey = ref(''); const newSecretKey = ref('')
+const keyForm = reactive({ name: '' })
 
-// ── Checkout Options ──────────────────────────────────────────────────────────
-const checkoutOptions = ref<CheckoutOptionResponse[]>([])
-const loadingOptions  = ref(false)
-const showAddOption   = ref(false)
-const savingOption    = ref(false)
-const optionForm      = reactive({ name: '', paymentMethod: '' as any })
 const paymentMethodOptions = [
-  { label: 'Card',          value: 'CARD'          },
-  { label: 'Bank Transfer', value: 'BANK_TRANSFER' },
-  { label: 'Wallet',        value: 'WALLET'        },
-  { label: 'BNPL',          value: 'BNPL'          },
-  { label: 'Crypto',        value: 'CRYPTO'        }
+  { label: 'Card', value: 'CARD' }, { label: 'Bank Transfer', value: 'BANK_TRANSFER' },
+  { label: 'Wallet', value: 'WALLET' }, { label: 'BNPL', value: 'BNPL' }, { label: 'Crypto', value: 'CRYPTO' }
+]
+const paymentTypeOptions = [
+  { label: 'Deposit', value: 'DEPOSIT' }, { label: 'Withdrawal', value: 'WITHDRAWAL' }, { label: 'Refund', value: 'REFUND' }
 ]
 
-// ── API Keys ──────────────────────────────────────────────────────────────────
-const apiKeys           = ref<ApiKeyResponse[]>([])
-const loadingKeys       = ref(false)
-const showCreateKey     = ref(false)
-const savingKey         = ref(false)
-const showNewKeyDialog  = ref(false)
-const newApiKey         = ref('')
-const keyForm           = reactive({ name: '' })
-
-// ── Loaders ───────────────────────────────────────────────────────────────────
 async function loadShop() {
   loadingShop.value = true
   try {
-    const { data } = await shopApi.getById(shopId)
-    shop.value = data.data
-    editForm.name        = data.data.name
-    editForm.description = data.data.description ?? ''
-    editForm.url         = data.data.url ?? ''
+    const { data } = await shopApi.getById(shopId); shop.value = data.data
+    Object.assign(editForm, { name: data.data.name, displayName: data.data.displayName || '', url: data.data.url || '', addressCountry: data.data.addressCountry || '', returnUrl: data.data.returnUrl || '', webhookUrl: data.data.webhookUrl || '' })
   } finally { loadingShop.value = false }
 }
 
-async function loadProcessing() {
-  const { data } = await shopApi.getProcessingSettings(shopId)
-  processing.value = data.data
-}
-
-async function loadCheckout() {
-  const { data } = await shopApi.getCheckoutSettings(shopId)
-  checkout.value = data.data
-}
-
-async function loadConnectors() {
-  loadingConnectors.value = true
-  try {
-    const { data } = await connectorApi.list({ shopId, size: 100 })
-    connectors.value = data.data.content
-  } finally { loadingConnectors.value = false }
-}
-
-async function loadCheckoutOptions() {
-  loadingOptions.value = true
-  try {
-    const { data } = await checkoutOptionApi.list({ shopId, size: 100 })
-    checkoutOptions.value = data.data.content
-  } finally { loadingOptions.value = false }
-}
-
-async function loadApiKeys() {
-  loadingKeys.value = true
-  try {
-    const { data } = await apiKeyApi.list({ shopId, size: 100 })
-    apiKeys.value = data.data.content
-  } finally { loadingKeys.value = false }
-}
-
-// ── Actions ───────────────────────────────────────────────────────────────────
 async function saveShop() {
   savingShop.value = true
   try {
-    const { data } = await shopApi.update(shopId, editForm)
-    shop.value = data.data
+    const { data } = await shopApi.update(shopId, editForm); shop.value = data.data; showEditDialog.value = false
     toast.add({ severity: 'success', summary: 'Saved', life: 2000 })
   } finally { savingShop.value = false }
 }
@@ -450,100 +494,96 @@ async function saveShop() {
 async function regenerateKey() {
   regenerating.value = true
   try {
-    const { data } = await shopApi.regenerateSigningKey(shopId)
-    shop.value = data.data
-    toast.add({ severity: 'warn', summary: 'New signing key: ' + data.data.signingKeyPlaintext, life: 10000 })
+    const { data } = await shopApi.regenerateSigningKey(shopId); shop.value = data.data
+    toast.add({ severity: 'warn', summary: 'New signing key generated — save it now!', detail: data.data.signingKeyPlaintext, life: 15000 })
   } finally { regenerating.value = false }
 }
 
+async function loadProcessing() {
+  const { data } = await shopApi.getProcessingSettings(shopId); processing.value = data.data
+}
 async function saveProcessing() {
-  savingProcessing.value = true
-  try {
-    const { data } = await shopApi.updateProcessingSettings(shopId, processing.value!)
-    processing.value = data.data
-    toast.add({ severity: 'success', summary: 'Processing settings saved', life: 2000 })
-  } finally { savingProcessing.value = false }
+  if (!processing.value) return
+  await shopApi.updateProcessingSettings(shopId, { acceptCardData: processing.value.acceptCardData, terminalViaApi: processing.value.terminalViaApi, terminalAmountViaApi: processing.value.terminalAmountViaApi })
+  toast.add({ severity: 'success', summary: 'Processing settings saved', life: 2000 })
 }
 
+async function loadCheckout() {
+  const { data } = await shopApi.getCheckoutSettings(shopId); checkout.value = data.data
+}
 async function saveCheckout() {
   savingCheckout.value = true
   try {
-    const { data } = await shopApi.updateCheckoutSettings(shopId, checkout.value!)
-    checkout.value = data.data
+    const { data } = await shopApi.updateCheckoutSettings(shopId, checkout.value!); checkout.value = data.data
     toast.add({ severity: 'success', summary: 'Checkout settings saved', life: 2000 })
   } finally { savingCheckout.value = false }
 }
 
+async function loadConnectors() {
+  loadingConnectors.value = true
+  try { const { data } = await connectorApi.list({ shopId, size: 100 }); connectors.value = data.data.content }
+  finally { loadingConnectors.value = false }
+}
 function openAddConnector() {
-  Object.assign(connectorForm, { pspTerminalId: '', name: '', priority: 1, weight: 100 })
+  Object.assign(connectorForm, { pspTerminalId: '', name: '', paymentMethod: '', terminalCurrency: '', priority: 1, weight: 100, dpMinCommission: 0, dpCommissionPercent: 0, wdMinCommission: 0, wdCommissionPercent: 0 })
   showAddConnector.value = true
 }
-
 async function handleAddConnector() {
   savingConnector.value = true
   try {
-    await connectorApi.create({ shopId, ...connectorForm })
-    showAddConnector.value = false
-    toast.add({ severity: 'success', summary: 'Connector added', life: 2000 })
-    loadConnectors()
+    await connectorApi.create({ shopId, pspTerminalId: connectorForm.pspTerminalId, name: connectorForm.name, paymentMethod: connectorForm.paymentMethod || undefined, terminalCurrency: connectorForm.terminalCurrency || undefined, priority: connectorForm.priority, weight: connectorForm.weight, dpMinCommission: connectorForm.dpMinCommission, dpCommissionPercent: connectorForm.dpCommissionPercent, wdMinCommission: connectorForm.wdMinCommission, wdCommissionPercent: connectorForm.wdCommissionPercent })
+    showAddConnector.value = false; toast.add({ severity: 'success', summary: 'Connector added', life: 2000 }); loadConnectors()
   } finally { savingConnector.value = false }
 }
-
 async function toggleConnectorStatus(c: ConnectorResponse) {
   const next = c.status === 'ACTIVE' ? 'DISABLED' : 'ACTIVE'
-  await connectorApi.updateStatus(c.id, next)
-  c.status = next
+  try { await connectorApi.updateStatus(c.id, next); c.status = next as any } catch {}
 }
 
-function openAddCheckoutOption() {
-  Object.assign(optionForm, { name: '', paymentMethod: '' })
+async function loadCheckoutOptions() {
+  loadingOptions.value = true
+  try { const { data } = await checkoutOptionApi.list({ shopId, size: 100 }); checkoutOptions.value = data.data.content }
+  finally { loadingOptions.value = false }
+}
+function openAddOption() {
+  Object.assign(optionForm, { name: '', customName: '', paymentMethod: '', paymentType: 'DEPOSIT', currency: '', customerCountry: '', minAmount: undefined, maxAmount: undefined, defaultAmount: undefined, routingGroup: '', footerText: '', exitIframe: false, sortOrder: 0 })
   showAddOption.value = true
 }
-
 async function handleAddOption() {
   savingOption.value = true
   try {
-    await checkoutOptionApi.create({ shopId, name: optionForm.name, paymentMethod: optionForm.paymentMethod })
-    showAddOption.value = false
-    toast.add({ severity: 'success', summary: 'Option added', life: 2000 })
-    loadCheckoutOptions()
+    await checkoutOptionApi.create({ shopId, name: optionForm.name, customName: optionForm.customName || undefined, paymentMethod: optionForm.paymentMethod, paymentType: optionForm.paymentType, currency: optionForm.currency || undefined, customerCountry: optionForm.customerCountry || undefined, minAmount: optionForm.minAmount, maxAmount: optionForm.maxAmount, defaultAmount: optionForm.defaultAmount, routingGroup: optionForm.routingGroup || undefined, footerText: optionForm.footerText || undefined, exitIframe: optionForm.exitIframe, sortOrder: optionForm.sortOrder })
+    showAddOption.value = false; toast.add({ severity: 'success', summary: 'Option added', life: 2000 }); loadCheckoutOptions()
   } finally { savingOption.value = false }
 }
-
 async function toggleOptionStatus(o: CheckoutOptionResponse) {
-  const next = o.status === 'ACTIVE' ? 'DISABLED' : 'ACTIVE'
-  await checkoutOptionApi.updateStatus(o.id, next)
-  o.status = next
+  const next = o.status === 'ENABLED' ? 'DISABLED' : 'ENABLED'
+  try { await checkoutOptionApi.updateStatus(o.id, next); o.status = next as any } catch {}
 }
 
-function openCreateKey() {
-  keyForm.name = ''
-  showCreateKey.value = true
+async function loadApiKeys() {
+  loadingKeys.value = true
+  try { const { data } = await apiKeyApi.list({ shopId, size: 100 }); apiKeys.value = data.data.content }
+  finally { loadingKeys.value = false }
 }
-
+function openCreateKey() { keyForm.name = ''; showCreateKey.value = true }
 async function handleCreateKey() {
   savingKey.value = true
   try {
-    const { data } = await apiKeyApi.create({ shopId, name: keyForm.name })
-    showCreateKey.value = false
+    const { data } = await apiKeyApi.create({ shopId, name: keyForm.name }); showCreateKey.value = false
     if (data.data.secretKeyPlaintext) {
-      newApiKey.value = data.data.secretKeyPlaintext
+      newPublicKey.value = data.data.publicKey || ''
+      newSecretKey.value = data.data.secretKeyPlaintext
       showNewKeyDialog.value = true
     }
-    toast.add({ severity: 'success', summary: 'API key created', life: 2000 })
-    loadApiKeys()
+    toast.add({ severity: 'success', summary: 'API key created', life: 2000 }); loadApiKeys()
   } finally { savingKey.value = false }
 }
-
 async function toggleKeyStatus(k: ApiKeyResponse) {
   const next = k.status === 'ACTIVE' ? 'DISABLED' : 'ACTIVE'
-  await apiKeyApi.updateStatus(k.id, next)
-  k.status = next
+  try { await apiKeyApi.updateStatus(k.id, next); k.status = next as any } catch {}
 }
 
-function formatDate(d: string) { return new Date(d).toLocaleDateString() }
-
-// ── Lazy load tab data ────────────────────────────────────────────────────────
 watch(activeTab, tab => {
   if (tab === '1' && !processing.value) loadProcessing()
   if (tab === '2' && !checkout.value) loadCheckout()

@@ -19,58 +19,38 @@ export interface PageResponse<T> {
 
 // ── Auth ──────────────────────────────────────────────────────────────────────
 
-export interface LoginRequest {
-  email: string
-  password: string
-}
-
-export interface VerifyTwoFaRequest {
-  tempToken: string
-  otpCode: string
-}
-
-export interface RefreshTokenRequest {
-  refreshToken: string
-}
+export interface LoginRequest { email: string; password: string }
+export interface VerifyTwoFaRequest { tempToken: string; otpCode: string }
 
 export interface AuthResponse {
   requiresTwoFa: boolean
   tempToken?: string
   accessToken?: string
-  refreshToken?: string
   tokenType?: string
-  expiresIn?: number
+  expiresIn?: number   // 3600s — no refresh token in v1
 }
 
 // ── Business Entity ───────────────────────────────────────────────────────────
 
-export type BusinessEntityStatus = 'ACTIVE' | 'DISABLED'
+export type RegistrationFlow = 'INDIVIDUAL' | 'CORPORATE' | 'SOLE_PROPRIETOR' | 'PARTNERSHIP'
+export type BusinessEntityStatus = 'ACTIVE' | 'INACTIVE' | 'DISABLED'
 
 // ── Merchant ──────────────────────────────────────────────────────────────────
 
 export interface MerchantResponse {
-  id: string
-  businessEntityId: string
-  name: string
-  registrationNo?: string
-  country: string
-  contactEmail: string
-  contactPhone?: string
-  status: BusinessEntityStatus
-  websiteUrl?: string
-  mcc?: string
-  createdAt: string
-  updatedAt: string
+  id: string; businessEntityId: string; name: string
+  registrationFlow?: RegistrationFlow; registryName?: string; registrationDate?: string
+  country?: string; registeredAddress?: string; businessEmail?: string
+  contactEmail?: string; contactPhone?: string; baseCurrency?: string
+  status: BusinessEntityStatus; websiteUrl?: string; mcc?: string
+  createdAt: string; updatedAt: string
 }
 
 export interface CreateMerchantRequest {
-  name: string
-  registrationNo?: string
-  country: string
-  contactEmail: string
-  contactPhone?: string
-  websiteUrl?: string
-  mcc?: string
+  name: string; registrationFlow: RegistrationFlow; registryName: string
+  registrationDate?: string; country?: string; registeredAddress?: string
+  businessEmail?: string; contactEmail?: string; contactPhone?: string
+  baseCurrency?: string; websiteUrl?: string; mcc?: string
 }
 
 // ── Provider ──────────────────────────────────────────────────────────────────
@@ -78,26 +58,19 @@ export interface CreateMerchantRequest {
 export type ProviderType = 'BANK' | 'PSP' | 'AGGREGATOR' | 'WALLET'
 
 export interface ProviderResponse {
-  id: string
-  businessEntityId: string
-  name: string
-  registrationNo?: string
-  country: string
-  contactEmail: string
-  contactPhone?: string
-  status: BusinessEntityStatus
-  providerType: ProviderType
-  createdAt: string
-  updatedAt: string
+  id: string; businessEntityId: string; name: string
+  registrationFlow?: RegistrationFlow; registryName?: string; registrationDate?: string
+  country?: string; registeredAddress?: string; businessEmail?: string
+  contactEmail?: string; contactPhone?: string; baseCurrency?: string
+  status: BusinessEntityStatus; providerType: ProviderType; providerBrand?: string
+  createdAt: string; updatedAt: string
 }
 
 export interface CreateProviderRequest {
-  name: string
-  registrationNo?: string
-  country: string
-  contactEmail: string
-  contactPhone?: string
-  providerType: ProviderType
+  name: string; registrationFlow: RegistrationFlow; registryName: string
+  registrationDate?: string; country?: string; registeredAddress?: string
+  businessEmail?: string; contactEmail?: string; contactPhone?: string
+  baseCurrency?: string; providerType: ProviderType; providerBrand?: string
 }
 
 // ── PSP Terminal ──────────────────────────────────────────────────────────────
@@ -105,158 +78,120 @@ export interface CreateProviderRequest {
 export type PspTerminalStatus = 'ACTIVE' | 'DISABLED'
 
 export interface TerminalResponse {
-  id: string
-  providerId: string
-  providerName: string
-  name: string
-  description?: string
-  credentials?: Record<string, unknown>
-  status: PspTerminalStatus
-  createdAt: string
-  updatedAt: string
+  id: string; providerId: string; providerName: string; name: string
+  description?: string; credentials?: Record<string, unknown>
+  status: PspTerminalStatus; createdAt: string; updatedAt: string
 }
 
 export interface CreateTerminalRequest {
-  providerId: string
-  name: string
-  description?: string
-  credentials: Record<string, unknown>
+  providerId: string; name: string; description?: string; credentials: Record<string, unknown>
 }
 
 // ── Shop ──────────────────────────────────────────────────────────────────────
 
-export type ShopStatus = 'ACTIVE' | 'DISABLED'
+export type ShopStatus = 'ACTIVE' | 'INACTIVE'
 
 export interface ShopResponse {
-  id: string
-  merchantId: string
-  merchantName: string
-  name: string
-  description?: string
-  url?: string
-  status: ShopStatus
-  signingKeyMasked: string
-  signingKeyPlaintext?: string
-  createdAt: string
-  updatedAt: string
+  id: string; merchantId: string; merchantName: string; name: string
+  displayName?: string; url?: string; addressCountry?: string
+  returnUrl?: string; webhookUrl?: string; status: ShopStatus
+  signingKeyMasked: string; signingKeyPlaintext?: string
+  createdAt: string; updatedAt: string
 }
 
 export interface CreateShopRequest {
-  merchantId: string
-  name: string
-  description?: string
-  url?: string
+  merchantId: string; name: string; displayName?: string; url?: string
+  addressCountry?: string; returnUrl?: string; webhookUrl?: string
 }
 
 export interface UpdateShopRequest {
-  name: string
-  description?: string
-  url?: string
+  name: string; displayName?: string; url?: string
+  addressCountry?: string; returnUrl?: string; webhookUrl?: string
 }
 
 export interface ProcessingSettingsResponse {
-  id: string
-  shopId: string
-  defaultCurrency: string
-  minAmount?: number
-  maxAmount?: number
-  captureMode: 'AUTO' | 'MANUAL'
-  threeDsEnabled: boolean
-  retryEnabled: boolean
-  retryAttempts: number
-  descriptor?: string
-  createdAt: string
-  updatedAt: string
+  id: string; shopId: string
+  acceptCardData: boolean; terminalViaApi: boolean; terminalAmountViaApi: boolean
+  createdAt: string; updatedAt: string
 }
 
 export interface CheckoutSettingsResponse {
-  id: string
-  shopId: string
-  allowedPaymentMethods: string[]
-  defaultLanguage: string
-  successUrl?: string
-  cancelUrl?: string
-  webhookUrl?: string
-  logoUrl?: string
-  themeColor?: string
-  createdAt: string
-  updatedAt: string
+  id: string; shopId: string
+  exitIframe: boolean; backToShopButton: boolean; cancelButton: boolean
+  showLogo: boolean; showShopInfo: boolean; showDeclineReason: boolean
+  showCreationDate: boolean; skipCheckoutPage: boolean
+  customerCards: boolean; customerProfile: boolean; useJwt: boolean
+  preFillCheckoutFields: boolean; checkoutTimeoutMinutes: number
+  inProgressTimeoutSec: number; cascadingConfirmationTimeoutSec: number
+  resultPageRedirectTimeoutSec: number; checkoutUrl?: string; checkoutThemeCode?: string
+  createdAt: string; updatedAt: string
 }
 
 // ── Connector ─────────────────────────────────────────────────────────────────
 
 export type ConnectorStatus = 'ACTIVE' | 'DISABLED'
-export type ConnectorFilterType = 'CURRENCY' | 'PAYMENT_METHOD' | 'CARD_TYPE' | 'COUNTRY' | 'AMOUNT_MIN' | 'AMOUNT_MAX'
+export type ConnectorFilterType =
+  | 'CURRENCY' | 'PAYMENT_METHOD' | 'PAYMENT_TYPE' | 'CARD_TYPE' | 'COUNTRY'
+  | 'AMOUNT_MIN' | 'AMOUNT_MAX' | 'IP_VERSION' | 'IP_COUNTRY'
+  | 'EMAIL_WHITELIST' | 'EMAIL_BLACKLIST' | 'ROUTING_GROUP'
 
 export interface ConnectorFilterResponse {
-  id: string
-  filterType: ConnectorFilterType
-  filterValue: string
+  id: string; filterType: ConnectorFilterType; filterValue: string
 }
 
 export interface ConnectorResponse {
-  id: string
-  shopId: string
-  shopName: string
-  pspTerminalId: string
-  pspTerminalName: string
-  providerName: string
-  name: string
-  priority: number
-  weight: number
-  status: ConnectorStatus
-  filters?: ConnectorFilterResponse[]
-  createdAt: string
-  updatedAt: string
+  id: string; shopId: string; shopName: string
+  pspTerminalId: string; pspTerminalName: string; providerName: string
+  name: string; paymentMethod?: string; terminalCurrency?: string
+  priority: number; weight: number
+  dpMinCommission?: number; dpCommissionPercent?: number
+  wdMinCommission?: number; wdCommissionPercent?: number
+  status: ConnectorStatus; filters?: ConnectorFilterResponse[]
+  createdAt: string; updatedAt: string
 }
 
 export interface CreateConnectorRequest {
-  shopId: string
-  pspTerminalId: string
-  name: string
-  priority: number
-  weight: number
+  shopId: string; pspTerminalId: string; name: string
+  paymentMethod?: string; terminalCurrency?: string
+  priority: number; weight: number
+  dpMinCommission?: number; dpCommissionPercent?: number
+  wdMinCommission?: number; wdCommissionPercent?: number
 }
 
 // ── Checkout Option ───────────────────────────────────────────────────────────
 
-export type CheckoutOptionStatus = 'ACTIVE' | 'DISABLED'
+export type CheckoutOptionStatus = 'ENABLED' | 'DISABLED'
 export type PaymentMethod = 'CARD' | 'BANK_TRANSFER' | 'WALLET' | 'BNPL' | 'CRYPTO'
-export type FieldType = 'TEXT' | 'NUMBER' | 'EMAIL' | 'PHONE' | 'SELECT' | 'CHECKBOX' | 'DATE'
+export type PaymentType = 'DEPOSIT' | 'WITHDRAWAL' | 'REFUND'
+export type CheckoutAdditionalFieldType =
+  | 'CUSTOMER_CITIZENSHIP_COUNTRY' | 'CUSTOMER_FIRST_NAME' | 'CUSTOMER_LAST_NAME'
+  | 'CUSTOMER_DATE_OF_BIRTH' | 'CUSTOMER_EMAIL' | 'CUSTOMER_PHONE' | 'CUSTOMER_ACCOUNT_NUMBER'
+  | 'BILLING_COUNTRY' | 'BILLING_ADDRESS_LINE_1' | 'BILLING_ADDRESS_LINE_2' | 'BILLING_CITY'
+  | 'BILLING_POSTAL_CODE' | 'BILLING_STATE' | 'BILLING_STATE_CODE_CA' | 'BILLING_STATE_CODE_US'
+  | 'DOCUMENT_NUMBER_BR_CPF' | 'DOCUMENT_NUMBER_MX_CURP' | 'DOCUMENT_NUMBER_VN_TIN' | 'OPTIONAL_PIN'
 
 export interface AdditionalFieldResponse {
-  id: string
-  fieldName: string
-  fieldType: FieldType
-  label: string
-  placeholder?: string
-  required: boolean
-  sortOrder: number
-  validationRegex?: string
+  id: string; fieldType: CheckoutAdditionalFieldType; required: boolean; sortOrder: number
 }
 
 export interface CheckoutOptionResponse {
-  id: string
-  shopId: string
-  shopName: string
-  name: string
-  paymentMethod: PaymentMethod
-  iconUrl?: string
-  description?: string
-  sortOrder: number
-  status: CheckoutOptionStatus
-  additionalFields?: AdditionalFieldResponse[]
-  createdAt: string
-  updatedAt: string
+  id: string; shopId: string; shopName: string; name: string; customName?: string
+  paymentMethod: PaymentMethod; paymentType: PaymentType; currency?: string
+  minAmount?: number; maxAmount?: number
+  predefinedAmount1?: number; predefinedAmount2?: number; predefinedAmount3?: number; defaultAmount?: number
+  customerCountry?: string; routingGroup?: string; footerText?: string; iconUrl?: string
+  exitIframe: boolean; sortOrder: number; connectorId?: string
+  status: CheckoutOptionStatus; additionalFields?: AdditionalFieldResponse[]
+  createdAt: string; updatedAt: string
 }
 
 export interface CreateCheckoutOptionRequest {
-  shopId: string
-  name: string
-  paymentMethod: PaymentMethod
-  iconUrl?: string
-  description?: string
-  sortOrder?: number
+  shopId: string; name: string; customName?: string
+  paymentMethod: PaymentMethod; paymentType: PaymentType; currency?: string
+  minAmount?: number; maxAmount?: number
+  predefinedAmount1?: number; predefinedAmount2?: number; predefinedAmount3?: number; defaultAmount?: number
+  customerCountry?: string; routingGroup?: string; footerText?: string; iconUrl?: string
+  exitIframe?: boolean; sortOrder?: number; connectorId?: string
 }
 
 // ── API Key ───────────────────────────────────────────────────────────────────
@@ -264,16 +199,11 @@ export interface CreateCheckoutOptionRequest {
 export type ApiKeyStatus = 'ACTIVE' | 'DISABLED'
 
 export interface ApiKeyResponse {
-  id: string
-  shopId: string
-  shopName: string
-  name: string
-  keyMasked: string
-  secretKeyPlaintext?: string
-  status: ApiKeyStatus
-  lastUsedAt?: string
-  createdAt: string
-  updatedAt: string
+  id: string; shopId: string; shopName: string; name: string
+  publicKey?: string           // Always visible (pk_ prefix)
+  secretKeyMasked: string      // ************cdef (last 4 chars)
+  secretKeyPlaintext?: string  // Only at creation
+  status: ApiKeyStatus; lastUsedAt?: string; createdAt: string; updatedAt: string
 }
 
 // ── Audit Log ─────────────────────────────────────────────────────────────────
@@ -282,14 +212,7 @@ export type AuditEntityType = 'ADMIN_USER' | 'MERCHANT' | 'PROVIDER' | 'PSP_TERM
 export type AuditAction = 'LOGIN' | 'LOGOUT' | 'CREATE' | 'UPDATE' | 'STATUS_CHANGED' | 'SIGNING_KEY_REGENERATED' | 'FILTERS_UPDATED' | 'ADDITIONAL_FIELDS_UPDATED'
 
 export interface AuditLogResponse {
-  id: number
-  actorId: string
-  actorEmail: string
-  entityType: AuditEntityType
-  entityId: string
-  action: AuditAction
-  description?: string
-  changes?: string
-  ipAddress?: string
-  createdAt: string
+  id: number; actorId: string; actorEmail: string
+  entityType: AuditEntityType; entityId: string; action: AuditAction
+  description?: string; changes?: string; ipAddress?: string; createdAt: string
 }

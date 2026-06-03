@@ -1,12 +1,11 @@
 import { defineStore } from 'pinia'
 import { ref, computed } from 'vue'
 import { authApi } from '@/api/auth'
-import type { LoginRequest, VerifyTwoFaRequest } from '@/types'
+import type { LoginRequest } from '@/types'
 
 export const useAuthStore = defineStore('auth', () => {
-  const accessToken  = ref<string | null>(localStorage.getItem('accessToken'))
-  const refreshToken = ref<string | null>(localStorage.getItem('refreshToken'))
-  const tempToken    = ref<string | null>(null)
+  const accessToken = ref<string | null>(localStorage.getItem('accessToken'))
+  const tempToken   = ref<string | null>(null)
 
   const isAuthenticated = computed(() => !!accessToken.value)
 
@@ -19,37 +18,29 @@ export const useAuthStore = defineStore('auth', () => {
       return { requiresTwoFa: true }
     }
 
-    _setTokens(res.accessToken!, res.refreshToken!)
+    _setToken(res.accessToken!)
     return { requiresTwoFa: false }
   }
 
   async function verifyTwoFa(otpCode: string) {
-    const payload: VerifyTwoFaRequest = { tempToken: tempToken.value!, otpCode }
-    const { data } = await authApi.verifyTwoFa(payload)
-    _setTokens(data.data.accessToken!, data.data.refreshToken!)
+    const { data } = await authApi.verifyTwoFa({ tempToken: tempToken.value!, otpCode })
+    _setToken(data.data.accessToken!)
     tempToken.value = null
   }
 
-  async function logout() {
-    if (refreshToken.value) {
-      await authApi.logout({ refreshToken: refreshToken.value }).catch(() => {})
-    }
-    _clearTokens()
+  function logout() {
+    _clearToken()
   }
 
-  function _setTokens(access: string, refresh: string) {
-    accessToken.value  = access
-    refreshToken.value = refresh
-    localStorage.setItem('accessToken',  access)
-    localStorage.setItem('refreshToken', refresh)
+  function _setToken(token: string) {
+    accessToken.value = token
+    localStorage.setItem('accessToken', token)
   }
 
-  function _clearTokens() {
-    accessToken.value  = null
-    refreshToken.value = null
+  function _clearToken() {
+    accessToken.value = null
     localStorage.removeItem('accessToken')
-    localStorage.removeItem('refreshToken')
   }
 
-  return { accessToken, refreshToken, tempToken, isAuthenticated, login, verifyTwoFa, logout }
+  return { accessToken, tempToken, isAuthenticated, login, verifyTwoFa, logout }
 })
