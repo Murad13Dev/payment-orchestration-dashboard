@@ -31,14 +31,14 @@
 
         <!-- Succeeded -->
         <StatCard label="Succeeded" :value="metrics.todaySucceeded" color="emerald"
-                  :spark="spark(metrics.todaySucceeded)" />
+                  :sub="`${metrics.todaySuccessRatePct.toFixed(0)}% rate`" />
         <!-- Failed -->
         <StatCard label="Failed" :value="failedToday" color="red"
-                  :spark="spark(failedToday)" />
+                  :sub="failedToday > 0 ? 'Needs review' : 'All clear'" />
         <!-- In Progress -->
         <StatCard label="In Progress" :value="metrics.processingPayments"
                   :color="metrics.processingPayments > 0 ? 'amber' : 'slate'"
-                  :spark="spark(metrics.processingPayments)" />
+                  :sub="metrics.processingPayments > 0 ? 'Processing now' : 'None active'" />
         <!-- All Time -->
         <div class="bg-white rounded-2xl border border-slate-200 p-4">
           <p class="text-[11px] text-slate-400 font-medium mb-1">All Time</p>
@@ -473,11 +473,6 @@ const todayStatuses = computed(() => {
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
 
-function spark(val: number) {
-  const b = val || 0
-  return Array.from({length:6}, (_,i) => i===5 ? b : Math.max(0, Math.floor(b*(0.4+Math.random()*0.8))))
-}
-
 function dayLabel(dateStr: string) {
   const d = new Date(dateStr + 'T12:00:00')
   const today = new Date()
@@ -540,22 +535,14 @@ const colMap = {
 } as const
 
 const StatCard = defineComponent({
-  props: ['label','value','color','spark'],
+  props: ['label','value','color','sub'],
   setup(props) {
     return () => {
-      const c   = colMap[props.color as keyof typeof colMap] ?? colMap.slate
-      const pts = (props.spark as number[])
-      const max = Math.max(...pts, 1)
-      const points = pts.map((v:number,i:number) => `${i*10},${20-(v/max)*16}`).join(' ')
-      return h('div', { class:'bg-white rounded-2xl border border-slate-200 p-4' }, [
-        h('div', { class:'flex items-start justify-between mb-2' }, [
-          h('p', { class:'text-[11px] text-slate-400 font-medium' }, props.label),
-          h('svg', { width:54, height:22, viewBox:'0 0 54 22', overflow:'visible' }, [
-            h('polyline', { points, fill:'none', stroke:c.line, 'stroke-width':'2.5',
-              'stroke-linecap':'round', 'stroke-linejoin':'round' })
-          ])
-        ]),
+      const c = colMap[props.color as keyof typeof colMap] ?? colMap.slate
+      return h('div', { class:'bg-white rounded-2xl border border-slate-200 p-4 flex flex-col gap-1.5' }, [
+        h('p', { class:'text-[11px] text-slate-400 font-medium uppercase tracking-wide' }, props.label),
         h('p', { class:`text-2xl font-black leading-none ${c.text}` }, props.value),
+        h('p', { class:'text-xs text-slate-400' }, props.sub ?? '')
       ])
     }
   }
