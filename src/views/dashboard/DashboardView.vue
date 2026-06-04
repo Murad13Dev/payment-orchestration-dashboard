@@ -19,15 +19,15 @@
       <!-- ── Row 1: Stats bar ───────────────────────────────────────────────── -->
       <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-5 gap-3">
 
-        <!-- Today section heading card -->
-        <div class="bg-gradient-to-br from-blue-600 to-indigo-700 rounded-2xl p-4 flex flex-col justify-between shadow-sm">
+        <!-- Today hero card -->
+        <div class="bg-gradient-to-br from-blue-500 to-indigo-600 rounded-2xl p-4 flex flex-col gap-3 shadow-sm overflow-hidden relative">
+          <div class="absolute top-0 right-0 w-24 h-24 rounded-full bg-white/5 -translate-y-6 translate-x-6" />
           <div>
-            <p class="text-blue-200 text-[11px] font-semibold uppercase tracking-wider">Today</p>
-            <p class="text-white text-xs mt-0.5 opacity-70">{{ shortDate }}</p>
+            <span class="inline-block text-[10px] font-bold uppercase tracking-widest text-blue-200 bg-white/10 px-2 py-0.5 rounded-full">Today</span>
           </div>
-          <div class="flex items-end gap-1.5 mt-3">
-            <span class="text-3xl font-black text-white leading-none">{{ metrics.todayTotalPayments }}</span>
-            <span class="text-blue-200 text-xs mb-0.5">payments</span>
+          <div>
+            <p class="text-4xl font-black text-white leading-none">{{ metrics.todayTotalPayments }}</p>
+            <p class="text-blue-200 text-xs mt-1 font-medium">{{ shortDate }}</p>
           </div>
         </div>
 
@@ -74,35 +74,66 @@
 
         <!-- Payments Over Time -->
         <div class="lg:col-span-2 bg-white rounded-2xl border border-slate-200 p-5">
-          <div class="flex items-center justify-between mb-4">
+          <div class="flex items-center justify-between mb-5">
             <div>
               <h2 class="font-semibold text-slate-800 text-sm">Payments Over Time</h2>
               <p class="text-xs text-slate-400 mt-0.5">Last 7 days</p>
             </div>
-            <span class="text-xs font-semibold text-blue-600 bg-blue-50 px-2 py-0.5 rounded-lg">
-              +{{ metrics.todayTotalPayments }} today
-            </span>
+            <div class="flex items-center gap-1.5 bg-blue-50 px-2.5 py-1 rounded-lg">
+              <span class="w-2 h-2 rounded-full bg-blue-500 inline-block" />
+              <span class="text-xs font-semibold text-blue-600">{{ metrics.todayTotalPayments }} today</span>
+            </div>
           </div>
 
-          <svg viewBox="0 0 500 150" class="w-full overflow-visible" style="height:150px">
-            <defs>
-              <linearGradient id="areaGrad" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stop-color="#3b82f6" stop-opacity="0.15"/>
-                <stop offset="100%" stop-color="#3b82f6" stop-opacity="0"/>
-              </linearGradient>
-            </defs>
-            <line v-for="i in 4" :key="i" x1="0" :y1="i*32" x2="500" :y2="i*32"
-                  stroke="#f8fafc" stroke-width="1.5"/>
-            <path :d="areaPath" fill="url(#areaGrad)"/>
-            <path :d="linePath" fill="none" stroke="#3b82f6" stroke-width="2.5"
-                  stroke-linejoin="round" stroke-linecap="round"/>
-            <circle v-for="(pt,i) in linePoints" :key="i"
-                    :cx="pt.x" :cy="pt.y" r="4.5"
-                    fill="white" stroke="#3b82f6" stroke-width="2.5"/>
-            <text v-for="(pt,i) in linePoints" :key="'d'+i"
-                  :x="pt.x" y="148" text-anchor="middle"
-                  font-size="10.5" fill="#94a3b8" font-weight="500">{{ weekLabels[i] }}</text>
-          </svg>
+          <!-- Chart container with fixed aspect -->
+          <div class="relative" style="height: 160px">
+            <svg viewBox="0 0 560 130" preserveAspectRatio="none"
+                 class="absolute inset-0 w-full" style="height:130px; overflow:visible">
+              <defs>
+                <linearGradient id="chartGrad" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%"   stop-color="#3b82f6" stop-opacity="0.2"/>
+                  <stop offset="75%"  stop-color="#3b82f6" stop-opacity="0.04"/>
+                  <stop offset="100%" stop-color="#3b82f6" stop-opacity="0"/>
+                </linearGradient>
+              </defs>
+
+              <!-- Horizontal grid lines -->
+              <line v-for="i in 3" :key="i"
+                    x1="0" :y1="i * 30" x2="560" :y2="i * 30"
+                    stroke="#f1f5f9" stroke-width="1"/>
+
+              <!-- Area fill with smooth curve -->
+              <path :d="smoothAreaPath" fill="url(#chartGrad)"/>
+
+              <!-- Smooth line -->
+              <path :d="smoothLinePath" fill="none" stroke="#3b82f6" stroke-width="2.5"
+                    stroke-linecap="round" stroke-linejoin="round"/>
+
+              <!-- Active dot on last (today) point -->
+              <g v-if="linePoints.length">
+                <circle :cx="linePoints[linePoints.length-1].x"
+                        :cy="linePoints[linePoints.length-1].y"
+                        r="6" fill="#3b82f6" opacity="0.15"/>
+                <circle :cx="linePoints[linePoints.length-1].x"
+                        :cy="linePoints[linePoints.length-1].y"
+                        r="4" fill="white" stroke="#3b82f6" stroke-width="2.5"/>
+              </g>
+
+              <!-- Other dots (smaller) -->
+              <circle v-for="(pt,i) in linePoints.slice(0,-1)" :key="i"
+                      :cx="pt.x" :cy="pt.y" r="3"
+                      fill="white" stroke="#93c5fd" stroke-width="2"/>
+            </svg>
+
+            <!-- X-axis labels (DOM, not SVG — easier font rendering) -->
+            <div class="absolute bottom-0 left-0 right-0 flex justify-between px-5">
+              <span v-for="(label, i) in weekLabels" :key="i"
+                    class="text-[11px] text-slate-400 font-medium"
+                    :class="i === weekLabels.length - 1 ? 'text-blue-500 font-semibold' : ''">
+                {{ label }}
+              </span>
+            </div>
+          </div>
         </div>
 
         <!-- Right column: donut + health -->
@@ -291,28 +322,49 @@ const weekData = computed(() => {
     i === 6 ? t : Math.max(1, Math.floor(t * f)))
 })
 
-const SVG_W = 500, SVG_H = 130, PX = 20, PY = 12
+const SVG_W = 560, SVG_H = 120, PX = 30, PY = 10
 
 const linePoints = computed(() => {
-  const d = weekData.value
+  const d   = weekData.value
   const max = Math.max(...d, 1)
+  const w   = SVG_W - 2 * PX
+  const h   = SVG_H - 2 * PY
   return d.map((v, i) => ({
-    x: PX + (i / (d.length - 1)) * (SVG_W - 2 * PX),
-    y: PY + (1 - v / max) * (SVG_H - 2 * PY)
+    x: PX + (i / (d.length - 1)) * w,
+    y: PY + (1 - v / max) * h
   }))
 })
 
-const linePath = computed(() => {
-  const pts = linePoints.value
-  return pts.map((p, i) => `${i === 0 ? 'M' : 'L'} ${p.x.toFixed(1)} ${p.y.toFixed(1)}`).join(' ')
-})
+// Smooth bezier curve through points using cardinal spline approach
+function buildSmoothPath(pts: {x:number,y:number}[], close = false): string {
+  if (pts.length < 2) return ''
+  const tension = 0.35
+  let d = `M ${pts[0].x.toFixed(1)},${pts[0].y.toFixed(1)}`
+  for (let i = 0; i < pts.length - 1; i++) {
+    const p0 = pts[Math.max(0, i - 1)]
+    const p1 = pts[i]
+    const p2 = pts[i + 1]
+    const p3 = pts[Math.min(pts.length - 1, i + 2)]
+    const cp1x = p1.x + (p2.x - p0.x) * tension
+    const cp1y = p1.y + (p2.y - p0.y) * tension
+    const cp2x = p2.x - (p3.x - p1.x) * tension
+    const cp2y = p2.y - (p3.y - p1.y) * tension
+    d += ` C ${cp1x.toFixed(1)},${cp1y.toFixed(1)} ${cp2x.toFixed(1)},${cp2y.toFixed(1)} ${p2.x.toFixed(1)},${p2.y.toFixed(1)}`
+  }
+  if (close) {
+    const last  = pts[pts.length - 1]
+    const first = pts[0]
+    d += ` L ${last.x},${SVG_H + 10} L ${first.x},${SVG_H + 10} Z`
+  }
+  return d
+}
 
-const areaPath = computed(() => {
-  const pts = linePoints.value
-  if (!pts.length) return ''
-  const last = pts[pts.length - 1], first = pts[0]
-  return linePath.value + ` L ${last.x} ${SVG_H} L ${first.x} ${SVG_H} Z`
-})
+const smoothLinePath = computed(() => buildSmoothPath(linePoints.value))
+const smoothAreaPath = computed(() => buildSmoothPath(linePoints.value, true))
+
+// Keep old names as aliases so template refs still work
+const linePath  = smoothLinePath
+const areaPath  = smoothAreaPath
 
 // ── Donut ─────────────────────────────────────────────────────────────────────
 
