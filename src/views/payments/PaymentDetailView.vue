@@ -10,96 +10,85 @@
             @click="router.push('/payments')" />
   </div>
 
-  <div v-else class="space-y-4">
+  <div v-else>
+    <Tabs v-model:value="activeTab">
 
-    <!-- ── Breadcrumb ─────────────────────────────────────────────────────── -->
-    <div class="flex items-center gap-1.5 text-xs text-slate-400">
-      <button class="hover:text-slate-600 transition-colors" @click="router.push('/')">Payment Orchestration</button>
-      <i class="pi pi-chevron-right text-[9px]"/>
-      <button class="hover:text-slate-600 transition-colors" @click="router.push('/payments')">Payments</button>
-      <i class="pi pi-chevron-right text-[9px]"/>
-      <span class="text-slate-600 font-medium">Payment Detail</span>
-    </div>
+      <!-- ── Header card ──────────────────────────────────────────────────── -->
+      <div class="bg-white rounded-2xl border border-slate-200 px-5 py-4 mb-4">
+        <div class="flex items-center gap-3 flex-wrap">
+          <!-- Back -->
+          <Button icon="pi pi-arrow-left" text rounded size="small" @click="router.push('/payments')" class="flex-shrink-0 -ml-1" />
 
-    <!-- ── Header card ────────────────────────────────────────────────────── -->
-    <div class="bg-white rounded-2xl border border-slate-200 px-5 py-4">
-      <div class="flex items-center gap-3 flex-wrap">
-        <!-- Back -->
-        <Button icon="pi pi-arrow-left" text rounded size="small" @click="router.push('/payments')" class="flex-shrink-0 -ml-1" />
-
-        <!-- Transaction ID -->
-        <div class="flex items-center gap-1.5 min-w-0">
-          <code class="text-xs font-mono text-slate-500 bg-slate-100 px-2 py-1 rounded-lg truncate max-w-[160px] sm:max-w-xs">
-            {{ inv.payment.id }}
-          </code>
-          <button class="text-slate-300 hover:text-slate-500 flex-shrink-0" @click="copy(inv.payment.id)">
-            <i class="pi pi-copy text-xs"/>
-          </button>
-        </div>
-
-        <!-- Status badge -->
-        <span :class="['flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold flex-shrink-0', statusCls(inv.payment.status)]">
-          <span :class="['w-1.5 h-1.5 rounded-full', statusDot(inv.payment.status)]"/>
-          {{ inv.payment.status.replace(/_/g,' ') }}
-        </span>
-
-        <!-- Amount (big) -->
-        <div class="flex items-baseline gap-1.5 flex-shrink-0">
-          <span class="text-2xl font-black text-slate-800 font-mono tabular-nums">
-            {{ fmtMoney(inv.payment.amount, inv.payment.currency) }}
-          </span>
-          <span class="flex items-center gap-1">
-            <FlagImg :code="CURRENCY_FLAGS[inv.payment.currency]" size="sm" />
-            <span class="text-sm text-slate-400 font-medium">{{ inv.payment.currency }}</span>
-          </span>
-        </div>
-
-        <!-- Merchant · Shop -->
-        <div class="flex items-center gap-2 text-sm flex-shrink-0">
-          <span class="font-semibold text-slate-700">{{ merchantName }}</span>
-          <span class="text-slate-300">·</span>
-          <span class="text-slate-500">{{ inv.payment.shopName }}</span>
-        </div>
-
-        <!-- Actions -->
-        <div class="ml-auto flex-shrink-0 relative">
-          <Button label="Actions" icon="pi pi-chevron-down" icon-pos="right"
-                  severity="secondary" outlined size="small"
-                  @click="showActions = !showActions" />
-          <div v-if="showActions"
-               class="absolute right-0 top-full mt-1 bg-white border border-slate-200 rounded-xl shadow-lg z-20 py-1 min-w-[160px]"
-               @mouseleave="showActions = false">
-            <button v-if="canRefund"
-                    class="w-full flex items-center gap-2 px-4 py-2 text-sm text-slate-700 hover:bg-slate-50"
-                    @click="showActions=false">
-              <i class="pi pi-replay text-violet-500 text-xs"/>Refund
-            </button>
-            <button class="w-full flex items-center gap-2 px-4 py-2 text-sm text-slate-700 hover:bg-slate-50"
-                    @click="copy(inv.payment.id); showActions=false">
-              <i class="pi pi-copy text-slate-400 text-xs"/>Copy ID
+          <!-- Transaction ID -->
+          <div class="flex items-center gap-1.5 min-w-0">
+            <code class="text-xs font-mono text-slate-500 bg-slate-100 px-2 py-1 rounded-lg truncate max-w-[160px] sm:max-w-xs">
+              {{ inv.payment.id }}
+            </code>
+            <button class="text-slate-300 hover:text-slate-500 flex-shrink-0" @click="copy(inv.payment.id)">
+              <i class="pi pi-copy text-xs"/>
             </button>
           </div>
-        </div>
-      </div>
 
-      <!-- Tabs -->
-      <div class="flex gap-0 mt-4 border-b border-slate-100 -mx-5 px-5 overflow-x-auto">
-        <button v-for="t in tabs" :key="t.key"
-                :class="['flex items-center gap-1.5 px-4 py-2.5 text-sm font-medium border-b-2 transition-colors flex-shrink-0',
-                  activeTab === t.key
-                    ? 'border-blue-500 text-blue-600'
-                    : 'border-transparent text-slate-500 hover:text-slate-700']"
-                @click="activeTab = t.key">
-          {{ t.label }}
-          <span v-if="t.count" class="bg-slate-100 text-slate-500 text-[10px] font-bold px-1.5 py-0.5 rounded-full">
-            {{ t.count }}
+          <!-- Status badge -->
+          <span :class="['flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold flex-shrink-0', statusCls(inv.payment.status)]">
+            <span :class="['w-1.5 h-1.5 rounded-full', statusDot(inv.payment.status)]"/>
+            {{ inv.payment.status.replace(/_/g,' ') }}
           </span>
-        </button>
-      </div>
-    </div>
 
-    <!-- ══════════════ TAB: Payment Information ══════════════ -->
-    <template v-if="activeTab === 'info'">
+          <!-- Amount (big) -->
+          <div class="flex items-baseline gap-1.5 flex-shrink-0">
+            <span class="text-2xl font-black text-slate-800 font-mono tabular-nums">
+              {{ fmtMoney(inv.payment.amount, inv.payment.currency) }}
+            </span>
+            <span class="flex items-center gap-1">
+              <FlagImg :code="CURRENCY_FLAGS[inv.payment.currency]" size="sm" />
+              <span class="text-sm text-slate-400 font-medium">{{ inv.payment.currency }}</span>
+            </span>
+          </div>
+
+          <!-- Merchant · Shop -->
+          <div class="flex items-center gap-2 text-sm flex-shrink-0">
+            <span class="font-semibold text-slate-700">{{ merchantName }}</span>
+            <span class="text-slate-300">·</span>
+            <span class="text-slate-500">{{ inv.payment.shopName }}</span>
+          </div>
+
+          <!-- Actions -->
+          <div class="ml-auto flex-shrink-0 relative">
+            <Button label="Actions" icon="pi pi-chevron-down" icon-pos="right"
+                    severity="secondary" outlined size="small"
+                    @click="showActions = !showActions" />
+            <div v-if="showActions"
+                 class="absolute right-0 top-full mt-1 bg-white border border-slate-200 rounded-xl shadow-lg z-20 py-1 min-w-[160px]"
+                 @mouseleave="showActions = false">
+              <button v-if="canRefund"
+                      class="w-full flex items-center gap-2 px-4 py-2 text-sm text-slate-700 hover:bg-slate-50"
+                      @click="showActions=false">
+                <i class="pi pi-replay text-violet-500 text-xs"/>Refund
+              </button>
+              <button class="w-full flex items-center gap-2 px-4 py-2 text-sm text-slate-700 hover:bg-slate-50"
+                      @click="copy(inv.payment.id); showActions=false">
+                <i class="pi pi-copy text-slate-400 text-xs"/>Copy ID
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tab list -->
+        <TabList class="px-0 border-b border-slate-100 -mx-5 px-5 mt-4 overflow-x-auto">
+          <Tab value="info">Payment Information</Tab>
+          <Tab value="merchant">Merchant</Tab>
+          <Tab value="ledger">Ledger</Tab>
+          <Tab value="provider">Provider Response</Tab>
+          <Tab value="refunds">Refunds</Tab>
+          <Tab value="audit">Audit Log</Tab>
+        </TabList>
+      </div>
+
+      <TabPanels class="!p-0">
+
+      <!-- ══════════════ TAB: Payment Information ══════════════ -->
+      <TabPanel value="info" class="!p-0 space-y-4">
       <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
 
         <!-- Left (wider): Payment Information -->
@@ -318,10 +307,10 @@
           </div>
         </div>
       </div>
-    </template>
+      </TabPanel>
 
-    <!-- ══════════════ TAB: Refunds ══════════════ -->
-    <template v-if="activeTab === 'refunds'">
+      <!-- ══════════════ TAB: Refunds ══════════════ -->
+      <TabPanel value="refunds" class="!p-0">
       <div class="bg-white rounded-2xl border border-slate-200">
         <div class="flex items-center justify-between px-5 py-3.5 border-b border-slate-100">
           <h2 class="font-semibold text-slate-800 text-sm">Refunds</h2>
@@ -347,10 +336,10 @@
                   severity="secondary" outlined size="small" />
         </div>
       </div>
-    </template>
+      </TabPanel>
 
-    <!-- ══════════════ TAB: Provider ══════════════ -->
-    <template v-if="activeTab === 'provider'">
+      <!-- ══════════════ TAB: Provider ══════════════ -->
+      <TabPanel value="provider" class="!p-0">
       <div class="bg-white rounded-2xl border border-slate-200">
         <div class="px-5 py-3.5 border-b border-slate-100">
           <h2 class="font-semibold text-slate-800 text-sm">Payment Attempts</h2>
@@ -376,10 +365,10 @@
         </div>
         <div v-else class="py-12 text-center text-slate-400 text-sm">No attempts</div>
       </div>
-    </template>
+      </TabPanel>
 
-    <!-- ══════════════ TAB: Audit Logs ══════════════ -->
-    <template v-if="activeTab === 'audit'">
+      <!-- ══════════════ TAB: Audit Log ══════════════ -->
+      <TabPanel value="audit" class="!p-0">
       <div class="bg-white rounded-2xl border border-slate-200">
         <div class="flex items-center justify-between px-5 py-3.5 border-b border-slate-100">
           <h2 class="font-semibold text-slate-800 text-sm">Audit Logs</h2>
@@ -404,66 +393,70 @@
         </div>
         <div v-else class="py-12 text-center text-slate-400 text-sm">No events</div>
       </div>
-    </template>
+      </TabPanel>
 
-    <!-- ══════════════ TAB: Session ══════════════ -->
-    <template v-if="activeTab === 'session'">
-      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+      <!-- ══════════════ TAB: Ledger ══════════════ -->
+      <TabPanel value="ledger" class="!p-0">
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+          <div class="bg-white rounded-2xl border border-slate-200">
+            <div class="px-5 py-3.5 border-b border-slate-100">
+              <h2 class="font-semibold text-slate-800 text-sm">Financial Summary</h2>
+            </div>
+            <div class="px-5 py-4">
+              <div v-if="inv.fees" class="space-y-0">
+                <FinRow label="Gross Amount" :value="fmtMoney(inv.fees.grossAmount, inv.fees.currency)" :currency="inv.fees.currency" />
+                <FinRow label="Fee" :value="`-${fmtMoney(inv.fees.feeAmount, inv.fees.currency)}`"
+                        :sub="inv.fees.feePercent ? inv.fees.feePercent+'%' : undefined" red />
+                <FinRow label="Tax" value="—" />
+                <FinRow label="Refunded" :value="fmtMoney(refundedTotal, inv.fees.currency)" />
+                <div class="my-3 border-t border-slate-100"/>
+                <FinRow label="Net Amount" :value="fmtMoney(inv.fees.netAmount, inv.fees.currency)" :currency="inv.fees.currency" bold />
+              </div>
+              <div v-else class="py-8 text-center">
+                <i class="pi pi-chart-bar text-3xl text-slate-200 block mb-2"/>
+                <p class="text-sm text-slate-400">Available after payment succeeds</p>
+              </div>
+            </div>
+          </div>
+          <div class="bg-blue-50 border border-blue-100 rounded-2xl p-5">
+            <p class="text-xs font-bold text-blue-700 mb-3 uppercase tracking-wide">Support Reference</p>
+            <div class="space-y-2">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-xs text-blue-600">Payment ID</span>
+                <div class="flex items-center gap-1.5">
+                  <code class="text-[11px] font-mono text-blue-800 truncate max-w-[140px]">{{ inv.support.paymentIdCopyable }}</code>
+                  <button class="text-blue-400 hover:text-blue-600" @click="copy(inv.support.paymentIdCopyable)">
+                    <i class="pi pi-copy text-xs"/>
+                  </button>
+                </div>
+              </div>
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-xs text-blue-600">Shop ID</span>
+                <code class="text-[11px] font-mono text-blue-800 truncate max-w-[140px]">{{ inv.support.shopIdCopyable }}</code>
+              </div>
+              <p class="text-[10px] text-blue-500 italic mt-2">{{ inv.support.logCorrelationHint }}</p>
+            </div>
+          </div>
+        </div>
+      </TabPanel>
+
+      <!-- ══════════════ TAB: Merchant ══════════════ -->
+      <TabPanel value="merchant" class="!p-0">
         <div class="bg-white rounded-2xl border border-slate-200">
           <div class="px-5 py-3.5 border-b border-slate-100">
-            <h2 class="font-semibold text-slate-800 text-sm">Customer Session</h2>
+            <h2 class="font-semibold text-slate-800 text-sm">Merchant & Shop</h2>
           </div>
-          <div class="px-5 py-3">
-            <InfoRow label="IP Address"   :value="inv.customer.customerIp ?? '—'" mono />
-            <InfoRow label="Country">
-              <div v-if="inv.customer.customerCountry" class="flex items-center gap-1.5">
-                <FlagImg :code="inv.customer.customerCountry" size="sm" />
-                <span class="text-xs font-medium text-slate-700">{{ countryName(inv.customer.customerCountry) }}</span>
-              </div>
-              <span v-else class="text-xs text-slate-400">—</span>
-            </InfoRow>
-            <InfoRow label="User Agent"   :value="'—'" />
-            <InfoRow label="Device"       :value="'—'" />
-            <InfoRow label="Browser"      :value="'—'" />
-          </div>
-        </div>
-        <div class="bg-blue-50 border border-blue-100 rounded-2xl p-5">
-          <p class="text-xs font-bold text-blue-700 mb-3 uppercase tracking-wide">Support Reference</p>
-          <div class="space-y-2">
-            <div class="flex items-center justify-between gap-2">
-              <span class="text-xs text-blue-600">Payment ID</span>
-              <div class="flex items-center gap-1.5">
-                <code class="text-[11px] font-mono text-blue-800 truncate max-w-[140px]">{{ inv.support.paymentIdCopyable }}</code>
-                <button class="text-blue-400 hover:text-blue-600" @click="copy(inv.support.paymentIdCopyable)">
-                  <i class="pi pi-copy text-xs"/>
-                </button>
-              </div>
+          <div class="px-5 py-3 grid grid-cols-1 sm:grid-cols-2 gap-x-8">
+            <div>
+              <InfoRow label="Shop Name" :value="inv.payment.shopName" />
+              <InfoRow label="Shop ID"   :value="inv.payment.shopId" mono />
             </div>
-            <div class="flex items-center justify-between gap-2">
-              <span class="text-xs text-blue-600">Shop ID</span>
-              <code class="text-[11px] font-mono text-blue-800 truncate max-w-[140px]">{{ inv.support.shopIdCopyable }}</code>
-            </div>
-            <p class="text-[10px] text-blue-500 italic mt-2">{{ inv.support.logCorrelationHint }}</p>
           </div>
         </div>
-      </div>
-    </template>
+      </TabPanel>
 
-    <!-- ══════════════ TAB: Merchant ══════════════ -->
-    <template v-if="activeTab === 'merchant'">
-      <div class="bg-white rounded-2xl border border-slate-200">
-        <div class="px-5 py-3.5 border-b border-slate-100">
-          <h2 class="font-semibold text-slate-800 text-sm">Merchant & Shop</h2>
-        </div>
-        <div class="px-5 py-3 grid grid-cols-1 sm:grid-cols-2 gap-x-8">
-          <div>
-            <InfoRow label="Shop Name"  :value="inv.payment.shopName" />
-            <InfoRow label="Shop ID"    :value="inv.payment.shopId" mono />
-          </div>
-        </div>
-      </div>
-    </template>
-
+      </TabPanels>
+    </Tabs>
   </div>
 </template>
 
@@ -478,6 +471,11 @@ import FlagImg        from '@/components/FlagImg.vue'
 import ProviderLogo   from '@/components/ProviderLogo.vue'
 import ProgressSpinner from 'primevue/progressspinner'
 import Button          from 'primevue/button'
+import Tabs            from 'primevue/tabs'
+import TabList         from 'primevue/tablist'
+import Tab             from 'primevue/tab'
+import TabPanels       from 'primevue/tabpanels'
+import TabPanel        from 'primevue/tabpanel'
 
 const route  = useRoute()
 const router = useRouter()
@@ -504,15 +502,6 @@ onMounted(async () => {
 })
 
 // ── Tabs ──────────────────────────────────────────────────────────────────────
-
-const tabs = computed(() => [
-  { key:'info',     label:'Payment Information' },
-  { key:'merchant', label:'Merchant' },
-  { key:'provider', label:'Provider', count: inv.value?.attempts.length || undefined },
-  { key:'session',  label:'Session' },
-  { key:'refunds',  label:'Refunds',  count: inv.value?.refunds.length || undefined },
-  { key:'audit',    label:'Audit Logs', count: inv.value?.timeline.length || undefined },
-])
 
 // ── Derived ───────────────────────────────────────────────────────────────────
 
