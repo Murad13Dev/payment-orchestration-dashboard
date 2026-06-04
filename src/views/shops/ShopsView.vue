@@ -19,7 +19,14 @@
       <DataTable :value="items" :loading="loading" :rows="pageSize" :total-records="total" lazy paginator @page="onPage">
         <Column field="name" header="Name" />
         <Column field="displayName" header="Display Name" />
-        <Column field="merchantName" header="Merchant" />
+        <Column header="Merchant">
+          <template #body="{ data }">
+            <button
+              class="text-blue-600 hover:text-blue-800 hover:underline text-sm font-medium text-left transition-colors"
+              @click.stop="router.push(`/merchants/${data.merchantId}`)"
+            >{{ data.merchantName }}</button>
+          </template>
+        </Column>
         <Column field="signingKeyMasked" header="Signing Key" style="width:200px">
           <template #body="{ data }">
             <code class="text-xs bg-slate-100 px-2 py-0.5 rounded font-mono">{{ data.signingKeyMasked }}</code>

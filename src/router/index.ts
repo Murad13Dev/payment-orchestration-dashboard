@@ -91,6 +91,14 @@ const router = createRouter({
           component: () => import('@/views/backup/BackupView.vue'),
           meta: { requiresAuth: true, permission: 'COMPLIANCE_VIEW' } },
 
+        // ── Merchant / Provider detail pages ─────────────────────────────
+        { path: 'merchants/:id', name: 'merchant-detail',
+          component: () => import('@/views/merchants/MerchantDetailView.vue'),
+          meta: { requiresAuth: true, permission: 'MERCHANT_VIEW' } },
+        { path: 'providers/:id', name: 'provider-detail',
+          component: () => import('@/views/providers/ProviderDetailView.vue'),
+          meta: { requiresAuth: true, permission: 'PROVIDER_VIEW' } },
+
         // ── Admin Users ──────────────────────────────────────────────────
         { path: 'admin-users', name: 'admin-users',
           component: () => import('@/views/admin-users/AdminUsersView.vue'),

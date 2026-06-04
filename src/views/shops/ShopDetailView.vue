@@ -8,7 +8,10 @@
           <h1 class="text-2xl font-bold text-slate-800">{{ shop.displayName || shop.name }}</h1>
           <Tag :value="shop.status" :severity="shop.status === 'ACTIVE' ? 'success' : 'warn'" />
         </div>
-        <p class="text-slate-500 text-sm">{{ shop.merchantName }}</p>
+        <button
+          class="text-blue-500 hover:text-blue-700 hover:underline text-sm transition-colors text-left"
+          @click="router.push(`/merchants/${shop.merchantId}`)"
+        >{{ shop.merchantName }}</button>
       </div>
       <Button label="Edit" icon="pi pi-pencil" outlined size="small" @click="showEditDialog = true" />
     </div>

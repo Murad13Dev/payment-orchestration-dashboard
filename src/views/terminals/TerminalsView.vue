@@ -19,7 +19,14 @@
       <DataTable :value="items" :loading="loading" :rows="pageSize" :total-records="total"
                  lazy paginator @page="onPage">
         <Column field="name" header="Terminal Name" />
-        <Column field="providerName" header="Provider" />
+        <Column header="Provider">
+          <template #body="{ data }">
+            <button
+              class="text-purple-600 hover:text-purple-800 hover:underline text-sm font-medium transition-colors"
+              @click.stop="router.push(`/providers/${data.providerId}`)"
+            >{{ data.providerName }}</button>
+          </template>
+        </Column>
         <Column field="description" header="Description" />
         <Column header="Status" style="width: 110px">
           <template #body="{ data }">
@@ -67,9 +74,12 @@
 
 <script setup lang="ts">
 import { ref, reactive, onMounted } from 'vue'
+import { useRouter } from 'vue-router'
 import { useToast } from 'primevue/usetoast'
 import { terminalApi } from '@/api/terminals'
 import type { TerminalResponse } from '@/types'
+
+const router = useRouter()
 import DataTable from 'primevue/datatable'
 import Column from 'primevue/column'
 import Button from 'primevue/button'
