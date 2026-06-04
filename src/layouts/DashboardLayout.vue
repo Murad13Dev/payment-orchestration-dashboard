@@ -133,7 +133,8 @@
           >
             <!-- Avatar -->
             <div class="relative flex-shrink-0">
-              <div class="w-7 h-7 rounded-full bg-gradient-to-br from-blue-500 to-indigo-600 flex items-center justify-center text-white text-xs font-bold shadow-sm">
+              <div class="w-7 h-7 rounded-full bg-gradient-to-br from-blue-500 to-indigo-600 flex items-center justify-center shadow-sm"
+                   style="color: white; font-size: 11px; font-weight: 700;">
                 {{ auth.initials }}
               </div>
               <!-- 2FA shield badge -->
@@ -172,16 +173,18 @@
 
           <!-- Close button -->
           <button
-            class="absolute top-3 right-3 w-7 h-7 rounded-full bg-white/20 hover:bg-white/30 flex items-center justify-center text-white transition-colors"
+            class="absolute top-3 right-3 w-7 h-7 rounded-full bg-white/20 hover:bg-white/30 flex items-center justify-center transition-colors"
+            style="color: white"
             @click="showSecurity = false"
           >
-            <i class="pi pi-times text-xs" />
+            <i class="pi pi-times" style="font-size: 11px; color: white" />
           </button>
 
           <!-- Avatar (overlapping banner) -->
           <div class="absolute left-1/2 -translate-x-1/2 -bottom-7">
             <div class="relative">
-              <div class="w-14 h-14 rounded-full bg-gradient-to-br from-blue-500 to-indigo-600 border-4 border-white flex items-center justify-center text-white text-lg font-bold shadow-lg">
+              <div class="w-14 h-14 rounded-full bg-gradient-to-br from-blue-500 to-indigo-600 border-4 border-white flex items-center justify-center shadow-lg"
+                   style="color: white; font-size: 22px; font-weight: 700;">
                 {{ auth.initials }}
               </div>
               <span v-if="auth.totpEnabled"
