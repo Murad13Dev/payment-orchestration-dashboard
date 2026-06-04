@@ -552,32 +552,37 @@ const navSections: NavSection[] = [
   {
     label: 'Configuration',
     items: [
-      { to: '/business-entities', icon: 'pi-building',    label: 'Merchants & Providers', badge: false, permission: 'MERCHANT_VIEW' },
-      { to: '/terminals',         icon: 'pi-tablet',      label: 'PSP Terminals',         badge: false, permission: 'PROVIDER_VIEW' },
-      { to: '/shops',             icon: 'pi-shopping-bag',label: 'Shops',      badge: false, permission: 'MERCHANT_VIEW' },
-      { to: '/audit-logs',        icon: 'pi-history',     label: 'Audit Logs', badge: false, permission: 'AUDIT_VIEW'        },
-      { to: '/admin-users',       icon: 'pi-users',       label: 'Admin Users',badge: false, permission: 'ADMIN_USER_MANAGE' },
-      { to: '/backup',            icon: 'pi-database',    label: 'Backup',     badge: false, permission: 'COMPLIANCE_VIEW'   }
+      { to: '/business-entities', icon: 'pi-building',    label: 'Merchants & Providers', badge: false, permission: 'MERCHANT_VIEW'     },
+      { to: '/terminals',         icon: 'pi-tablet',      label: 'PSP Terminals',         badge: false, permission: 'PROVIDER_VIEW'     },
+      { to: '/shops',             icon: 'pi-shopping-bag',label: 'Shops',                 badge: false, permission: 'MERCHANT_VIEW'     },
+      { to: '/audit-logs',        icon: 'pi-history',     label: 'Audit Logs',            badge: false, permission: 'AUDIT_VIEW'        },
+      { to: '/admin-users',       icon: 'pi-users',       label: 'Admin Users',           badge: false, permission: 'ADMIN_USER_MANAGE' },
+      { to: '/backup',            icon: 'pi-database',    label: 'Backup',                badge: false, permission: 'COMPLIANCE_VIEW'   }
     ]
   },
   {
     label: 'Payments',
     items: [
-      { to: '/payments',    icon: 'pi-credit-card', label: 'Payments',    badge: false, permission: 'PAYMENT_VIEW' },
-      { to: '/settlements', icon: 'pi-money-bill',  label: 'Settlements', badge: false, permission: 'SETTLEMENT_VIEW' },
-      { to: '/disputes',    icon: 'pi-shield',      label: 'Disputes',    badge: false, permission: 'DISPUTE_VIEW' }
+      { to: '/payments',    icon: 'pi-credit-card', label: 'Payments',    badge: false, permission: 'PAYMENT_VIEW'    },
+      { to: '/operations',  icon: 'pi-wrench',      label: 'Manual Ops',  badge: false, permission: 'PAYMENT_VIEW'    }
     ]
   },
   {
-    label: 'Operations',
+    label: 'Finance',
     items: [
-      { to: '/operations',     icon: 'pi-wrench',     label: 'Manual Ops',     badge: false, permission: 'PAYMENT_VIEW'     },
-      { to: '/incidents',     icon: 'pi-bell',       label: 'Incidents',      badge: false, permission: 'PAYMENT_VIEW'     },
-      { to: '/consistency',   icon: 'pi-check-square', label: 'Consistency',  badge: false, permission: 'REPORT_VIEW'     },
-      { to: '/release',       icon: 'pi-code',       label: 'Release',        badge: false, permission: 'COMPLIANCE_VIEW' },
-      { to: '/reconciliation', icon: 'pi-file-excel', label: 'Reconciliation', badge: false, permission: 'SETTLEMENT_VIEW' },
-      { to: '/reports',        icon: 'pi-chart-bar',  label: 'Reports',        badge: false, permission: 'REPORT_VIEW'    },
-      { to: '/risk',           icon: 'pi-lock',       label: 'Risk',           badge: false, permission: 'RISK_RULE_VIEW' }
+      { to: '/settlements',   icon: 'pi-money-bill',  label: 'Settlements',   badge: false, permission: 'SETTLEMENT_VIEW' },
+      { to: '/reconciliation',icon: 'pi-file-excel',  label: 'Reconciliation',badge: false, permission: 'SETTLEMENT_VIEW' },
+      { to: '/reports',       icon: 'pi-chart-bar',   label: 'Reports',       badge: false, permission: 'REPORT_VIEW'     }
+    ]
+  },
+  {
+    label: 'Tools',
+    items: [
+      { to: '/disputes',    icon: 'pi-shield',        label: 'Disputes',    badge: false, permission: 'DISPUTE_VIEW'    },
+      { to: '/risk',        icon: 'pi-lock',          label: 'Risk',        badge: false, permission: 'RISK_RULE_VIEW'  },
+      { to: '/incidents',   icon: 'pi-exclamation-triangle', label: 'Incidents', badge: false, permission: 'PAYMENT_VIEW' },
+      { to: '/consistency', icon: 'pi-check-square',  label: 'Consistency', badge: false, permission: 'REPORT_VIEW'     },
+      { to: '/release',     icon: 'pi-code',          label: 'Release',     badge: false, permission: 'COMPLIANCE_VIEW' }
     ]
   }
 ]

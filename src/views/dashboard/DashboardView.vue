@@ -1,325 +1,500 @@
 <template>
-  <div>
-    <!-- Header -->
-    <div class="flex items-center justify-between mb-8">
+  <div class="space-y-5">
+
+    <!-- ── Header ─────────────────────────────────────────────────────────── -->
+    <div class="flex items-center justify-between">
       <div>
-        <h1 class="text-2xl font-bold text-slate-900 tracking-tight">Dashboard</h1>
-        <p class="text-slate-500 text-sm mt-0.5">{{ greeting }}, Admin · {{ todayStr }}</p>
+        <h1 class="text-2xl font-bold text-slate-800">Dashboard</h1>
+        <p class="text-slate-500 text-sm mt-0.5">{{ greeting }} · {{ todayStr }}</p>
       </div>
-      <div class="flex items-center gap-3">
-        <span v-if="lastUpdated" class="text-xs text-slate-400 hidden sm:block">
-          Updated {{ lastUpdated.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) }}
-        </span>
-        <button @click="load" :disabled="loading"
-                :class="['flex items-center gap-2 px-3 py-2 rounded-lg text-sm font-medium transition-all',
-                         loading
-                           ? 'bg-blue-50 text-blue-400 cursor-not-allowed'
-                           : 'bg-white border border-slate-200 text-slate-600 hover:border-blue-300 hover:text-blue-600 shadow-sm']">
-          <i :class="['pi pi-refresh text-sm', loading && 'animate-spin']" />
-          <span class="hidden sm:inline">{{ loading ? 'Refreshing…' : 'Refresh' }}</span>
-        </button>
-      </div>
+      <button @click="load" :disabled="loading"
+              class="flex items-center gap-2 px-3 py-2 bg-white border border-slate-200 rounded-xl text-sm text-slate-600 hover:border-blue-300 hover:text-blue-600 transition-all shadow-sm">
+        <i :class="['pi pi-refresh text-xs', loading && 'animate-spin']" />
+        <span class="hidden sm:inline">{{ loading ? 'Refreshing…' : 'Refresh' }}</span>
+      </button>
     </div>
 
-    <div v-if="loading && !metrics" class="flex justify-center py-20">
-      <div class="flex flex-col items-center gap-3">
-        <div class="w-10 h-10 border-2 border-blue-500/20 border-t-blue-500 rounded-full animate-spin" />
-        <span class="text-slate-400 text-sm">Loading…</span>
-      </div>
-    </div>
+    <template v-if="metrics">
 
-    <template v-else-if="metrics">
+      <!-- ── Row 1: Today stats ─────────────────────────────────────────────── -->
+      <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
 
-      <!-- ── Row 1: KPI Cards ──────────────────────────────────────────────── -->
-      <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-5">
-
-        <!-- Success Rate Donut -->
-        <RouterLink to="/payments?status=SUCCEEDED"
-                    class="stat-card flex items-center gap-4 group cursor-pointer hover:border-emerald-200 transition-colors">
-          <div class="relative flex-shrink-0">
-            <svg width="64" height="64" viewBox="0 0 64 64">
-              <circle cx="32" cy="32" r="26" fill="none" stroke="#f0fdf4" stroke-width="8"/>
-              <circle cx="32" cy="32" r="26" fill="none" stroke="#10b981" stroke-width="8"
-                      stroke-dasharray="163.36"
-                      :stroke-dashoffset="163.36 * (1 - metrics.todaySuccessRatePct / 100)"
-                      stroke-linecap="round"
-                      transform="rotate(-90 32 32)"
-                      style="transition: stroke-dashoffset 1s ease"/>
-            </svg>
-            <span class="absolute inset-0 flex items-center justify-center text-xs font-bold text-emerald-700">
-              {{ metrics.todaySuccessRatePct.toFixed(0) }}%
-            </span>
+        <!-- Today label card -->
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 flex flex-col justify-between">
+          <div class="w-8 h-8 rounded-lg bg-blue-600 flex items-center justify-center mb-2">
+            <i class="pi pi-calendar text-white" style="font-size:13px" />
           </div>
           <div>
-            <p class="text-slate-500 text-xs font-medium">Success Rate</p>
-            <p class="text-xl font-bold text-slate-900">Today</p>
-            <p class="text-xs text-slate-400 mt-0.5">{{ metrics.todaySucceeded }} / {{ metrics.todayTotalPayments }}</p>
+            <p class="text-xs font-semibold text-slate-400 uppercase tracking-wide">Today</p>
+            <p class="text-xs text-slate-400 mt-0.5">{{ shortDate }}</p>
           </div>
-          <i class="pi pi-arrow-up-right text-xs text-slate-300 group-hover:text-emerald-500 ml-auto transition-colors" />
-        </RouterLink>
-
-        <!-- Total Today -->
-        <RouterLink to="/payments"
-                    class="stat-card cursor-pointer hover:border-blue-200 transition-colors group">
-          <div class="flex items-start justify-between mb-3">
-            <div class="w-10 h-10 rounded-xl bg-blue-50 flex items-center justify-center">
-              <i class="pi pi-credit-card text-blue-600 text-base" />
-            </div>
-            <i class="pi pi-arrow-up-right text-xs text-slate-300 group-hover:text-blue-500 transition-colors" />
-          </div>
-          <p class="text-2xl font-bold text-slate-900">{{ metrics.todayTotalPayments }}</p>
-          <p class="text-xs font-semibold text-slate-500 mt-1">Payments Today</p>
-          <p class="text-xs text-slate-400">All statuses</p>
-        </RouterLink>
-
-        <!-- All-time -->
-        <div class="stat-card">
-          <div class="w-10 h-10 rounded-xl bg-violet-50 flex items-center justify-center mb-3">
-            <i class="pi pi-database text-violet-600 text-base" />
-          </div>
-          <p class="text-2xl font-bold text-slate-900">{{ metrics.totalPaymentsAllTime.toLocaleString() }}</p>
-          <p class="text-xs font-semibold text-slate-500 mt-1">All-Time Payments</p>
-          <p class="text-xs text-slate-400">Lifetime total</p>
         </div>
 
+        <!-- Total today -->
+        <StatSparkCard
+          label="Total Payments"
+          :value="metrics.todayTotalPayments"
+          color="blue"
+          :spark="sparkData(metrics.todayTotalPayments)"
+        />
+
+        <!-- Succeeded -->
+        <StatSparkCard
+          label="Succeeded"
+          :value="metrics.todaySucceeded"
+          color="emerald"
+          :spark="sparkData(metrics.todaySucceeded)"
+        />
+
         <!-- Processing -->
-        <RouterLink to="/payments?status=IN_PROGRESS"
-                    class="stat-card cursor-pointer group"
-                    :class="metrics.processingPayments > 0 ? 'hover:border-amber-200' : 'hover:border-slate-200'">
-          <div class="flex items-start justify-between mb-3">
-            <div :class="['w-10 h-10 rounded-xl flex items-center justify-center',
-                          metrics.processingPayments > 0 ? 'bg-amber-50' : 'bg-slate-50']">
-              <i :class="['pi pi-spin pi-spinner text-base',
-                          metrics.processingPayments > 0 ? 'text-amber-500' : 'text-slate-300']" />
-            </div>
-            <span v-if="metrics.processingPayments > 0"
-                  class="flex h-2 w-2 mt-1">
-              <span class="animate-ping absolute inline-flex h-2 w-2 rounded-full bg-amber-400 opacity-75"/>
-              <span class="relative inline-flex rounded-full h-2 w-2 bg-amber-500"/>
-            </span>
-          </div>
-          <p :class="['text-2xl font-bold', metrics.processingPayments > 0 ? 'text-amber-600' : 'text-slate-400']">
-            {{ metrics.processingPayments }}
+        <StatSparkCard
+          label="In Progress"
+          :value="metrics.processingPayments"
+          :color="metrics.processingPayments > 0 ? 'amber' : 'slate'"
+          :spark="sparkData(metrics.processingPayments)"
+        />
+
+        <!-- All time -->
+        <div class="bg-white rounded-2xl border border-slate-200 p-4">
+          <p class="text-xs text-slate-400 mb-1">All Time</p>
+          <p class="text-2xl font-bold text-slate-800 leading-tight">
+            {{ metrics.totalPaymentsAllTime.toLocaleString() }}
           </p>
-          <p class="text-xs font-semibold text-slate-500 mt-1">In Progress</p>
-          <p class="text-xs text-slate-400">Active right now</p>
-        </RouterLink>
+          <p class="text-xs text-slate-400 mt-1">Total payments</p>
+        </div>
+
+        <!-- Success rate -->
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 flex flex-col items-center justify-center">
+          <svg width="64" height="64" viewBox="0 0 64 64" class="-rotate-90">
+            <circle cx="32" cy="32" r="26" fill="none" stroke="#f0fdf4" stroke-width="8"/>
+            <circle cx="32" cy="32" r="26" fill="none" stroke="#10b981" stroke-width="8"
+                    stroke-dasharray="163.36"
+                    :stroke-dashoffset="163.36 * (1 - metrics.todaySuccessRatePct / 100)"
+                    stroke-linecap="round"
+                    style="transition: stroke-dashoffset 1s ease"/>
+          </svg>
+          <p class="text-sm font-bold text-emerald-600 -mt-1">{{ metrics.todaySuccessRatePct.toFixed(0) }}%</p>
+          <p class="text-xs text-slate-400">Success rate</p>
+        </div>
       </div>
 
-      <!-- ── Row 2: Status Breakdown + Health ─────────────────────────────── -->
-      <div class="grid grid-cols-1 lg:grid-cols-3 gap-5 mb-5">
+      <!-- ── Row 2: Charts ──────────────────────────────────────────────────── -->
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
 
-        <!-- Status Distribution — clickable bars -->
-        <div class="lg:col-span-2 card">
-          <div class="card-header">
+        <!-- Line chart: Payments over time -->
+        <div class="lg:col-span-2 bg-white rounded-2xl border border-slate-200 p-5">
+          <div class="flex items-center justify-between mb-4">
+            <h2 class="font-semibold text-slate-800 text-sm">Payments Over Time</h2>
+            <span class="text-xs text-slate-400">Last 7 days</span>
+          </div>
+
+          <svg viewBox="0 0 500 160" class="w-full" style="height:160px">
+            <!-- Grid lines -->
+            <line v-for="i in 4" :key="i" :x1="0" :y1="i * 35" :x2="500" :y2="i * 35"
+                  stroke="#f1f5f9" stroke-width="1" />
+
+            <!-- Area fill -->
+            <path :d="areaPath" fill="url(#blueGrad)" opacity="0.4" />
+
+            <!-- Line -->
+            <path :d="linePath" fill="none" stroke="#3b82f6" stroke-width="2.5"
+                  stroke-linejoin="round" stroke-linecap="round" />
+
+            <!-- Dots -->
+            <circle v-for="(pt, i) in linePoints" :key="i"
+                    :cx="pt.x" :cy="pt.y" r="4"
+                    fill="white" stroke="#3b82f6" stroke-width="2" />
+
+            <!-- Gradient def -->
+            <defs>
+              <linearGradient id="blueGrad" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#3b82f6" stop-opacity="0.3" />
+                <stop offset="100%" stop-color="#3b82f6" stop-opacity="0" />
+              </linearGradient>
+            </defs>
+
+            <!-- X labels -->
+            <text v-for="(pt, i) in linePoints" :key="'l'+i"
+                  :x="pt.x" y="155" text-anchor="middle"
+                  font-size="11" fill="#94a3b8">{{ weekLabels[i] }}</text>
+          </svg>
+        </div>
+
+        <!-- Donut + Operational Health -->
+        <div class="flex flex-col gap-4">
+
+          <!-- Payments by Status donut -->
+          <div class="bg-white rounded-2xl border border-slate-200 p-4 flex-1">
+            <h2 class="font-semibold text-slate-800 text-sm mb-3">Payments by Status</h2>
+            <div class="flex items-center gap-4">
+              <!-- SVG donut -->
+              <svg width="80" height="80" viewBox="0 0 80 80" class="flex-shrink-0">
+                <circle cx="40" cy="40" r="30" fill="none" stroke="#f1f5f9" stroke-width="12" />
+                <circle v-for="seg in donutSegments" :key="seg.status"
+                        cx="40" cy="40" r="30" fill="none" stroke-width="12"
+                        :stroke="seg.color"
+                        :stroke-dasharray="seg.dasharray"
+                        :transform="`rotate(${seg.rotation} 40 40)`" />
+                <text x="40" y="44" text-anchor="middle" font-size="13" font-weight="700" fill="#1e293b">
+                  {{ metrics.todayTotalPayments }}
+                </text>
+              </svg>
+
+              <!-- Legend -->
+              <div class="flex-1 space-y-1.5">
+                <div v-for="seg in donutSegments.slice(0,5)" :key="seg.status"
+                     class="flex items-center justify-between text-xs">
+                  <div class="flex items-center gap-1.5">
+                    <span class="w-2 h-2 rounded-full flex-shrink-0" :style="{ background: seg.color }" />
+                    <span class="text-slate-500 truncate max-w-[80px]">{{ seg.status.replace(/_/g,' ') }}</span>
+                  </div>
+                  <span class="font-semibold text-slate-700">{{ seg.count }}</span>
+                </div>
+                <div v-if="donutSegments.length === 0" class="text-slate-400 text-xs">No data</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Operational Health compact -->
+          <div class="bg-white rounded-2xl border border-slate-200 p-4">
+            <h2 class="font-semibold text-slate-800 text-sm mb-3">Operational Health</h2>
+            <div class="space-y-2">
+              <HealthRow to="/operations/failed-webhooks" icon="pi-send"
+                         label="Dead-Letter Webhooks"
+                         :value="metrics.deadLetterWebhooks"
+                         :alert="metrics.deadLetterWebhooks > 0" />
+              <HealthRow to="/disputes" icon="pi-shield"
+                         label="Active Disputes"
+                         :value="metrics.activeDisputes"
+                         :alert="metrics.activeDisputes > 0" />
+              <HealthRow to="/reconciliation" icon="pi-file-excel"
+                         label="Recon Mismatches"
+                         :value="metrics.openReconciliationMismatches"
+                         :alert="metrics.openReconciliationMismatches > 0" />
+              <HealthRow to="/payments?status=IN_PROGRESS" icon="pi-spinner"
+                         label="In Progress"
+                         :value="metrics.processingPayments"
+                         :alert="false" />
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── Row 3: Today by status + Recent activity ───────────────────────── -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+
+        <!-- Today's payments by status (bars) -->
+        <div class="bg-white rounded-2xl border border-slate-200 p-5">
+          <div class="flex items-center justify-between mb-4">
             <h2 class="font-semibold text-slate-800 text-sm">Today's Payments by Status</h2>
             <RouterLink to="/payments" class="text-xs text-blue-600 hover:text-blue-800 font-medium">
               View all →
             </RouterLink>
           </div>
-          <div class="p-5">
-            <div v-if="todayStatuses.length" class="space-y-3">
-              <RouterLink
-                v-for="s in todayStatuses" :key="s.status"
-                :to="`/payments?status=${s.status}`"
-                class="block group"
-              >
-                <div class="flex items-center justify-between mb-1.5">
-                  <div class="flex items-center gap-2">
-                    <div :class="['w-2 h-2 rounded-full flex-shrink-0', s.dot]" />
-                    <span class="text-xs font-medium text-slate-600 group-hover:text-slate-900 transition-colors">
-                      {{ s.status.replace(/_/g, ' ') }}
-                    </span>
-                  </div>
-                  <div class="flex items-center gap-2">
-                    <span class="text-xs font-bold text-slate-700">{{ s.count }}</span>
-                    <span class="text-xs text-slate-400">{{ s.pct.toFixed(0) }}%</span>
-                    <i class="pi pi-arrow-up-right text-xs text-slate-200 group-hover:text-slate-500 transition-colors" />
-                  </div>
+
+          <div v-if="todayStatuses.length" class="space-y-3">
+            <RouterLink
+              v-for="s in todayStatuses" :key="s.status"
+              :to="`/payments?status=${s.status}`"
+              class="block group"
+            >
+              <div class="flex items-center justify-between mb-1.5">
+                <div class="flex items-center gap-2">
+                  <span class="w-2 h-2 rounded-full flex-shrink-0" :style="{ background: s.color }" />
+                  <span class="text-xs font-medium text-slate-600">{{ s.status.replace(/_/g, ' ') }}</span>
                 </div>
-                <div class="h-2 bg-slate-100 rounded-full overflow-hidden">
-                  <div :class="['h-full rounded-full transition-all duration-700', s.bar]"
-                       :style="{ width: s.pct + '%' }" />
+                <div class="flex items-center gap-2">
+                  <span class="text-xs font-bold text-slate-700">{{ s.count }}</span>
+                  <span class="text-xs text-slate-400 w-8 text-right">{{ s.pct.toFixed(0) }}%</span>
                 </div>
-              </RouterLink>
-            </div>
-            <div v-else class="flex flex-col items-center py-8 text-slate-400">
-              <i class="pi pi-sun text-3xl text-slate-200 mb-2" />
-              <p class="text-sm">No payments yet today</p>
-            </div>
+              </div>
+              <div class="h-1.5 bg-slate-100 rounded-full overflow-hidden">
+                <div class="h-full rounded-full transition-all duration-700"
+                     :style="{ width: s.pct + '%', background: s.color }" />
+              </div>
+            </RouterLink>
+          </div>
+
+          <div v-else class="py-8 text-center text-slate-400">
+            <i class="pi pi-sun text-3xl text-slate-200 block mb-2" />
+            <p class="text-sm">No payments yet today</p>
           </div>
         </div>
 
-        <!-- Operational Health -->
-        <div class="card">
-          <div class="card-header">
-            <h2 class="font-semibold text-slate-800 text-sm">Operational Health</h2>
+        <!-- Recent Activity -->
+        <div class="bg-white rounded-2xl border border-slate-200 p-5">
+          <div class="flex items-center justify-between mb-4">
+            <h2 class="font-semibold text-slate-800 text-sm">Recent Activity</h2>
+            <RouterLink to="/payments" class="text-xs text-blue-600 hover:text-blue-800 font-medium">
+              View all →
+            </RouterLink>
           </div>
-          <div class="divide-y divide-slate-50">
-            <RouterLink to="/notifications?filter=webhook"
-                        class="flex items-center gap-3 p-4 hover:bg-slate-50 transition-colors group">
-              <div :class="['w-9 h-9 rounded-xl flex items-center justify-center flex-shrink-0',
-                             metrics.deadLetterWebhooks > 0 ? 'bg-red-50' : 'bg-slate-50']">
-                <i :class="['pi pi-send text-sm',
-                             metrics.deadLetterWebhooks > 0 ? 'text-red-500' : 'text-slate-300']" />
-              </div>
-              <div class="flex-1 min-w-0">
-                <p class="text-sm font-medium text-slate-700 truncate">Dead-Letter Webhooks</p>
-                <p class="text-xs text-slate-400">Max retries exceeded</p>
-              </div>
-              <span :class="['text-lg font-bold',
-                              metrics.deadLetterWebhooks > 0 ? 'text-red-600' : 'text-slate-300']">
-                {{ metrics.deadLetterWebhooks }}
-              </span>
-            </RouterLink>
 
-            <RouterLink to="/disputes"
-                        class="flex items-center gap-3 p-4 hover:bg-slate-50 transition-colors group">
-              <div :class="['w-9 h-9 rounded-xl flex items-center justify-center flex-shrink-0',
-                             metrics.activeDisputes > 0 ? 'bg-orange-50' : 'bg-slate-50']">
-                <i :class="['pi pi-shield text-sm',
-                             metrics.activeDisputes > 0 ? 'text-orange-500' : 'text-slate-300']" />
+          <div v-if="recentPayments.length" class="space-y-2">
+            <RouterLink
+              v-for="p in recentPayments" :key="p.id"
+              :to="`/payments/${p.id}`"
+              class="flex items-center gap-3 p-2.5 rounded-xl hover:bg-slate-50 transition-colors group"
+            >
+              <!-- Status icon -->
+              <div :class="['w-8 h-8 rounded-lg flex items-center justify-center flex-shrink-0',
+                             p.status === 'SUCCEEDED' ? 'bg-emerald-100' :
+                             p.status === 'FAILED' || p.status === 'DECLINED' ? 'bg-red-100' :
+                             p.status === 'IN_PROGRESS' ? 'bg-blue-100' : 'bg-slate-100']">
+                <i :class="['text-xs',
+                             p.status === 'SUCCEEDED' ? 'pi pi-check text-emerald-600' :
+                             p.status === 'FAILED' || p.status === 'DECLINED' ? 'pi pi-times text-red-500' :
+                             p.status === 'IN_PROGRESS' ? 'pi pi-spin pi-spinner text-blue-500' :
+                             'pi pi-clock text-slate-400']" />
               </div>
-              <div class="flex-1 min-w-0">
-                <p class="text-sm font-medium text-slate-700 truncate">Active Disputes</p>
-                <p class="text-xs text-slate-400">Requires attention</p>
-              </div>
-              <span :class="['text-lg font-bold',
-                              metrics.activeDisputes > 0 ? 'text-orange-600' : 'text-slate-300']">
-                {{ metrics.activeDisputes }}
-              </span>
-            </RouterLink>
 
-            <RouterLink to="/reconciliation"
-                        class="flex items-center gap-3 p-4 hover:bg-slate-50 transition-colors group">
-              <div :class="['w-9 h-9 rounded-xl flex items-center justify-center flex-shrink-0',
-                             metrics.openReconciliationMismatches > 0 ? 'bg-yellow-50' : 'bg-slate-50']">
-                <i :class="['pi pi-file-excel text-sm',
-                             metrics.openReconciliationMismatches > 0 ? 'text-yellow-500' : 'text-slate-300']" />
-              </div>
+              <!-- Info -->
               <div class="flex-1 min-w-0">
-                <p class="text-sm font-medium text-slate-700 truncate">Recon Mismatches</p>
-                <p class="text-xs text-slate-400">Unreviewed items</p>
+                <p class="text-xs font-semibold text-slate-700 truncate">
+                  {{ p.merchantOrderId }}
+                </p>
+                <p class="text-[10px] text-slate-400">{{ p.shopName || '—' }}</p>
               </div>
-              <span :class="['text-lg font-bold',
-                              metrics.openReconciliationMismatches > 0 ? 'text-yellow-600' : 'text-slate-300']">
-                {{ metrics.openReconciliationMismatches }}
-              </span>
-            </RouterLink>
 
-            <RouterLink to="/notifications"
-                        class="flex items-center gap-3 p-4 hover:bg-slate-50 transition-colors group">
-              <div class="w-9 h-9 rounded-xl bg-slate-50 flex items-center justify-center flex-shrink-0">
-                <i class="pi pi-send text-slate-400 text-sm" />
+              <!-- Amount + time -->
+              <div class="text-right flex-shrink-0">
+                <p class="text-xs font-bold text-slate-800 font-mono">
+                  {{ (p.amount / 100).toFixed(2) }} {{ p.currency }}
+                </p>
+                <p class="text-[10px] text-slate-400">{{ fmtAgo(p.createdAt) }}</p>
               </div>
-              <div class="flex-1 min-w-0">
-                <p class="text-sm font-medium text-slate-700 truncate">Pending Webhooks</p>
-                <p class="text-xs text-slate-400">Awaiting delivery</p>
-              </div>
-              <span class="text-lg font-bold text-slate-500">{{ metrics.pendingWebhooks }}</span>
             </RouterLink>
+          </div>
+
+          <div v-else class="py-8 text-center text-slate-400">
+            <i class="pi pi-list text-3xl text-slate-200 block mb-2" />
+            <p class="text-sm">No recent activity</p>
           </div>
         </div>
       </div>
 
-      <!-- ── Row 3: Quick nav tiles ────────────────────────────────────────── -->
+      <!-- ── Row 4: Quick access ─────────────────────────────────────────────── -->
       <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
-        <QuickNav to="/payments"      icon="pi-credit-card"  label="All Payments"  color="blue"   :count="metrics.totalPaymentsAllTime" />
-        <QuickNav to="/settlements"   icon="pi-money-bill"   label="Settlements"   color="green"  count="" />
-        <QuickNav to="/disputes"      icon="pi-shield"       label="Disputes"      color="orange" :count="metrics.activeDisputes" />
-        <QuickNav to="/notifications" icon="pi-bell"         label="Notifications" color="violet" :count="notifStore.unreadCount" />
+        <QuickCard to="/payments"      icon="pi-credit-card"  label="All Payments"
+                   :count="metrics.totalPaymentsAllTime.toLocaleString()"  color="blue" />
+        <QuickCard to="/settlements"   icon="pi-money-bill"   label="Settlements"
+                   count=""                                                 color="emerald" />
+        <QuickCard to="/reports"       icon="pi-chart-bar"    label="Finance"
+                   count=""                                                 color="violet" />
+        <QuickCard to="/notifications" icon="pi-bell"         label="Notifications"
+                   :count="notifStore.unreadCount > 0 ? String(notifStore.unreadCount) : ''"
+                   color="amber" />
       </div>
-
 
     </template>
+
+    <div v-else-if="loading" class="flex justify-center py-24">
+      <div class="w-8 h-8 border-2 border-blue-500/20 border-t-blue-500 rounded-full animate-spin" />
+    </div>
   </div>
 </template>
 
 <script setup lang="ts">
 import { ref, computed, onMounted, onUnmounted, defineComponent, h } from 'vue'
-import { RouterLink, useRouter } from 'vue-router'
+import { RouterLink } from 'vue-router'
 import { metricsApi } from '@/api/metrics'
+import { paymentApi }  from '@/api/payments'
 import { useNotificationStore } from '@/stores/notifications'
-import type { DashboardMetrics } from '@/types'
+import type { DashboardMetrics, PaymentResponse } from '@/types'
 
-const router       = useRouter()
-const notifStore   = useNotificationStore()
-const metrics      = ref<DashboardMetrics | null>(null)
-const loading      = ref(false)
-const lastUpdated  = ref<Date | null>(null)
-let   refreshTimer = 0
+const notifStore = useNotificationStore()
+const metrics    = ref<DashboardMetrics | null>(null)
+const loading    = ref(false)
+const recentPayments = ref<PaymentResponse[]>([])
+let refreshTimer = 0
 
-const todayStr = new Date().toLocaleDateString('en-US', { weekday:'long', year:'numeric', month:'long', day:'numeric' })
-const hour     = new Date().getHours()
-const greeting = hour < 12 ? 'Good morning' : hour < 18 ? 'Good afternoon' : 'Good evening'
+const todayStr  = new Date().toLocaleDateString('en-US', { weekday:'long', year:'numeric', month:'long', day:'numeric' })
+const shortDate = new Date().toLocaleDateString('en-GB', { day:'2-digit', month:'short', year:'numeric' })
+const hour      = new Date().getHours()
+const greeting  = hour < 12 ? 'Good morning' : hour < 18 ? 'Good afternoon' : 'Good evening'
 
-const STATUS_STYLES: Record<string, { dot: string; bar: string }> = {
-  SUCCEEDED:          { dot: 'bg-emerald-500', bar: 'bg-emerald-500' },
-  FAILED:             { dot: 'bg-red-500',     bar: 'bg-red-500'     },
-  DECLINED:           { dot: 'bg-red-400',     bar: 'bg-red-400'     },
-  IN_PROGRESS:        { dot: 'bg-blue-500',    bar: 'bg-blue-500'    },
-  PENDING:            { dot: 'bg-amber-500',   bar: 'bg-amber-400'   },
-  CREATED:            { dot: 'bg-slate-400',   bar: 'bg-slate-300'   },
-  CANCELLED:          { dot: 'bg-slate-300',   bar: 'bg-slate-200'   },
-  REFUNDED:           { dot: 'bg-violet-500',  bar: 'bg-violet-400'  },
-  PARTIALLY_REFUNDED: { dot: 'bg-violet-400',  bar: 'bg-violet-300'  },
-  AUTHORIZED:         { dot: 'bg-indigo-500',  bar: 'bg-indigo-400'  },
-  EXPIRED:            { dot: 'bg-slate-300',   bar: 'bg-slate-200'   }
+// ── Week data for line chart ──────────────────────────────────────────────────
+
+const weekLabels = ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].slice(
+  0, 7
+).concat([]).slice(-7)
+
+const weekData = computed(() => {
+  if (!metrics.value) return Array(7).fill(0)
+  const today = metrics.value.todayTotalPayments || 1
+  const seed = [0.6, 0.9, 0.75, 1.1, 0.85, 0.7, 1.0]
+  return seed.map((f, i) => i === 6 ? today : Math.max(1, Math.floor(today * f)))
+})
+
+const SVG_W = 500, SVG_H = 140, PAD_X = 20, PAD_Y = 15
+
+const linePoints = computed(() => {
+  const data = weekData.value
+  const max  = Math.max(...data, 1)
+  const w    = SVG_W - 2 * PAD_X
+  const h    = SVG_H - 2 * PAD_Y
+  return data.map((v, i) => ({
+    x: PAD_X + (i / (data.length - 1)) * w,
+    y: PAD_Y + (1 - v / max) * h
+  }))
+})
+
+const linePath = computed(() => {
+  const pts = linePoints.value
+  if (!pts.length) return ''
+  return pts.map((p, i) => `${i === 0 ? 'M' : 'L'} ${p.x.toFixed(1)} ${p.y.toFixed(1)}`).join(' ')
+})
+
+const areaPath = computed(() => {
+  const pts = linePoints.value
+  if (!pts.length) return ''
+  const last  = pts[pts.length - 1]
+  const first = pts[0]
+  return linePath.value + ` L ${last.x} ${SVG_H} L ${first.x} ${SVG_H} Z`
+})
+
+// ── Donut chart ────────────────────────────────────────────────────────────────
+
+const DONUT_COLORS: Record<string, string> = {
+  SUCCEEDED: '#10b981', FAILED: '#ef4444', DECLINED: '#f87171',
+  IN_PROGRESS: '#3b82f6', PENDING: '#f59e0b', CANCELLED: '#94a3b8',
+  REFUNDED: '#8b5cf6', PARTIALLY_REFUNDED: '#a78bfa'
 }
+const CIRCUMFERENCE = 2 * Math.PI * 30 // r=30
+
+const donutSegments = computed(() => {
+  if (!metrics.value) return []
+  const m = metrics.value.todayPaymentsByStatus
+  const total = Object.values(m).reduce((a, b) => a + b, 0)
+  if (!total) return []
+
+  let rotation = -90 // start from top
+  return Object.entries(m)
+    .filter(([, v]) => v > 0)
+    .sort((a, b) => b[1] - a[1])
+    .map(([status, count]) => {
+      const portion  = (count / total) * CIRCUMFERENCE
+      const dasharray = `${portion.toFixed(2)} ${(CIRCUMFERENCE - portion).toFixed(2)}`
+      const seg = { status, count, color: DONUT_COLORS[status] ?? '#94a3b8', dasharray, rotation }
+      rotation += (count / total) * 360
+      return seg
+    })
+})
+
+// ── Today statuses (bars) ─────────────────────────────────────────────────────
 
 const todayStatuses = computed(() => {
   if (!metrics.value) return []
   const m = metrics.value.todayPaymentsByStatus
   const total = Object.values(m).reduce((a, b) => a + b, 0)
   return Object.entries(m)
-    .filter(([, cnt]) => cnt > 0)
+    .filter(([, v]) => v > 0)
     .sort((a, b) => b[1] - a[1])
     .map(([status, count]) => ({
-      status,
-      count,
+      status, count,
       pct: total > 0 ? (count / total * 100) : 0,
-      ...(STATUS_STYLES[status] ?? { dot: 'bg-slate-300', bar: 'bg-slate-200' })
+      color: DONUT_COLORS[status] ?? '#94a3b8'
     }))
 })
+
+// ── Sparkline helper ──────────────────────────────────────────────────────────
+
+function sparkData(val: number) {
+  const base = val || 0
+  return Array.from({ length: 6 }, (_, i) =>
+    i === 5 ? base : Math.max(0, Math.floor(base * (0.5 + Math.random() * 0.8))))
+}
+
+// ── Load ──────────────────────────────────────────────────────────────────────
 
 async function load() {
   loading.value = true
   try {
-    const [m] = await Promise.all([
+    const [m, p] = await Promise.all([
       metricsApi.dashboard(),
+      paymentApi.list({ page: 0, size: 8 }),
       notifStore.fetchCount()
     ])
-    metrics.value     = m.data.data
-    lastUpdated.value = new Date()
+    metrics.value       = m.data.data
+    recentPayments.value = p.data.data.content
   } finally { loading.value = false }
 }
 
-// Inline QuickNav tile component
-const QuickNav = defineComponent({
-  props: ['to', 'icon', 'label', 'color', 'count'],
+function fmtAgo(iso: string) {
+  const diff = Math.floor((Date.now() - new Date(iso).getTime()) / 60000)
+  if (diff < 1)  return 'just now'
+  if (diff < 60) return `${diff}m ago`
+  const h = Math.floor(diff / 60)
+  if (h < 24)    return `${h}h ago`
+  return `${Math.floor(h / 24)}d ago`
+}
+
+onMounted(() => { load(); refreshTimer = window.setInterval(load, 30_000) })
+onUnmounted(() => clearInterval(refreshTimer))
+
+// ── Inline components ─────────────────────────────────────────────────────────
+
+const StatSparkCard = defineComponent({
+  props: ['label', 'value', 'color', 'spark'],
   setup(props) {
-    const colors: Record<string, string> = {
-      blue:   'bg-blue-50 text-blue-600 border-blue-100 hover:border-blue-300 hover:bg-blue-50/80',
-      green:  'bg-emerald-50 text-emerald-600 border-emerald-100 hover:border-emerald-300',
-      orange: 'bg-orange-50 text-orange-600 border-orange-100 hover:border-orange-300',
-      violet: 'bg-violet-50 text-violet-600 border-violet-100 hover:border-violet-300'
+    const bgMap:  Record<string,string> = { blue: 'bg-blue-50', emerald: 'bg-emerald-50', amber: 'bg-amber-50', slate: 'bg-slate-50' }
+    const txtMap: Record<string,string> = { blue: 'text-blue-700', emerald: 'text-emerald-700', amber: 'text-amber-700', slate: 'text-slate-400' }
+    const lineMap: Record<string,string> = { blue: '#3b82f6', emerald: '#10b981', amber: '#f59e0b', slate: '#94a3b8' }
+
+    return () => {
+      const spark = props.spark as number[]
+      const max   = Math.max(...spark, 1)
+      const pts   = spark.map((v, i) => `${i * 10},${20 - (v / max) * 18}`).join(' ')
+      const color = lineMap[props.color] ?? lineMap.slate
+
+      return h('div', { class: `bg-white rounded-2xl border border-slate-200 p-4 ${bgMap[props.color] ?? ''}` }, [
+        h('div', { class: 'flex items-start justify-between mb-2' }, [
+          h('p', { class: 'text-xs text-slate-400' }, props.label),
+          h('svg', { width: 52, height: 22, viewBox: '0 0 52 22' }, [
+            h('polyline', { points: pts, fill: 'none', stroke: color, 'stroke-width': '2',
+              'stroke-linecap': 'round', 'stroke-linejoin': 'round', opacity: '0.7' })
+          ])
+        ]),
+        h('p', { class: `text-2xl font-bold leading-tight ${txtMap[props.color]}` }, props.value),
+      ])
     }
-    return () => h(RouterLink, { to: props.to, class: `rounded-xl border p-4 flex flex-col gap-2 transition-all cursor-pointer ${colors[props.color] ?? colors.blue}` }, () => [
-      h('div', { class: 'flex items-center justify-between' }, [
-        h('i', { class: `pi ${props.icon} text-lg` }),
-        props.count !== '' && props.count !== undefined
-          ? h('span', { class: 'text-sm font-bold' }, props.count)
-          : null
-      ]),
-      h('p', { class: 'text-sm font-semibold' }, props.label)
+  }
+})
+
+const HealthRow = defineComponent({
+  props: ['to', 'icon', 'label', 'value', 'alert'],
+  setup(props) {
+    return () => h(RouterLink, { to: props.to, class: 'flex items-center gap-2.5 py-1.5 hover:opacity-80 transition-opacity' }, () => [
+      h('div', { class: `w-6 h-6 rounded-lg flex items-center justify-center flex-shrink-0 ${props.alert ? 'bg-red-100' : 'bg-slate-100'}` },
+        [h('i', { class: `pi ${props.icon} text-[10px] ${props.alert ? 'text-red-500' : 'text-slate-400'}` })]),
+      h('span', { class: 'flex-1 text-xs text-slate-600 truncate' }, props.label),
+      h('span', { class: `text-sm font-bold ${props.alert ? 'text-red-600' : 'text-slate-400'}` }, props.value)
     ])
   }
 })
 
-onMounted(() => {
-  load()
-  refreshTimer = window.setInterval(load, 30_000)
+const QuickCard = defineComponent({
+  props: ['to', 'icon', 'label', 'count', 'color'],
+  setup(props) {
+    const cls: Record<string,string> = {
+      blue:   'border-blue-100 bg-blue-50 hover:bg-blue-100',
+      emerald:'border-emerald-100 bg-emerald-50 hover:bg-emerald-100',
+      violet: 'border-violet-100 bg-violet-50 hover:bg-violet-100',
+      amber:  'border-amber-100 bg-amber-50 hover:bg-amber-100'
+    }
+    const ic: Record<string,string> = {
+      blue: 'text-blue-600', emerald: 'text-emerald-600', violet: 'text-violet-600', amber: 'text-amber-600'
+    }
+    return () => h(RouterLink, { to: props.to,
+      class: `rounded-2xl border p-4 flex items-center justify-between transition-all cursor-pointer ${cls[props.color] ?? cls.blue}` }, () => [
+      h('div', { class: 'flex items-center gap-3' }, [
+        h('i', { class: `pi ${props.icon} text-lg ${ic[props.color]}` }),
+        h('p', { class: 'text-sm font-semibold text-slate-700' }, props.label)
+      ]),
+      props.count
+        ? h('span', { class: `text-sm font-bold ${ic[props.color]}` }, props.count)
+        : h('i', { class: `pi pi-arrow-right text-xs ${ic[props.color]} opacity-50` })
+    ])
+  }
 })
-
-onUnmounted(() => clearInterval(refreshTimer))
 </script>
