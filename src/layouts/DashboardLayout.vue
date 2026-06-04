@@ -126,118 +126,180 @@
                   class="absolute top-1.5 right-1.5 w-2 h-2 bg-red-500 rounded-full border-2 border-white" />
           </RouterLink>
 
-          <!-- User avatar — click to open Security dialog -->
+          <!-- Profile button -->
           <button
-            class="flex items-center gap-2 pl-2 ml-1 border-l border-slate-200 hover:opacity-80 transition-opacity"
-            v-tooltip.bottom="'Profile & Security'"
+            class="group flex items-center gap-2.5 ml-1 px-2.5 py-1.5 rounded-xl border border-slate-200 hover:border-blue-200 hover:bg-blue-50/60 transition-all duration-150 outline-none focus-visible:ring-2 focus-visible:ring-blue-400"
             @click="showSecurity = true"
           >
-            <div class="w-8 h-8 rounded-full bg-gradient-to-br from-blue-500 to-indigo-600 flex items-center justify-center text-white text-xs font-bold shadow-sm">
-              {{ auth.initials }}
+            <!-- Avatar -->
+            <div class="relative flex-shrink-0">
+              <div class="w-7 h-7 rounded-full bg-gradient-to-br from-blue-500 to-indigo-600 flex items-center justify-center text-white text-xs font-bold shadow-sm">
+                {{ auth.initials }}
+              </div>
+              <!-- 2FA shield badge -->
+              <span v-if="auth.totpEnabled"
+                    class="absolute -bottom-0.5 -right-0.5 w-3 h-3 bg-emerald-500 rounded-full border-2 border-white flex items-center justify-center">
+                <i class="pi pi-shield text-white" style="font-size:6px" />
+              </span>
             </div>
-            <div class="hidden md:block text-left">
-              <p class="text-xs font-semibold text-slate-700 leading-tight max-w-[120px] truncate">
+
+            <!-- Name + role (hidden on small screens) -->
+            <div class="hidden md:flex flex-col min-w-0 text-left">
+              <span class="text-xs font-semibold text-slate-700 leading-tight truncate max-w-[110px]">
                 {{ auth.userEmail ?? 'Admin' }}
-              </p>
-              <p class="text-xs text-slate-400 leading-tight flex items-center gap-1">
+              </span>
+              <span class="text-[10px] leading-tight font-medium" :class="roleColor">
                 {{ auth.roleLabel }}
-                <i v-if="auth.totpEnabled" class="pi pi-shield text-emerald-500" style="font-size:10px" />
-              </p>
+              </span>
             </div>
+
+            <!-- Chevron -->
+            <i class="hidden md:block pi pi-angle-down text-[10px] text-slate-400 group-hover:text-blue-500 transition-colors flex-shrink-0" />
           </button>
         </div>
       </header>
 
       <!-- ── Security / Profile dialog ────────────────────────────────────── -->
-      <Dialog v-model:visible="showSecurity" header="Profile & Security"
-              :modal="true" :style="{ width: '420px' }" :draggable="false">
-        <div class="pt-2 space-y-5">
+      <Dialog v-model:visible="showSecurity"
+              :modal="true" :style="{ width: '400px' }"
+              :draggable="false" :show-header="false"
+              :pt="{ content: { style: 'padding:0; border-radius: 16px; overflow:hidden' } }">
 
-          <!-- Profile info -->
-          <div class="flex items-center gap-3 p-4 bg-slate-50 rounded-xl">
-            <div class="w-12 h-12 rounded-full bg-gradient-to-br from-blue-500 to-indigo-600 flex items-center justify-center text-white text-base font-bold shadow-sm flex-shrink-0">
-              {{ auth.initials }}
-            </div>
-            <div>
-              <p class="font-semibold text-slate-800">{{ auth.userEmail }}</p>
-              <p class="text-sm text-slate-500">{{ auth.roleLabel }}</p>
+        <!-- Custom header: gradient banner + avatar -->
+        <div class="relative">
+          <!-- Banner -->
+          <div class="h-20 bg-gradient-to-r from-blue-600 via-blue-500 to-indigo-600" />
+
+          <!-- Close button -->
+          <button
+            class="absolute top-3 right-3 w-7 h-7 rounded-full bg-white/20 hover:bg-white/30 flex items-center justify-center text-white transition-colors"
+            @click="showSecurity = false"
+          >
+            <i class="pi pi-times text-xs" />
+          </button>
+
+          <!-- Avatar (overlapping banner) -->
+          <div class="absolute left-1/2 -translate-x-1/2 -bottom-7">
+            <div class="relative">
+              <div class="w-14 h-14 rounded-full bg-gradient-to-br from-blue-500 to-indigo-600 border-4 border-white flex items-center justify-center text-white text-lg font-bold shadow-lg">
+                {{ auth.initials }}
+              </div>
+              <span v-if="auth.totpEnabled"
+                    class="absolute -bottom-0.5 -right-0.5 w-5 h-5 bg-emerald-500 rounded-full border-2 border-white flex items-center justify-center">
+                <i class="pi pi-shield text-white" style="font-size:8px" />
+              </span>
             </div>
           </div>
+        </div>
 
-          <!-- 2FA section -->
-          <div class="border border-slate-200 rounded-xl p-4">
-            <div class="flex items-center justify-between mb-3">
+        <!-- Content -->
+        <div class="px-5 pb-5 pt-10">
+
+          <!-- Name & role -->
+          <div class="text-center mb-5">
+            <p class="font-bold text-slate-800 text-base">{{ auth.userEmail }}</p>
+            <span :class="['inline-flex items-center gap-1 text-xs font-semibold px-2.5 py-0.5 rounded-full mt-1', roleBadgeCls]">
+              {{ auth.roleLabel }}
+            </span>
+          </div>
+
+          <!-- ── 2FA Card ───────────────────────────────────────────────────── -->
+          <div class="rounded-2xl border border-slate-200 overflow-hidden mb-4">
+
+            <!-- Header -->
+            <div class="flex items-center justify-between px-4 py-3 bg-slate-50 border-b border-slate-200">
               <div class="flex items-center gap-2">
-                <i class="pi pi-shield text-slate-500" />
-                <span class="font-semibold text-slate-700 text-sm">Two-Factor Authentication</span>
-              </div>
-              <span :class="[
-                'text-xs font-bold px-2 py-0.5 rounded-full',
-                auth.totpEnabled ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-100 text-slate-500'
-              ]">{{ auth.totpEnabled ? 'ENABLED' : 'DISABLED' }}</span>
-            </div>
-
-            <!-- 2FA disabled → setup flow -->
-            <div v-if="!auth.totpEnabled">
-              <p class="text-xs text-slate-500 mb-3">
-                Add an extra layer of security. Scan the QR code with Google Authenticator or Authy.
-              </p>
-
-              <!-- Step 1: generate QR -->
-              <div v-if="!qrCode">
-                <Button label="Set up 2FA" icon="pi pi-qrcode" size="small"
-                        :loading="tfaLoading" @click="setupTwoFa" />
-              </div>
-
-              <!-- Step 2: show QR + verify -->
-              <div v-else class="space-y-3">
-                <div class="flex flex-col items-center gap-3 p-3 bg-white border border-slate-200 rounded-xl">
-                  <p class="text-xs text-slate-500 text-center">Scan with your authenticator app</p>
-                  <img :src="qrCode" alt="2FA QR Code" class="w-40 h-40" />
-                  <div class="flex items-center gap-1.5">
-                    <code class="text-xs text-slate-400 bg-slate-50 px-2 py-1 rounded select-all">{{ tfaSecret }}</code>
-                    <Button icon="pi pi-copy" text rounded size="small"
-                            v-tooltip="'Copy secret'"
-                            @click="copySecret" />
-                  </div>
+                <div :class="['w-6 h-6 rounded-lg flex items-center justify-center',
+                               auth.totpEnabled ? 'bg-emerald-100' : 'bg-slate-200']">
+                  <i :class="['pi pi-shield text-xs',
+                               auth.totpEnabled ? 'text-emerald-600' : 'text-slate-500']" />
                 </div>
-                <div>
-                  <label class="block text-xs font-medium text-slate-600 mb-1">Enter 6-digit code to verify</label>
-                  <div class="flex gap-2">
-                    <InputText v-model="tfaCode" placeholder="000000" maxlength="6"
-                               class="flex-1 text-center font-mono tracking-widest text-lg"
-                               @keyup.enter="enableTwoFa" />
-                    <Button label="Verify & Enable" :loading="tfaLoading"
-                            :disabled="tfaCode.length !== 6"
-                            @click="enableTwoFa" />
-                  </div>
-                  <small v-if="tfaError" class="text-red-500 text-xs mt-1 block">{{ tfaError }}</small>
-                </div>
-                <Button label="Cancel setup" severity="secondary" text size="small"
-                        @click="cancelSetup" />
+                <span class="text-sm font-semibold text-slate-700">Two-Factor Auth</span>
+              </div>
+              <div :class="['flex items-center gap-1.5 text-xs font-bold px-2.5 py-1 rounded-full',
+                             auth.totpEnabled ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-100 text-slate-500']">
+                <span :class="['w-1.5 h-1.5 rounded-full', auth.totpEnabled ? 'bg-emerald-500' : 'bg-slate-400']" />
+                {{ auth.totpEnabled ? 'Active' : 'Inactive' }}
               </div>
             </div>
 
-            <!-- 2FA enabled → disable flow -->
-            <div v-else>
-              <p class="text-xs text-slate-500 mb-3">
-                2FA is active. Enter a code from your authenticator app to disable it.
-              </p>
-              <div class="flex gap-2">
-                <InputText v-model="tfaCode" placeholder="000000" maxlength="6"
-                           class="flex-1 text-center font-mono tracking-widest text-lg"
+            <!-- Body -->
+            <div class="p-4">
+
+              <!-- Not enabled: setup -->
+              <div v-if="!auth.totpEnabled">
+                <div v-if="!qrCode">
+                  <p class="text-xs text-slate-500 mb-3 leading-relaxed">
+                    Protect your account with Google Authenticator, Authy or any TOTP app.
+                  </p>
+                  <Button label="Enable 2FA" icon="pi pi-shield" class="w-full"
+                          :loading="tfaLoading" @click="setupTwoFa" />
+                </div>
+
+                <div v-else class="space-y-4">
+                  <!-- Step 1 -->
+                  <div class="flex items-start gap-3">
+                    <span class="w-5 h-5 rounded-full bg-blue-600 text-white text-[10px] font-bold flex items-center justify-center flex-shrink-0 mt-0.5">1</span>
+                    <div class="flex-1">
+                      <p class="text-xs font-semibold text-slate-700 mb-2">Scan QR code with your app</p>
+                      <div class="flex flex-col items-center gap-2 p-3 bg-white border border-slate-200 rounded-xl">
+                        <img :src="qrCode" alt="QR Code" class="w-36 h-36 rounded-lg" />
+                        <div class="flex items-center gap-1.5 text-[10px] text-slate-400 bg-slate-50 px-2 py-1 rounded-lg w-full justify-center">
+                          <code class="select-all truncate max-w-[200px]">{{ tfaSecret }}</code>
+                          <button class="flex-shrink-0 hover:text-blue-500 transition-colors" @click="copySecret">
+                            <i class="pi pi-copy" style="font-size:10px" />
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- Step 2 -->
+                  <div class="flex items-start gap-3">
+                    <span class="w-5 h-5 rounded-full bg-blue-600 text-white text-[10px] font-bold flex items-center justify-center flex-shrink-0 mt-0.5">2</span>
+                    <div class="flex-1">
+                      <p class="text-xs font-semibold text-slate-700 mb-2">Enter the 6-digit code</p>
+                      <InputText v-model="tfaCode" placeholder="000  000" maxlength="6"
+                                 class="w-full text-center font-mono tracking-[0.5em] text-xl"
+                                 @keyup.enter="enableTwoFa" />
+                      <small v-if="tfaError" class="text-red-500 text-xs mt-1 block">{{ tfaError }}</small>
+                    </div>
+                  </div>
+
+                  <div class="flex gap-2 pt-1">
+                    <Button label="Cancel" severity="secondary" text size="small" class="flex-1" @click="cancelSetup" />
+                    <Button label="Verify & Activate" class="flex-1" :loading="tfaLoading"
+                            :disabled="tfaCode.length !== 6" @click="enableTwoFa" />
+                  </div>
+                </div>
+              </div>
+
+              <!-- Enabled: disable -->
+              <div v-else>
+                <p class="text-xs text-slate-500 mb-3 leading-relaxed">
+                  Enter a code from your authenticator app to disable 2FA.
+                </p>
+                <InputText v-model="tfaCode" placeholder="000  000" maxlength="6"
+                           class="w-full text-center font-mono tracking-[0.5em] text-xl mb-3"
                            @keyup.enter="disableTwoFa" />
-                <Button label="Disable" severity="danger" :loading="tfaLoading"
-                        :disabled="tfaCode.length !== 6"
-                        @click="disableTwoFa" />
+                <small v-if="tfaError" class="text-red-500 text-xs mb-2 block">{{ tfaError }}</small>
+                <Button label="Disable 2FA" icon="pi pi-shield" severity="danger"
+                        class="w-full" :loading="tfaLoading"
+                        :disabled="tfaCode.length !== 6" @click="disableTwoFa" />
               </div>
-              <small v-if="tfaError" class="text-red-500 text-xs mt-1 block">{{ tfaError }}</small>
+
             </div>
           </div>
 
-          <!-- Logout -->
-          <Button label="Sign Out" icon="pi pi-sign-out" severity="secondary"
-                  class="w-full" @click="handleLogout" />
+          <!-- Sign out -->
+          <button
+            class="w-full flex items-center justify-center gap-2 py-2.5 rounded-xl text-sm font-medium text-slate-600 hover:text-red-600 hover:bg-red-50 border border-slate-200 hover:border-red-200 transition-all duration-150"
+            @click="handleLogout"
+          >
+            <i class="pi pi-sign-out text-sm" />
+            Sign out
+          </button>
+
         </div>
       </Dialog>
 
@@ -274,6 +336,32 @@ const router = useRouter()
 const auth   = useAuthStore()
 const toast  = useToast()
 const { can } = usePermission()
+
+// ── Role color for topbar pill ────────────────────────────────────────────────
+
+const roleColor = computed(() => {
+  const m: Record<string, string> = {
+    SUPER_ADMIN:      'text-red-500',
+    OPERATIONS_ADMIN: 'text-blue-500',
+    FINANCE_ADMIN:    'text-emerald-600',
+    SUPPORT_ADMIN:    'text-violet-500',
+    RISK_ADMIN:       'text-amber-600',
+    READ_ONLY_ADMIN:  'text-slate-400'
+  }
+  return m[auth.userRole ?? ''] ?? 'text-slate-400'
+})
+
+const roleBadgeCls = computed(() => {
+  const m: Record<string, string> = {
+    SUPER_ADMIN:      'bg-red-50 text-red-600',
+    OPERATIONS_ADMIN: 'bg-blue-50 text-blue-600',
+    FINANCE_ADMIN:    'bg-emerald-50 text-emerald-700',
+    SUPPORT_ADMIN:    'bg-violet-50 text-violet-600',
+    RISK_ADMIN:       'bg-amber-50 text-amber-700',
+    READ_ONLY_ADMIN:  'bg-slate-100 text-slate-500'
+  }
+  return m[auth.userRole ?? ''] ?? 'bg-slate-100 text-slate-500'
+})
 
 // ── Security dialog ───────────────────────────────────────────────────────────
 
