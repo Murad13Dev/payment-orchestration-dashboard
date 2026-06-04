@@ -24,6 +24,14 @@
         </div>
         <p class="text-slate-500 text-sm mt-0.5">Order: <span class="font-mono">{{ payment.merchantOrderId }}</span></p>
       </div>
+      <!-- Investigation button — support & operations view -->
+      <Button
+        label="Investigate"
+        icon="pi pi-search"
+        severity="secondary"
+        size="small"
+        @click="router.push({ name: 'payment-investigation', params: { id: payment.id } })"
+      />
     </div>
 
     <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 lg:gap-6">
@@ -222,6 +230,7 @@ import type { PaymentResponse, PaymentAttemptResponse, PaymentEventResponse, Pay
 import ProgressSpinner from 'primevue/progressspinner'
 import DataTable from 'primevue/datatable'
 import Column from 'primevue/column'
+import Button from 'primevue/button'
 import Tabs from 'primevue/tabs'
 import TabList from 'primevue/tablist'
 import Tab from 'primevue/tab'

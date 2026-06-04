@@ -27,8 +27,58 @@ export interface AuthResponse {
   tempToken?: string
   accessToken?: string
   tokenType?: string
-  expiresIn?: number   // 3600s — no refresh token in v1
+  expiresIn?: number
 }
+
+export type AdminRole =
+  | 'SUPER_ADMIN'
+  | 'OPERATIONS_ADMIN'
+  | 'FINANCE_ADMIN'
+  | 'SUPPORT_ADMIN'
+  | 'RISK_ADMIN'
+  | 'READ_ONLY_ADMIN'
+
+export type Permission =
+  | 'MERCHANT_VIEW'   | 'MERCHANT_CREATE'   | 'MERCHANT_UPDATE'
+  | 'PROVIDER_VIEW'   | 'PROVIDER_CREATE'   | 'PROVIDER_UPDATE'
+  | 'PAYMENT_VIEW'    | 'PAYMENT_REFUND'    | 'PAYMENT_MANAGE'
+  | 'SETTLEMENT_VIEW' | 'SETTLEMENT_CONFIRM'| 'SETTLEMENT_EXPORT'
+  | 'RISK_RULE_VIEW'  | 'RISK_RULE_UPDATE'
+  | 'DISPUTE_VIEW'    | 'DISPUTE_UPDATE'
+  | 'REPORT_VIEW'     | 'AUDIT_VIEW'
+  | 'COMPLIANCE_VIEW' | 'ADMIN_USER_MANAGE'
+
+export interface AdminMeResponse {
+  id:          string
+  email:       string
+  role:        AdminRole
+  permissions: Permission[]
+}
+
+// ── Admin User Management (EPIC 58) ───────────────────────────────────────────
+
+export type AdminUserStatus = 'ACTIVE' | 'DISABLED'
+
+export interface AdminUserResponse {
+  id:                 string
+  email:              string
+  fullName:           string
+  role:               AdminRole
+  status:             AdminUserStatus
+  totpEnabled:        boolean
+  lastLoginAt?:       string
+  createdAt:          string
+  temporaryPassword?: string   // non-null only on create / password-reset
+}
+
+export interface CreateAdminUserRequest {
+  email:    string
+  fullName: string
+  role:     AdminRole
+}
+
+export interface UpdateAdminRoleRequest { role: AdminRole }
+export interface ResetPasswordRequest   { newPassword: string }
 
 // ── Business Entity (unified) ─────────────────────────────────────────────────
 
@@ -101,12 +151,22 @@ export interface UpdateBusinessEntityRequest {
 
 // ── Merchant (kept for backward compat with shop FK display) ──────────────────
 
+export type MerchantOnboardingStatus =
+  | 'DRAFT' | 'CONFIGURED' | 'TESTING' | 'READY_FOR_PRODUCTION' | 'LIVE' | 'SUSPENDED'
+
 export interface MerchantResponse {
   id: string; businessEntityId: string; name: string
   registrationFlow?: RegistrationFlow; registryName?: string; registrationDate?: string
   country?: string; registeredAddress?: string; businessEmail?: string
   contactEmail?: string; contactPhone?: string; baseCurrency?: string
   status: BusinessEntityStatus; websiteUrl?: string; mcc?: string
+  // EPIC 68 onboarding fields
+  onboardingStatus?:       MerchantOnboardingStatus
+  technicalContactName?:   string
+  technicalContactEmail?:  string
+  technicalContactPhone?:  string
+  webhookValidatedAt?:     string
+  goLiveAt?:               string
   createdAt: string; updatedAt: string
 }
 
@@ -329,6 +389,100 @@ export interface RefundResponse {
   status: RefundStatus; reason?: string; createdAt: string
 }
 
+// ── Manual Operations (EPIC 61) ───────────────────────────────────────────────
+
+export type WebhookEventStatus = 'PENDING' | 'SENT' | 'FAILED' | 'DEAD_LETTER'
+
+export interface WebhookEventResponse {
+  id:             string
+  paymentId:      string
+  shopId:         string
+  eventType:      string
+  webhookUrl:     string
+  status:         WebhookEventStatus
+  attemptCount:   number
+  maxAttempts:    number
+  lastAttemptAt?: string
+  nextRetryAt?:   string
+  responseStatus?: number
+  createdAt:      string
+}
+
+export interface RefreshStatusResponse {
+  paymentId:       string
+  status:          PaymentStatus
+  providerQueried: boolean
+  providerStatus?: string
+  message:         string
+}
+
+// ── Payment Investigation (EPIC 62) ───────────────────────────────────────────
+
+export interface PaymentInvestigationResponse {
+  payment:    InvestigationPaymentHeader
+  customer:   InvestigationCustomerInfo
+  connector?: InvestigationConnectorInfo
+  timeline:   InvestigationTimelineEntry[]
+  attempts:   InvestigationAttemptSummary[]
+  webhooks:   InvestigationWebhookSummary[]
+  refunds:    InvestigationRefundSummary[]
+  fees?:      InvestigationFeeSummary
+  support:    InvestigationSupportInfo
+}
+
+export interface InvestigationPaymentHeader {
+  id: string; merchantOrderId: string; shopId: string; shopName: string
+  amount: number; currency: string; status: PaymentStatus; type?: string
+  paymentMethod?: string; riskDecision?: string; createdAt: string; updatedAt: string
+}
+
+export interface InvestigationCustomerInfo {
+  customerCountry?: string
+  customerIp?:      string   // may be masked "x.x.x.***" for SUPPORT_ADMIN
+}
+
+export interface InvestigationConnectorInfo {
+  connectorId?: string; providerCode?: string; terminalId?: string
+}
+
+export interface InvestigationTimelineEntry {
+  type: string; description: string; timestamp: string; actor: string
+}
+
+export interface InvestigationAttemptSummary {
+  id: string; attemptNumber: number; providerCode?: string; status: string
+  providerPaymentRef?: string
+  providerStatus?:    string    // null for SUPPORT_ADMIN
+  normalizedErrorCode?: string  // always visible — safe
+  customerMessage?:   string    // always visible — safe
+  errorCode?:         string    // null for SUPPORT_ADMIN
+  errorMessage?:      string    // null for SUPPORT_ADMIN
+  rawResponse?:       string    // null for SUPPORT_ADMIN
+  startedAt?: string; endedAt?: string
+}
+
+export interface InvestigationWebhookSummary {
+  id: string; eventType: string; status: string
+  attemptCount: number; maxAttempts: number
+  lastAttemptAt?: string; nextRetryAt?: string; responseStatus?: number
+}
+
+export interface InvestigationRefundSummary {
+  id: string; amount: number; currency: string
+  status: string; reason?: string; createdAt: string
+}
+
+export interface InvestigationFeeSummary {
+  grossAmount: number; feeAmount: number; netAmount: number
+  feePercent?: number; currency: string
+}
+
+export interface InvestigationSupportInfo {
+  paymentIdCopyable:  string
+  shopIdCopyable:     string
+  logCorrelationHint: string
+}
+
 // ── Withdrawals ───────────────────────────────────────────────────────────────
 
 export type WithdrawalStatus = 'CREATED' | 'PENDING' | 'IN_PROGRESS' | 'SUCCEEDED' | 'FAILED'
@@ -400,6 +554,136 @@ export interface NotificationResponse {
   id: string; type: NotificationType; severity: NotificationSeverity
   title: string; body?: string; read: boolean; referenceId?: string
   referenceType?: string; createdAt: string
+}
+
+// ── Backup (EPIC 65) ──────────────────────────────────────────────────────────
+
+export type BackupType   = 'DB_FULL' | 'DB_WAL' | 'FILE_STORAGE'
+export type BackupStatus = 'IN_PROGRESS' | 'SUCCESS' | 'FAILED'
+
+export interface BackupRecordResponse {
+  id:               string
+  backupType:       BackupType
+  status:           BackupStatus
+  sizeBytes?:       number
+  storageLocation?: string
+  checksum?:        string
+  notes?:           string
+  startedAt:        string
+  completedAt?:     string
+  ageMinutes?:      number
+  createdAt:        string
+}
+
+export interface BackupStatusResponse {
+  overallHealth:   'HEALTHY' | 'STALE'
+  latestPerType:   Record<BackupType, BackupRecordResponse | null>
+  restoreRunbookHint: string
+}
+
+// ── Incidents & Runbooks (EPIC 66) ────────────────────────────────────────────
+
+export type IncidentSeverity = 'SEV1' | 'SEV2' | 'SEV3' | 'SEV4'
+export type IncidentType     = 'PROVIDER_DOWN' | 'DB_OUTAGE' | 'WEBHOOK_STORM' | 'PAYMENT_STUCK' | 'SETTLEMENT_MISMATCH' | 'FRAUD_SPIKE' | 'MANUAL'
+export type IncidentStatus   = 'OPEN' | 'ACKNOWLEDGED' | 'RESOLVED'
+
+export interface IncidentResponse {
+  id:                 string
+  incidentType:       IncidentType
+  severity:           IncidentSeverity
+  severityDescription: string
+  title:              string
+  description?:       string
+  status:             IncidentStatus
+  runbookId?:         string
+  createdByEmail?:    string
+  acknowledgedAt?:    string
+  acknowledgedBy?:    string
+  resolvedAt?:        string
+  resolvedBy?:        string
+  resolutionNotes?:   string
+  createdAt:          string
+  updatedAt:          string
+}
+
+export interface CreateIncidentRequest {
+  incidentType:  IncidentType
+  severity?:     IncidentSeverity
+  title:         string
+  description?:  string
+}
+
+export interface RunbookEntry {
+  id:                   string
+  title:                string
+  severity:             IncidentSeverity
+  detectionCriteria:    string
+  immediateActions:     string[]
+  resolutionSteps:      string[]
+  escalation:           string
+  communicationTemplate: string
+  rollbackProcedure:    string
+}
+
+// ── Provider Onboarding Checklist (EPIC 67) ───────────────────────────────────
+
+export type ChecklistItemStatus = 'NOT_CHECKED' | 'PASSED' | 'FAILED' | 'NA'
+
+export interface ChecklistItemResponse {
+  item:        string
+  description: string
+  required:    boolean
+  status:      ChecklistItemStatus
+  notes?:      string
+  checkedBy?:  string
+  checkedAt?:  string
+}
+
+export interface ChecklistSummaryResponse {
+  providerId:         string
+  readyForProduction: boolean
+  totalItems:         number
+  passed:             number
+  failed:             number
+  notChecked:         number
+  na:                 number
+  blockers:           string[]
+  items:              ChecklistItemResponse[]
+}
+
+// ── Financial Consistency (EPIC 69) ──────────────────────────────────────────
+
+export type ConsistencyIssueType     = 'PAYMENT_WITHOUT_LEDGER_ENTRY' | 'REFUND_WITHOUT_LEDGER_ENTRY' | 'PAYMENT_IN_MULTIPLE_SETTLEMENTS' | 'NEGATIVE_BALANCE' | 'OLD_UNSETTLED_PAYMENT'
+export type ConsistencyIssueSeverity = 'CRITICAL' | 'WARNING' | 'INFO'
+
+export interface ConsistencyIssueDto {
+  id:          string
+  issueType:   ConsistencyIssueType
+  severity:    ConsistencyIssueSeverity
+  entityId?:   string
+  entityType?: string
+  description: string
+}
+
+export interface ConsistencyReportResponse {
+  id:            string
+  runAt:         string
+  durationMs?:   number
+  status:        'CLEAN' | 'ISSUES_FOUND'
+  totalIssues:   number
+  criticalCount: number
+  warningCount:  number
+  infoCount:     number
+  issues:        ConsistencyIssueDto[]
+}
+
+// ── Feature Flags (EPIC 70) ───────────────────────────────────────────────────
+
+export interface FeatureFlagState {
+  name:           string
+  enabled:        boolean
+  overriddenInDb: boolean
+  changedBy?:     string
 }
 
 // ── Dashboard Metrics ─────────────────────────────────────────────────────────

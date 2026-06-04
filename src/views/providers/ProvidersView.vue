@@ -30,16 +30,36 @@
         <Column header="Status" style="width:110px">
           <template #body="{ data }"><Tag :value="data.status" :severity="statusSeverity(data.status)" /></template>
         </Column>
-        <Column header="Actions" style="width:80px">
+        <Column header="Actions" style="width:130px">
           <template #body="{ data }">
-            <Button :icon="data.status !== 'DISABLED' ? 'pi pi-ban' : 'pi pi-check'"
-                    :severity="data.status !== 'DISABLED' ? 'danger' : 'success'"
-                    text rounded size="small" @click="toggleStatus(data)" />
+            <div class="flex gap-1">
+              <Button icon="pi pi-list-check" text rounded size="small"
+                      v-tooltip="'Onboarding Checklist'"
+                      @click="openChecklist(data)" />
+              <Button :icon="data.status !== 'DISABLED' ? 'pi pi-ban' : 'pi pi-check'"
+                      :severity="data.status !== 'DISABLED' ? 'danger' : 'success'"
+                      text rounded size="small" @click="toggleStatus(data)" />
+            </div>
           </template>
         </Column>
         <template #empty><div class="text-center py-12 text-slate-400">No providers found</div></template>
       </DataTable>
     </div>
+
+    <!-- Checklist dialog -->
+    <Dialog v-model:visible="showChecklist"
+            :header="checklistProvider?.name + ' — Onboarding Checklist'"
+            :modal="true"
+            :style="{ width: '680px', maxHeight: '85vh' }"
+            :draggable="false">
+      <div class="pt-2 overflow-y-auto max-h-[70vh]">
+        <ProviderChecklistPanel
+          v-if="checklistProvider"
+          :provider-id="checklistProvider.id"
+          @provider-updated="load()"
+        />
+      </div>
+    </Dialog>
 
     <Dialog v-model:visible="showForm" header="Create Provider" :modal="true" :style="{ width: '600px' }">
       <form class="pt-2" @submit.prevent="handleSubmit">
@@ -95,6 +115,7 @@ import { ref, reactive, onMounted } from 'vue'
 import { useToast } from 'primevue/usetoast'
 import { providerApi } from '@/api/providers'
 import type { ProviderResponse } from '@/types'
+import ProviderChecklistPanel from './ProviderChecklistPanel.vue'
 import DataTable from 'primevue/datatable'
 import Column from 'primevue/column'
 import Button from 'primevue/button'
@@ -104,7 +125,14 @@ import Dialog from 'primevue/dialog'
 import Tag from 'primevue/tag'
 
 const toast = useToast()
-const items = ref<ProviderResponse[]>([])
+const items           = ref<ProviderResponse[]>([])
+const showChecklist   = ref(false)
+const checklistProvider = ref<ProviderResponse | null>(null)
+
+function openChecklist(provider: ProviderResponse) {
+  checklistProvider.value = provider
+  showChecklist.value     = true
+}
 const total = ref(0); const loading = ref(false); const saving = ref(false)
 const showForm = ref(false); const page = ref(0); const pageSize = ref(20)
 const typeFilter = ref<string | null>(null); const statusFilter = ref<string | null>(null)

@@ -14,15 +14,26 @@ api.interceptors.request.use(config => {
   return config
 })
 
-// On 401 → token expired — redirect to login (no refresh token in v1)
+// Response interceptor — handle auth errors globally
 api.interceptors.response.use(
   response => response,
   error => {
+    const status         = error.response?.status
     const isAuthEndpoint = error.config?.url?.includes('/auth/')
-    if (error.response?.status === 401 && !isAuthEndpoint) {
+
+    if (status === 401 && !isAuthEndpoint) {
+      // Token expired — clear and redirect to login
       localStorage.removeItem('accessToken')
       window.location.href = '/login'
     }
+
+    if (status === 403) {
+      // Authenticated but no permission — fire event for App.vue to show toast
+      window.dispatchEvent(new CustomEvent('api-access-denied', {
+        detail: { message: error.response?.data?.message ?? 'You do not have permission to perform this action.' }
+      }))
+    }
+
     return Promise.reject(error)
   }
 )

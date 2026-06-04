@@ -31,6 +31,7 @@
           <template #body="{ data }">
             <div class="flex gap-1">
               <Button icon="pi pi-pencil" text rounded size="small" v-tooltip="'Edit'" @click="openEdit(data)" />
+              <Button icon="pi pi-list-check" text rounded size="small" v-tooltip="'Onboarding'" @click="openOnboarding(data)" />
               <Button :icon="data.status === 'ACTIVE' ? 'pi pi-ban' : 'pi pi-check'"
                       :severity="data.status !== 'DISABLED' ? 'danger' : 'success'"
                       text rounded size="small" @click="toggleStatus(data)" />
@@ -93,6 +94,22 @@
         </div>
       </form>
     </Dialog>
+
+    <!-- Onboarding dialog -->
+    <Dialog v-model:visible="showOnboarding"
+            :header="onboardingMerchant?.name + ' — Onboarding'"
+            :modal="true"
+            :style="{ width: '580px', maxHeight: '85vh' }"
+            :draggable="false">
+      <div class="pt-2 overflow-y-auto max-h-[70vh]">
+        <MerchantOnboardingPanel
+          v-if="onboardingMerchant"
+          :merchant="onboardingMerchant"
+          @updated="m => { onboardingMerchant = m; load() }"
+        />
+      </div>
+    </Dialog>
+
   </div>
 </template>
 
@@ -101,6 +118,7 @@ import { ref, reactive, onMounted } from 'vue'
 import { useToast } from 'primevue/usetoast'
 import { merchantApi } from '@/api/merchants'
 import type { MerchantResponse } from '@/types'
+import MerchantOnboardingPanel from './MerchantOnboardingPanel.vue'
 import DataTable from 'primevue/datatable'
 import Column from 'primevue/column'
 import Button from 'primevue/button'
@@ -154,6 +172,14 @@ function openCreate() {
   editItem.value = null
   Object.assign(form, { name: '', registrationFlow: '', registryName: '', registrationDate: '', country: '', registeredAddress: '', businessEmail: '', baseCurrency: 'USD', websiteUrl: '', mcc: '' })
   showForm.value = true
+}
+
+const showOnboarding    = ref(false)
+const onboardingMerchant = ref<MerchantResponse | null>(null)
+
+function openOnboarding(m: MerchantResponse) {
+  onboardingMerchant.value = m
+  showOnboarding.value     = true
 }
 
 function openEdit(item: MerchantResponse) {
