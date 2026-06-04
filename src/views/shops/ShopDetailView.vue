@@ -120,7 +120,9 @@
             <Button label="Add Connector" icon="pi pi-plus" size="small" @click="openAddConnector" />
           </div>
           <div class="bg-white rounded-xl border border-slate-200 overflow-hidden">
-            <DataTable :value="connectors" :loading="loadingConnectors">
+            <DataTable :value="connectors" :loading="loadingConnectors"
+                       row-hover class="cursor-pointer"
+                       @row-click="e => router.push(`/connectors/${e.data.id}`)">
               <Column field="name" header="Name" />
               <Column field="paymentMethod" header="Method" style="width:110px">
                 <template #body="{ data }"><Tag :value="data.paymentMethod || '—'" severity="info" /></template>
@@ -143,11 +145,14 @@
                   <Tag :value="data.status" :severity="data.status === 'ACTIVE' ? 'success' : 'danger'" />
                 </template>
               </Column>
-              <Column header="" style="width:60px">
+              <Column header="" style="width:80px">
                 <template #body="{ data }">
-                  <Button :icon="data.status === 'ACTIVE' ? 'pi pi-ban' : 'pi pi-check'"
-                          :severity="data.status === 'ACTIVE' ? 'danger' : 'success'"
-                          text rounded size="small" @click="toggleConnectorStatus(data)" />
+                  <div class="flex items-center gap-1" @click.stop>
+                    <Button :icon="data.status === 'ACTIVE' ? 'pi pi-ban' : 'pi pi-check'"
+                            :severity="data.status === 'ACTIVE' ? 'danger' : 'success'"
+                            text rounded size="small" @click="toggleConnectorStatus(data)" />
+                    <i class="pi pi-angle-right text-slate-300" />
+                  </div>
                 </template>
               </Column>
               <template #empty><div class="text-center py-8 text-slate-400">No connectors</div></template>

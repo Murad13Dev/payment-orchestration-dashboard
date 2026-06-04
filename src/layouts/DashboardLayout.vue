@@ -600,6 +600,7 @@ const routeLabels: Record<string, string> = {
   'audit-logs': 'Audit Logs', 'admin-users': 'Admin Users', backup: 'Backup Status',
   incidents: 'Incidents', consistency: 'Financial Consistency', release: 'Release',
   'merchant-detail': 'Merchant Detail', 'provider-detail': 'Provider Detail',
+  'terminal-detail': 'Terminal Detail', 'connector-detail': 'Connector Detail',
   payments: 'Payments', 'payment-detail': 'Payment Detail',
   settlements: 'Settlements', reconciliation: 'Reconciliation',
   reports: 'Reports', risk: 'Risk Management', disputes: 'Disputes',
