@@ -128,34 +128,59 @@
 
           <!-- Profile button -->
           <button
-            class="group flex items-center gap-2.5 ml-1 px-2.5 py-1.5 rounded-xl border border-slate-200 hover:border-blue-200 hover:bg-blue-50/60 transition-all duration-150 outline-none focus-visible:ring-2 focus-visible:ring-blue-400"
+            class="group relative flex items-center gap-2.5 ml-2 pl-1 pr-3 py-1 rounded-full transition-all duration-200 outline-none"
+            style="border: 1.5px solid #e2e8f0; background: white;"
+            @mouseenter="e => (e.currentTarget as HTMLElement).style.borderColor = '#bfdbfe'"
+            @mouseleave="e => (e.currentTarget as HTMLElement).style.borderColor = '#e2e8f0'"
             @click="showSecurity = true"
           >
-            <!-- Avatar -->
+            <!-- Avatar circle — SVG based to bypass all CSS conflicts -->
             <div class="relative flex-shrink-0">
-              <div class="w-7 h-7 rounded-full bg-gradient-to-br from-blue-500 to-indigo-600 flex items-center justify-center shadow-sm"
-                   style="color: white; font-size: 11px; font-weight: 700;">
-                {{ auth.initials }}
-              </div>
-              <!-- 2FA shield badge -->
+              <svg width="30" height="30" viewBox="0 0 30 30">
+                <defs>
+                  <linearGradient id="avatarGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" style="stop-color:#3b82f6" />
+                    <stop offset="100%" style="stop-color:#6366f1" />
+                  </linearGradient>
+                </defs>
+                <circle cx="15" cy="15" r="15" fill="url(#avatarGrad)" />
+                <text
+                  x="15" y="15"
+                  text-anchor="middle"
+                  dominant-baseline="central"
+                  fill="white"
+                  font-size="13"
+                  font-weight="700"
+                  font-family="system-ui, -apple-system, sans-serif"
+                >{{ auth.initials }}</text>
+              </svg>
+              <!-- 2FA badge -->
               <span v-if="auth.totpEnabled"
-                    class="absolute -bottom-0.5 -right-0.5 w-3 h-3 bg-emerald-500 rounded-full border-2 border-white flex items-center justify-center">
-                <i class="pi pi-shield text-white" style="font-size:6px" />
+                    class="absolute -bottom-0.5 -right-0.5 w-3.5 h-3.5 rounded-full border-2 border-white flex items-center justify-center"
+                    style="background: #10b981">
+                <svg width="7" height="7" viewBox="0 0 24 24" fill="white">
+                  <path d="M12 2L4 5v6c0 5.25 3.4 10.15 8 11.35C16.6 21.15 20 16.25 20 11V5L12 2z"/>
+                </svg>
               </span>
             </div>
 
-            <!-- Name + role (hidden on small screens) -->
+            <!-- Email + role -->
             <div class="hidden md:flex flex-col min-w-0 text-left">
-              <span class="text-xs font-semibold text-slate-700 leading-tight truncate max-w-[110px]">
+              <span class="text-xs font-semibold leading-tight truncate max-w-[108px]"
+                    style="color: #1e293b">
                 {{ auth.userEmail ?? 'Admin' }}
               </span>
-              <span class="text-[10px] leading-tight font-medium" :class="roleColor">
+              <span class="text-[10px] font-semibold leading-tight" :style="roleColorStyle">
                 {{ auth.roleLabel }}
               </span>
             </div>
 
             <!-- Chevron -->
-            <i class="hidden md:block pi pi-angle-down text-[10px] text-slate-400 group-hover:text-blue-500 transition-colors flex-shrink-0" />
+            <svg class="hidden md:block flex-shrink-0 transition-transform duration-200"
+                 :style="showSecurity ? 'transform:rotate(180deg)' : ''"
+                 width="12" height="12" viewBox="0 0 24 24" fill="none">
+              <path d="M6 9l6 6 6-6" stroke="#94a3b8" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
           </button>
         </div>
       </header>
@@ -173,30 +198,53 @@
 
           <!-- Close button -->
           <button
-            class="absolute top-3 right-3 w-7 h-7 rounded-full bg-white/20 hover:bg-white/30 flex items-center justify-center transition-colors"
-            style="color: white"
+            class="absolute top-3 right-3 w-8 h-8 rounded-full flex items-center justify-center transition-all duration-150"
+            style="background: rgba(255,255,255,0.15)"
+            @mouseenter="e => (e.currentTarget as HTMLElement).style.background = 'rgba(255,255,255,0.25)'"
+            @mouseleave="e => (e.currentTarget as HTMLElement).style.background = 'rgba(255,255,255,0.15)'"
             @click="showSecurity = false"
           >
-            <i class="pi pi-times" style="font-size: 11px; color: white" />
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none">
+              <path d="M18 6L6 18M6 6l12 12" stroke="white" stroke-width="2.5" stroke-linecap="round"/>
+            </svg>
           </button>
 
-          <!-- Avatar (overlapping banner) -->
-          <div class="absolute left-1/2 -translate-x-1/2 -bottom-7">
+          <!-- Avatar (overlapping banner) — SVG to avoid CSS conflicts -->
+          <div class="absolute left-1/2 -translate-x-1/2 -bottom-8">
             <div class="relative">
-              <div class="w-14 h-14 rounded-full bg-gradient-to-br from-blue-500 to-indigo-600 border-4 border-white flex items-center justify-center shadow-lg"
-                   style="color: white; font-size: 22px; font-weight: 700;">
-                {{ auth.initials }}
+              <svg width="64" height="64" viewBox="0 0 64 64" style="filter: drop-shadow(0 4px 12px rgba(0,0,0,0.25))">
+                <defs>
+                  <linearGradient id="dialogAvatarGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" style="stop-color:#3b82f6" />
+                    <stop offset="100%" style="stop-color:#6366f1" />
+                  </linearGradient>
+                </defs>
+                <circle cx="32" cy="32" r="30" fill="white" />
+                <circle cx="32" cy="32" r="27" fill="url(#dialogAvatarGrad)" />
+                <text
+                  x="32" y="32"
+                  text-anchor="middle"
+                  dominant-baseline="central"
+                  fill="white"
+                  font-size="26"
+                  font-weight="800"
+                  font-family="system-ui, -apple-system, sans-serif"
+                >{{ auth.initials }}</text>
+              </svg>
+              <!-- 2FA badge -->
+              <div v-if="auth.totpEnabled"
+                   class="absolute -bottom-0.5 -right-0.5 w-6 h-6 rounded-full border-2 border-white flex items-center justify-center"
+                   style="background: #10b981">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="white">
+                  <path d="M12 2L4 5v6c0 5.25 3.4 10.15 8 11.35C16.6 21.15 20 16.25 20 11V5L12 2z"/>
+                </svg>
               </div>
-              <span v-if="auth.totpEnabled"
-                    class="absolute -bottom-0.5 -right-0.5 w-5 h-5 bg-emerald-500 rounded-full border-2 border-white flex items-center justify-center">
-                <i class="pi pi-shield text-white" style="font-size:8px" />
-              </span>
             </div>
           </div>
         </div>
 
         <!-- Content -->
-        <div class="px-5 pb-5 pt-10">
+        <div class="px-5 pb-5 pt-12">
 
           <!-- Name & role -->
           <div class="text-center mb-5">
@@ -352,6 +400,18 @@ const roleColor = computed(() => {
     READ_ONLY_ADMIN:  'text-slate-400'
   }
   return m[auth.userRole ?? ''] ?? 'text-slate-400'
+})
+
+const roleColorStyle = computed(() => {
+  const m: Record<string, string> = {
+    SUPER_ADMIN:      '#ef4444',
+    OPERATIONS_ADMIN: '#3b82f6',
+    FINANCE_ADMIN:    '#059669',
+    SUPPORT_ADMIN:    '#8b5cf6',
+    RISK_ADMIN:       '#d97706',
+    READ_ONLY_ADMIN:  '#94a3b8'
+  }
+  return `color: ${m[auth.userRole ?? ''] ?? '#94a3b8'}`
 })
 
 const roleBadgeCls = computed(() => {

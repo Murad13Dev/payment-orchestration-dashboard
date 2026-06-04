@@ -94,16 +94,32 @@
       </button>
 
       <!-- Back -->
-      <button
-        class="w-full mt-4 text-sm font-medium transition-colors flex items-center justify-center gap-1.5"
-        style="color: #64748b"
-        @mouseover="e => (e.target as HTMLElement).style.color = '#94a3b8'"
-        @mouseleave="e => (e.target as HTMLElement).style.color = '#64748b'"
-        @click="router.push('/login')"
-      >
-        <i class="pi pi-arrow-left" style="font-size: 11px" />
-        Back to login
-      </button>
+      <div class="mt-5 flex items-center justify-center">
+        <button
+          class="group inline-flex items-center gap-2 text-sm font-medium transition-all duration-150 px-4 py-2 rounded-xl"
+          style="color: #64748b; background: transparent; border: 1.5px solid rgba(255,255,255,0.12)"
+          @mouseenter="e => {
+            const el = e.currentTarget as HTMLElement
+            el.style.background = 'rgba(255,255,255,0.08)'
+            el.style.borderColor = 'rgba(255,255,255,0.2)'
+            el.style.color = '#cbd5e1'
+          }"
+          @mouseleave="e => {
+            const el = e.currentTarget as HTMLElement
+            el.style.background = 'transparent'
+            el.style.borderColor = 'rgba(255,255,255,0.12)'
+            el.style.color = '#64748b'
+          }"
+          @click="router.push('/login')"
+        >
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none"
+               style="transition: transform 0.15s; flex-shrink:0">
+            <path d="M19 12H5M5 12l7 7M5 12l7-7"
+                  stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          Back to login
+        </button>
+      </div>
     </div>
 
     <p class="text-center text-xs mt-6" style="color: #334155">
