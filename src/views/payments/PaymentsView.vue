@@ -29,67 +29,25 @@
     </div>
 
     <!-- ── Filters bar ───────────────────────────────────────────────────── -->
-    <div class="bg-white border border-slate-200 rounded-xl px-4 py-3 mb-4 flex flex-wrap items-center gap-3">
-      <!-- Search -->
-      <div class="relative flex-1 min-w-[180px] max-w-xs">
-        <i class="pi pi-search absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs" />
-        <input
-          v-model="search"
-          type="text"
-          placeholder="Search by Order ID or Merchant…"
-          class="w-full pl-8 pr-3 py-2 text-sm border border-slate-200 rounded-lg outline-none focus:border-blue-400 transition-colors"
-          @keyup.enter="load(0)"
-        />
-      </div>
+    <div class="bg-white border border-slate-200 rounded-xl px-4 py-3 mb-4 flex flex-wrap items-center gap-2">
+      <IconField class="flex-1 min-w-[200px] max-w-xs">
+        <InputIcon class="pi pi-search" />
+        <InputText v-model="search" placeholder="Search by Order ID or Merchant…"
+                   class="w-full" @keyup.enter="load(0)" />
+      </IconField>
 
-      <!-- Currency -->
-      <select
-        v-model="currencyFilter"
-        class="px-3 py-2 text-sm border border-slate-200 rounded-lg outline-none focus:border-blue-400 bg-white text-slate-700 transition-colors"
-        @change="load(0)"
-      >
-        <option value="">All currencies</option>
-        <option v-for="c in currencies" :key="c" :value="c">{{ c }}</option>
-      </select>
+      <Select v-model="currencyFilter" :options="currencyOptions"
+              option-label="label" option-value="value"
+              placeholder="All currencies" show-clear class="w-40" @change="load(0)" />
 
-      <!-- Date range -->
-      <div class="flex items-center gap-2">
-        <div class="relative">
-          <i class="pi pi-calendar absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs pointer-events-none" />
-          <input
-            v-model="dateFrom"
-            type="date"
-            class="pl-8 pr-3 py-2 text-sm border border-slate-200 rounded-lg outline-none focus:border-blue-400 bg-white text-slate-700 transition-colors"
-            @change="load(0)"
-          />
-        </div>
-        <span class="text-slate-300 text-sm">→</span>
-        <input
-          v-model="dateTo"
-          type="date"
-          class="px-3 py-2 text-sm border border-slate-200 rounded-lg outline-none focus:border-blue-400 bg-white text-slate-700 transition-colors"
-          @change="load(0)"
-        />
-      </div>
+      <DatePicker v-model="dateRange" selection-mode="range" show-icon
+                  icon="pi pi-calendar" placeholder="Date range"
+                  date-format="d M yy" class="w-52" :show-button-bar="true"
+                  @update:model-value="onDateRange" />
 
-      <!-- Search button -->
-      <button
-        class="flex items-center gap-1.5 px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium rounded-lg transition-colors"
-        @click="load(0)"
-      >
-        <i class="pi pi-search text-xs" />
-        Search
-      </button>
-
-      <!-- Clear -->
-      <button
-        v-if="hasFilters"
-        class="flex items-center gap-1.5 px-3 py-2 text-slate-500 hover:text-slate-700 hover:bg-slate-100 text-sm rounded-lg transition-colors"
-        @click="clearFilters"
-      >
-        <i class="pi pi-times text-xs" />
-        Clear
-      </button>
+      <Button icon="pi pi-search" label="Search" @click="load(0)" />
+      <Button v-if="hasFilters" icon="pi pi-times" label="Clear"
+              severity="secondary" text @click="clearFilters" />
     </div>
 
     <!-- ── Table ─────────────────────────────────────────────────────────── -->
@@ -208,8 +166,14 @@ import { ref, computed, onMounted, watch } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 import { paymentApi } from '@/api/payments'
 import type { PaymentResponse, PaymentStatus } from '@/types'
-import DataTable from 'primevue/datatable'
-import Column    from 'primevue/column'
+import DataTable  from 'primevue/datatable'
+import Column     from 'primevue/column'
+import IconField  from 'primevue/iconfield'
+import InputIcon  from 'primevue/inputicon'
+import InputText  from 'primevue/inputtext'
+import Select     from 'primevue/select'
+import DatePicker from 'primevue/datepicker'
+import Button     from 'primevue/button'
 
 const router = useRouter()
 const route  = useRoute()
@@ -224,14 +188,21 @@ const pageSize = 20
 
 const statusFilter   = ref<PaymentStatus | null>((route.query.status as PaymentStatus) || null)
 const search         = ref((route.query.search as string) || '')
-const currencyFilter = ref('')
+const currencyFilter = ref<string | null>(null)
+const dateRange      = ref<Date[] | null>(null)
 const dateFrom       = ref('')
 const dateTo         = ref('')
 
-const currencies = ['USD', 'EUR', 'GBP', 'AZN', 'TRY', 'UAH']
+const currencyOptions = ['USD', 'EUR', 'GBP', 'AZN', 'TRY', 'UAH'].map(c => ({ label: c, value: c }))
 
 const hasFilters = computed(() =>
   !!statusFilter.value || !!search.value || !!currencyFilter.value || !!dateFrom.value || !!dateTo.value)
+
+function onDateRange(val: Date[] | null) {
+  if (val && val[0]) { dateFrom.value = val[0].toISOString().slice(0, 10) } else { dateFrom.value = '' }
+  if (val && val[1]) { dateTo.value   = val[1].toISOString().slice(0, 10) } else { dateTo.value   = '' }
+  if (val && val[1]) load(0)
+}
 
 // ── Status tabs ───────────────────────────────────────────────────────────────
 
@@ -263,7 +234,8 @@ async function load(p = page.value) {
 }
 
 function clearFilters() {
-  statusFilter.value = null; search.value = ''; currencyFilter.value = ''
+  statusFilter.value = null; search.value = ''
+  currencyFilter.value = null; dateRange.value = null
   dateFrom.value = ''; dateTo.value = ''
   load(0)
 }

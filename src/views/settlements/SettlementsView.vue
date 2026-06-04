@@ -48,23 +48,13 @@
         </button>
       </div>
 
-      <!-- Date range -->
-      <div class="flex items-center gap-2 ml-auto">
-        <div class="relative">
-          <i class="pi pi-calendar absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs pointer-events-none" />
-          <input v-model="dateFrom" type="date"
-                 class="pl-8 pr-3 py-2 text-sm border border-slate-200 rounded-lg outline-none focus:border-blue-400 bg-white text-slate-700"
-                 @change="load(0)" />
-        </div>
-        <span class="text-slate-300">→</span>
-        <input v-model="dateTo" type="date"
-               class="px-3 py-2 text-sm border border-slate-200 rounded-lg outline-none focus:border-blue-400 bg-white text-slate-700"
-               @change="load(0)" />
-      </div>
+      <DatePicker v-model="dateRange" selection-mode="range" show-icon
+                  icon="pi pi-calendar" placeholder="Date range"
+                  date-format="d M yy" class="w-52 ml-auto" :show-button-bar="true"
+                  @update:model-value="onDateRange" />
 
-      <button v-if="statusFilter || dateFrom || dateTo"
-              class="px-3 py-2 text-slate-500 hover:bg-slate-100 text-sm rounded-lg transition-colors"
-              @click="statusFilter = null; dateFrom = ''; dateTo = ''; load(0)">Clear</button>
+      <Button v-if="statusFilter || dateFrom || dateTo" icon="pi pi-times" label="Clear"
+              severity="secondary" text @click="clearFilters" />
     </div>
 
     <!-- ── Split panel ────────────────────────────────────────────────────── -->
@@ -274,6 +264,8 @@ import Button     from 'primevue/button'
 import Tag        from 'primevue/tag'
 import Dialog     from 'primevue/dialog'
 import InputText  from 'primevue/inputtext'
+import IconField  from 'primevue/iconfield'
+import InputIcon  from 'primevue/inputicon'
 import Select     from 'primevue/select'
 import DatePicker from 'primevue/datepicker'
 
@@ -288,8 +280,19 @@ const pageSize    = ref(20)
 const shops       = ref<any[]>([])
 
 const statusFilter = ref<string | null>(null)
+const dateRange    = ref<Date[] | null>(null)
 const dateFrom     = ref('')
 const dateTo       = ref('')
+
+function onDateRange(val: Date[] | null) {
+  if (val && val[0]) dateFrom.value = val[0].toISOString().slice(0, 10); else dateFrom.value = ''
+  if (val && val[1]) { dateTo.value = val[1].toISOString().slice(0, 10); load(0) } else dateTo.value = ''
+}
+
+function clearFilters() {
+  statusFilter.value = null; dateRange.value = null; dateFrom.value = ''; dateTo.value = ''
+  load(0)
+}
 
 const statusTabs = [
   { label: 'All',       value: null          },

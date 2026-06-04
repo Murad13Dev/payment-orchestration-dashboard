@@ -19,25 +19,18 @@
     </div>
 
     <!-- ── Filters ────────────────────────────────────────────────────────── -->
-    <div class="flex gap-2 mb-4 flex-wrap">
-      <div class="relative flex-1 min-w-[160px] max-w-xs">
-        <i class="pi pi-search absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs pointer-events-none" />
-        <input v-model="search" type="text" placeholder="Search by provider or file…"
-               class="w-full pl-8 pr-3 py-2 text-sm border border-slate-200 rounded-lg outline-none focus:border-blue-400 bg-white"
-               @keyup.enter="filterImports" />
-      </div>
-      <div class="flex items-center gap-2">
-        <div class="relative">
-          <i class="pi pi-calendar absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs pointer-events-none" />
-          <input v-model="dateFrom" type="date"
-                 class="pl-8 pr-3 py-2 text-sm border border-slate-200 rounded-lg outline-none focus:border-blue-400 bg-white"
-                 @change="filterImports" />
-        </div>
-        <span class="text-slate-300 text-sm">→</span>
-        <input v-model="dateTo" type="date"
-               class="px-3 py-2 text-sm border border-slate-200 rounded-lg outline-none focus:border-blue-400 bg-white"
-               @change="filterImports" />
-      </div>
+    <div class="flex gap-2 mb-4 flex-wrap items-center">
+      <IconField class="flex-1 min-w-[160px] max-w-xs">
+        <InputIcon class="pi pi-search" />
+        <InputText v-model="search" placeholder="Search by provider or file…"
+                   class="w-full" @keyup.enter="filterImports" />
+      </IconField>
+      <DatePicker v-model="recoDateRange" selection-mode="range" show-icon
+                  icon="pi pi-calendar" placeholder="Date range"
+                  date-format="d M yy" class="w-52" :show-button-bar="true"
+                  @update:model-value="filterImports" />
+      <Button v-if="search" icon="pi pi-times" severity="secondary" text
+              @click="search = ''" />
     </div>
 
     <!-- ── Main split panel ──────────────────────────────────────────────── -->
@@ -242,12 +235,15 @@ import { ref, computed, onMounted, defineComponent, h } from 'vue'
 import { useRoute } from 'vue-router'
 import { reconciliationApi } from '@/api/reconciliation'
 import type { ReconciliationImportResponse, ReconciliationItemResponse } from '@/types'
-import DataTable from 'primevue/datatable'
-import Column    from 'primevue/column'
-import Button    from 'primevue/button'
-import Tag       from 'primevue/tag'
-import Dialog    from 'primevue/dialog'
-import InputText from 'primevue/inputtext'
+import DataTable  from 'primevue/datatable'
+import Column     from 'primevue/column'
+import Button     from 'primevue/button'
+import Tag        from 'primevue/tag'
+import Dialog     from 'primevue/dialog'
+import InputText  from 'primevue/inputtext'
+import IconField  from 'primevue/iconfield'
+import InputIcon  from 'primevue/inputicon'
+import DatePicker from 'primevue/datepicker'
 
 const route = useRoute()
 
@@ -262,6 +258,7 @@ const itemsLoading   = ref(false)
 const itemTotal      = ref(0)
 const matchFilter    = ref<string | null>(null)
 const search         = ref('')
+const recoDateRange  = ref<Date[] | null>(null)
 const dateFrom       = ref('')
 const dateTo         = ref('')
 

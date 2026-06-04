@@ -21,21 +21,18 @@
     </div>
 
     <!-- ── Filters ────────────────────────────────────────────────────────── -->
-    <div class="flex gap-2 mb-4 flex-wrap">
-      <div class="relative flex-1 min-w-[180px] max-w-xs">
-        <i class="pi pi-search absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs pointer-events-none" />
-        <input v-model="search" type="text" placeholder="Search by terminal name…"
-               class="w-full pl-8 pr-3 py-2 text-sm border border-slate-200 rounded-lg outline-none focus:border-blue-400 bg-white"
-               @keyup.enter="load(0)" />
-      </div>
-      <select v-model="statusFilter" @change="load(0)"
-              class="px-3 py-2 text-sm border border-slate-200 rounded-lg outline-none bg-white text-slate-700">
-        <option value="">All statuses</option>
-        <option value="ACTIVE">Active</option>
-        <option value="DISABLED">Disabled</option>
-      </select>
-      <button class="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium rounded-lg transition-colors"
-              @click="load(0)">Search</button>
+    <div class="flex gap-2 mb-4 flex-wrap items-center">
+      <IconField class="flex-1 min-w-[180px] max-w-xs">
+        <InputIcon class="pi pi-search" />
+        <InputText v-model="search" placeholder="Search by terminal name…"
+                   class="w-full" @keyup.enter="load(0)" />
+      </IconField>
+      <Select v-model="statusFilter"
+              :options="[{label:'Active',value:'ACTIVE'},{label:'Disabled',value:'DISABLED'}]"
+              option-label="label" option-value="value"
+              placeholder="All statuses" show-clear class="w-44" @change="load(0)" />
+      <Button icon="pi pi-search" label="Search" @click="load(0)" />
+      <Button v-if="search || statusFilter" icon="pi pi-times" severity="secondary" text @click="search=''; statusFilter=''; load(0)" />
     </div>
 
     <!-- ── Split panel ────────────────────────────────────────────────────── -->
@@ -221,11 +218,13 @@ import { terminalApi }   from '@/api/terminals'
 import { connectorApi }  from '@/api/connectors'
 import { providerApi }   from '@/api/providers'
 import type { TerminalResponse, ConnectorResponse } from '@/types'
-import DataTable from 'primevue/datatable'
-import Column    from 'primevue/column'
-import Button    from 'primevue/button'
-import InputText from 'primevue/inputtext'
-import Select    from 'primevue/select'
+import DataTable  from 'primevue/datatable'
+import Column     from 'primevue/column'
+import Button     from 'primevue/button'
+import InputText  from 'primevue/inputtext'
+import IconField  from 'primevue/iconfield'
+import InputIcon  from 'primevue/inputicon'
+import Select     from 'primevue/select'
 import Dialog    from 'primevue/dialog'
 import Tag       from 'primevue/tag'
 import Tabs      from 'primevue/tabs'

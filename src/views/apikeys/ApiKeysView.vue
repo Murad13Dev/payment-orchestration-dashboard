@@ -54,14 +54,12 @@
           {{ tab.label }}
         </button>
       </div>
-      <div class="relative flex-1 min-w-[180px] max-w-xs">
-        <i class="pi pi-search absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs pointer-events-none" />
-        <input v-model="search" type="text" placeholder="Search by key name…"
-               class="w-full pl-8 pr-3 py-2 text-sm border border-slate-200 rounded-lg outline-none focus:border-blue-400 bg-white"
-               @keyup.enter="load(0)" />
-      </div>
-      <button class="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium rounded-lg transition-colors"
-              @click="load(0)">Search</button>
+      <IconField class="flex-1 min-w-[180px] max-w-xs">
+        <InputIcon class="pi pi-search" />
+        <InputText v-model="search" placeholder="Search by key name…"
+                   class="w-full" @keyup.enter="load(0)" />
+      </IconField>
+      <Button icon="pi pi-search" label="Search" @click="load(0)" />
     </div>
 
     <!-- ── Split panel ────────────────────────────────────────────────────── -->
@@ -262,13 +260,15 @@ import { useToast }   from 'primevue/usetoast'
 import { apiKeyApi }  from '@/api/apiKeys'
 import { shopApi }    from '@/api/shops'
 import type { ApiKeyResponse } from '@/types'
-import DataTable from 'primevue/datatable'
-import Column   from 'primevue/column'
-import Button   from 'primevue/button'
-import InputText from 'primevue/inputtext'
-import Select   from 'primevue/select'
-import Dialog   from 'primevue/dialog'
-import Tag      from 'primevue/tag'
+import DataTable  from 'primevue/datatable'
+import Column     from 'primevue/column'
+import Button     from 'primevue/button'
+import InputText  from 'primevue/inputtext'
+import IconField  from 'primevue/iconfield'
+import InputIcon  from 'primevue/inputicon'
+import Select     from 'primevue/select'
+import Dialog     from 'primevue/dialog'
+import Tag        from 'primevue/tag'
 
 const toast = useToast()
 
