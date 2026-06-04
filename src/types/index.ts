@@ -689,6 +689,13 @@ export interface FeatureFlagState {
 
 // ── Dashboard Metrics ─────────────────────────────────────────────────────────
 
+export interface DailyPaymentStats {
+  date:      string   // "2026-06-04"
+  total:     number
+  succeeded: number
+  failed:    number
+}
+
 export interface DashboardMetrics {
   generatedAt: string
   todayPaymentsByStatus: Record<string, number>
