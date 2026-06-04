@@ -110,7 +110,10 @@
             <span class="text-sm font-semibold text-slate-800 font-mono tabular-nums">
               ${{ (data.amount / 100).toLocaleString('en-US', { minimumFractionDigits: 2 }) }}
             </span>
-            <span class="text-xs text-slate-400 ml-1">{{ data.currency }}</span>
+            <span class="inline-flex items-center gap-1 ml-1">
+              <FlagImg :code="CURRENCY_FLAGS[data.currency]" size="sm" class="opacity-80" />
+              <span class="text-xs text-slate-400">{{ data.currency }}</span>
+            </span>
           </template>
         </Column>
 
@@ -188,6 +191,7 @@ import { ref, computed, onMounted, watch } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 import { paymentApi } from '@/api/payments'
 import type { PaymentResponse, PaymentStatus } from '@/types'
+import FlagImg from '@/components/FlagImg.vue'
 import DataTable  from 'primevue/datatable'
 import Column     from 'primevue/column'
 import IconField  from 'primevue/iconfield'
@@ -199,6 +203,12 @@ import Button     from 'primevue/button'
 
 const router = useRouter()
 const route  = useRoute()
+
+const CURRENCY_FLAGS: Record<string,string> = {
+  USD:'us', EUR:'eu', GBP:'gb', AZN:'az', TRY:'tr',
+  RUB:'ru', UAH:'ua', JPY:'jp', CNY:'cn', CAD:'ca',
+  AUD:'au', CHF:'ch', SGD:'sg', AED:'ae', BRL:'br', INR:'in'
+}
 
 const items    = ref<PaymentResponse[]>([])
 const total    = ref(0)

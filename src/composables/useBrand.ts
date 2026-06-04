@@ -1,18 +1,24 @@
 /**
- * Country flag emoji from ISO 2-letter code
- * Works in all modern browsers via Unicode regional indicators
+ * Flag image URL from flagcdn.com (reliable, free CDN)
+ * Use <FlagImg :code="code" /> component for display
+ */
+export function flagImgUrl(code?: string): string | null {
+  if (!code || code.length !== 2) return null
+  return `https://flagcdn.com/w40/${code.toLowerCase()}.png`
+}
+
+/**
+ * Country flag emoji (fallback for non-image contexts)
  */
 export function countryFlag(code?: string): string {
   if (!code || code.length !== 2) return '🌐'
-  const base = 0x1F1E6 - 65 // A = 65, regional indicator A = 0x1F1E6
+  const base = 0x1F1E6 - 65
   try {
     return String.fromCodePoint(
       code.toUpperCase().charCodeAt(0) + base,
       code.toUpperCase().charCodeAt(1) + base
     )
-  } catch {
-    return '🌐'
-  }
+  } catch { return '🌐' }
 }
 
 /**

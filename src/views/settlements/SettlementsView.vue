@@ -145,6 +145,7 @@
                   <span class="font-bold text-emerald-700 font-mono text-sm">
                     {{ fmtMoney(data.netAmount) }}
                   </span>
+                  <FlagImg :code="CURRENCY_FLAGS[data.currency]" size="sm" class="opacity-80" />
                   <span class="text-xs text-slate-400">{{ data.currency }}</span>
                 </div>
               </template>
@@ -286,7 +287,13 @@ import { ref, computed, onMounted, defineComponent, h } from 'vue'
 import { settlementApi } from '@/api/settlements'
 import { shopApi }        from '@/api/shops'
 import type { SettlementResponse } from '@/types'
-import { currencyFlag } from '@/composables/useBrand'
+import FlagImg from '@/components/FlagImg.vue'
+
+const CURRENCY_FLAGS: Record<string,string> = {
+  USD:'us', EUR:'eu', GBP:'gb', AZN:'az', TRY:'tr',
+  RUB:'ru', UAH:'ua', JPY:'jp', CNY:'cn', CAD:'ca',
+  AUD:'au', CHF:'ch', SGD:'sg', AED:'ae', BRL:'br', INR:'in'
+}
 import DataTable  from 'primevue/datatable'
 import Column     from 'primevue/column'
 import Button     from 'primevue/button'

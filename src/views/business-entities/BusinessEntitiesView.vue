@@ -80,7 +80,7 @@
             <Column header="Country" style="width:160px">
               <template #body="{ data }">
                 <div v-if="data.country" class="flex items-center gap-1.5">
-                  <span class="text-base leading-none">{{ countryFlag(data.country) }}</span>
+                  <FlagImg :code="data.country" size="sm" />
                   <span class="text-xs text-slate-600 font-medium">{{ countryName(data.country) }}</span>
                 </div>
                 <span v-else class="text-slate-300 text-xs">—</span>
@@ -91,7 +91,7 @@
             <Column header="Currency" style="width:100px">
               <template #body="{ data }">
                 <div v-if="data.baseCurrency" class="flex items-center gap-1.5">
-                  <span class="text-base leading-none">{{ currencyFlag(data.baseCurrency) }}</span>
+                  <FlagImg :code="CURRENCY_FLAGS[data.baseCurrency]" size="sm" />
                   <span class="text-xs font-bold text-slate-700 font-mono">{{ data.baseCurrency }}</span>
                 </div>
                 <span v-else class="text-slate-300 text-xs">—</span>
@@ -165,7 +165,7 @@
               <Section title="Contact Information">
                 <InfoRow label="Country">
                   <div v-if="selected.country" class="flex items-center gap-1.5">
-                    <span class="text-base leading-none">{{ countryFlag(selected.country) }}</span>
+                    <FlagImg :code="selected.country" size="sm" />
                     <span class="text-xs font-medium text-slate-700">{{ countryName(selected.country) }}</span>
                   </div>
                   <span v-else class="text-slate-400 text-xs">—</span>
@@ -181,7 +181,7 @@
                 <InfoRow label="Reg. Date"   :value="selected.registrationDate ?? '—'" />
                 <InfoRow label="Currency">
                   <div v-if="selected.baseCurrency" class="flex items-center gap-1.5">
-                    <span class="text-base leading-none">{{ currencyFlag(selected.baseCurrency) }}</span>
+                    <FlagImg :code="CURRENCY_FLAGS[selected.baseCurrency ?? '']" size="sm" />
                     <span class="text-xs font-bold text-slate-700 font-mono">{{ selected.baseCurrency }}</span>
                   </div>
                 </InfoRow>
@@ -305,7 +305,8 @@ import { useRouter } from 'vue-router'
 import { useToast }  from 'primevue/usetoast'
 import { businessEntityApi } from '@/api/businessEntities'
 import type { BusinessEntityResponse, EntityType } from '@/types'
-import { countryFlag, countryName, currencyFlag } from '@/composables/useBrand'
+import { countryName } from '@/composables/useBrand'
+import FlagImg from '@/components/FlagImg.vue'
 import DataTable    from 'primevue/datatable'
 import Column       from 'primevue/column'
 import Button       from 'primevue/button'
@@ -316,6 +317,12 @@ import Select       from 'primevue/select'
 import Dialog       from 'primevue/dialog'
 import Tag          from 'primevue/tag'
 import ProviderLogo from '@/components/ProviderLogo.vue'
+
+const CURRENCY_FLAGS: Record<string,string> = {
+  USD:'us', EUR:'eu', GBP:'gb', AZN:'az', TRY:'tr',
+  RUB:'ru', UAH:'ua', JPY:'jp', CNY:'cn', CAD:'ca',
+  AUD:'au', CHF:'ch', SGD:'sg', AED:'ae', BRL:'br', INR:'in'
+}
 
 const router = useRouter()
 const toast  = useToast()

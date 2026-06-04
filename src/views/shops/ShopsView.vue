@@ -58,7 +58,7 @@
             <Column header="Country" style="width:150px">
               <template #body="{ data }">
                 <div v-if="data.addressCountry" class="flex items-center gap-1.5">
-                  <span class="text-base leading-none">{{ countryFlag(data.addressCountry) }}</span>
+                  <FlagImg :code="data.addressCountry" size="sm" />
                   <span class="text-xs text-slate-600 font-medium">{{ countryName(data.addressCountry) }}</span>
                 </div>
                 <span v-else class="text-slate-300 text-xs">—</span>
@@ -167,7 +167,7 @@
                     <InfoRow label="Domain"       :value="selected.url ?? '—'" />
                     <InfoRow label="Country">
                       <div v-if="selected.addressCountry" class="flex items-center gap-1.5">
-                        <span class="text-base leading-none">{{ countryFlag(selected.addressCountry) }}</span>
+                        <FlagImg :code="selected.addressCountry" size="sm" />
                         <span class="text-xs font-medium text-slate-700">{{ countryName(selected.addressCountry) }}</span>
                       </div>
                       <span v-else class="text-slate-400 text-xs">—</span>
@@ -315,7 +315,8 @@ import { useToast }  from 'primevue/usetoast'
 import { shopApi }       from '@/api/shops'
 import { merchantApi }   from '@/api/merchants'
 import type { ShopResponse, CheckoutSettingsResponse } from '@/types'
-import { countryFlag, countryName } from '@/composables/useBrand'
+import { countryName } from '@/composables/useBrand'
+import FlagImg from '@/components/FlagImg.vue'
 import DataTable  from 'primevue/datatable'
 import Column     from 'primevue/column'
 import Button     from 'primevue/button'
