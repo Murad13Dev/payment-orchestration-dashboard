@@ -97,13 +97,16 @@
         </Column>
 
         <!-- Amount -->
-        <Column header="Amount" style="width:130px">
+        <Column header="Amount" style="width:140px">
           <template #body="{ data }">
-            <div>
-              <span class="font-bold text-slate-800 tabular-nums">
-                {{ (data.amount / 100).toLocaleString('en-US', { minimumFractionDigits: 2 }) }}
-              </span>
-              <span class="text-slate-400 text-xs ml-1">{{ data.currency }}</span>
+            <div class="flex items-center gap-1.5">
+              <span class="text-base leading-none">{{ currencyFlag(data.currency) }}</span>
+              <div>
+                <span class="font-bold text-slate-800 tabular-nums text-sm">
+                  {{ (data.amount / 100).toLocaleString('en-US', { minimumFractionDigits: 2 }) }}
+                </span>
+                <span class="text-slate-400 text-xs ml-1">{{ data.currency }}</span>
+              </div>
             </div>
           </template>
         </Column>
@@ -126,9 +129,13 @@
         </Column>
 
         <!-- Country -->
-        <Column header="Country" style="width:80px">
+        <Column header="Country" style="width:100px">
           <template #body="{ data }">
-            <span class="text-xs text-slate-500">{{ data.customerCountry || '—' }}</span>
+            <div v-if="data.customerCountry" class="flex items-center gap-1.5">
+              <span class="text-base leading-none">{{ countryFlag(data.customerCountry) }}</span>
+              <span class="text-xs text-slate-500 font-medium">{{ data.customerCountry }}</span>
+            </div>
+            <span v-else class="text-slate-300 text-sm">—</span>
           </template>
         </Column>
 
@@ -166,14 +173,15 @@ import { ref, computed, onMounted, watch } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 import { paymentApi } from '@/api/payments'
 import type { PaymentResponse, PaymentStatus } from '@/types'
-import DataTable  from 'primevue/datatable'
-import Column     from 'primevue/column'
-import IconField  from 'primevue/iconfield'
-import InputIcon  from 'primevue/inputicon'
-import InputText  from 'primevue/inputtext'
-import Select     from 'primevue/select'
-import DatePicker from 'primevue/datepicker'
-import Button     from 'primevue/button'
+import DataTable    from 'primevue/datatable'
+import Column       from 'primevue/column'
+import IconField    from 'primevue/iconfield'
+import InputIcon    from 'primevue/inputicon'
+import InputText    from 'primevue/inputtext'
+import Select       from 'primevue/select'
+import DatePicker   from 'primevue/datepicker'
+import Button       from 'primevue/button'
+import { countryFlag, currencyFlag } from '@/composables/useBrand'
 
 const router = useRouter()
 const route  = useRoute()

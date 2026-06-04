@@ -59,17 +59,35 @@
                      :row-class="r => r.id === selected?.id ? 'bg-blue-50' : ''"
                      @page="e => load(e.page)" @row-click="e => selectRow(e.data)">
 
-            <Column field="name" :header="typeFilter === 'MERCHANT' ? 'Merchant' : 'Provider'" />
-
-            <Column field="country" header="Country" style="width:90px">
+            <Column :header="typeFilter === 'MERCHANT' ? 'Merchant' : 'Provider'" style="min-width:200px">
               <template #body="{ data }">
-                <span class="text-sm text-slate-500">{{ data.country || '—' }}</span>
+                <div class="flex items-center gap-2.5">
+                  <ProviderLogo :brand="data.providerBrand ?? data.name" :name="data.name" size="sm" />
+                  <div class="min-w-0">
+                    <p class="text-sm font-semibold text-slate-800 truncate">{{ data.name }}</p>
+                    <p v-if="data.registryName" class="text-xs text-slate-400 truncate">{{ data.registryName }}</p>
+                  </div>
+                </div>
               </template>
             </Column>
 
-            <Column field="baseCurrency" header="Currency" style="width:90px">
+            <Column header="Country" style="width:160px">
               <template #body="{ data }">
-                <span class="text-xs font-mono text-slate-500">{{ data.baseCurrency || '—' }}</span>
+                <div v-if="data.country" class="flex items-center gap-1.5">
+                  <span class="text-base leading-none">{{ countryFlag(data.country) }}</span>
+                  <span class="text-xs text-slate-600 font-medium">{{ countryName(data.country) }}</span>
+                </div>
+                <span v-else class="text-slate-300 text-sm">—</span>
+              </template>
+            </Column>
+
+            <Column header="Currency" style="width:100px">
+              <template #body="{ data }">
+                <div v-if="data.baseCurrency" class="flex items-center gap-1.5">
+                  <span class="text-base leading-none">{{ currencyFlag(data.baseCurrency) }}</span>
+                  <span class="text-xs font-bold text-slate-700 font-mono">{{ data.baseCurrency }}</span>
+                </div>
+                <span v-else class="text-slate-300 text-sm">—</span>
               </template>
             </Column>
 
@@ -269,15 +287,17 @@ import { useRouter } from 'vue-router'
 import { useToast }  from 'primevue/usetoast'
 import { businessEntityApi } from '@/api/businessEntities'
 import type { BusinessEntityResponse, EntityType } from '@/types'
-import DataTable  from 'primevue/datatable'
-import Column     from 'primevue/column'
-import Button     from 'primevue/button'
-import InputText  from 'primevue/inputtext'
-import IconField  from 'primevue/iconfield'
-import InputIcon  from 'primevue/inputicon'
-import Select     from 'primevue/select'
-import Dialog     from 'primevue/dialog'
-import Tag        from 'primevue/tag'
+import DataTable    from 'primevue/datatable'
+import Column       from 'primevue/column'
+import Button       from 'primevue/button'
+import InputText    from 'primevue/inputtext'
+import IconField    from 'primevue/iconfield'
+import InputIcon    from 'primevue/inputicon'
+import Select       from 'primevue/select'
+import Dialog       from 'primevue/dialog'
+import Tag          from 'primevue/tag'
+import ProviderLogo from '@/components/ProviderLogo.vue'
+import { countryFlag, countryName, currencyFlag } from '@/composables/useBrand'
 
 const router = useRouter()
 const toast  = useToast()

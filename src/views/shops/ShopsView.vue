@@ -53,9 +53,13 @@
               </template>
             </Column>
 
-            <Column field="addressCountry" header="Country" style="width:80px">
+            <Column header="Country" style="width:150px">
               <template #body="{ data }">
-                <span class="text-sm text-slate-500">{{ data.addressCountry || '—' }}</span>
+                <div v-if="data.addressCountry" class="flex items-center gap-1.5">
+                  <span class="text-base leading-none">{{ countryFlag(data.addressCountry) }}</span>
+                  <span class="text-xs text-slate-600 font-medium">{{ countryName(data.addressCountry) }}</span>
+                </div>
+                <span v-else class="text-slate-300 text-sm">—</span>
               </template>
             </Column>
 
@@ -209,13 +213,14 @@ import { shopApi }       from '@/api/shops'
 import { merchantApi }   from '@/api/merchants'
 import { connectorApi }  from '@/api/connectors'
 import type { ShopResponse } from '@/types'
-import DataTable  from 'primevue/datatable'
-import Column     from 'primevue/column'
-import Button     from 'primevue/button'
-import InputText  from 'primevue/inputtext'
-import IconField  from 'primevue/iconfield'
-import InputIcon  from 'primevue/inputicon'
-import Select     from 'primevue/select'
+import DataTable    from 'primevue/datatable'
+import Column       from 'primevue/column'
+import Button       from 'primevue/button'
+import InputText    from 'primevue/inputtext'
+import IconField    from 'primevue/iconfield'
+import InputIcon    from 'primevue/inputicon'
+import Select       from 'primevue/select'
+import { countryFlag, countryName } from '@/composables/useBrand'
 import Dialog    from 'primevue/dialog'
 import Tag       from 'primevue/tag'
 

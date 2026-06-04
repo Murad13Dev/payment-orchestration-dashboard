@@ -46,20 +46,24 @@
                      :row-class="r => r.id === selected?.id ? 'bg-blue-50' : ''"
                      @page="e => load(e.page)" @row-click="e => selectRow(e.data)">
 
-            <Column header="Terminal" style="min-width:150px">
+            <Column header="Terminal" style="min-width:200px">
               <template #body="{ data }">
-                <div>
-                  <p class="font-semibold text-sm text-slate-800">{{ data.name }}</p>
-                  <p v-if="data.description" class="text-xs text-slate-400 mt-0.5">{{ data.description }}</p>
+                <div class="flex items-center gap-2.5">
+                  <ProviderLogo :brand="data.providerName" size="sm" />
+                  <div>
+                    <p class="font-semibold text-sm text-slate-800">{{ data.name }}</p>
+                    <p v-if="data.description" class="text-xs text-slate-400 mt-0.5">{{ data.description }}</p>
+                  </div>
                 </div>
               </template>
             </Column>
 
-            <Column header="Provider">
+            <Column header="Provider" style="min-width:140px">
               <template #body="{ data }">
-                <button class="text-purple-600 hover:text-purple-800 hover:underline text-sm font-medium transition-colors"
+                <button class="flex items-center gap-1.5 text-sm font-medium text-slate-700 hover:text-purple-600 transition-colors"
                         @click.stop="router.push(`/providers/${data.providerId}`)">
-                  {{ data.providerName }}
+                  <span>{{ data.providerName }}</span>
+                  <i class="pi pi-arrow-up-right text-[10px] opacity-40" />
                 </button>
               </template>
             </Column>
@@ -218,13 +222,14 @@ import { terminalApi }   from '@/api/terminals'
 import { connectorApi }  from '@/api/connectors'
 import { providerApi }   from '@/api/providers'
 import type { TerminalResponse, ConnectorResponse } from '@/types'
-import DataTable  from 'primevue/datatable'
-import Column     from 'primevue/column'
-import Button     from 'primevue/button'
-import InputText  from 'primevue/inputtext'
-import IconField  from 'primevue/iconfield'
-import InputIcon  from 'primevue/inputicon'
-import Select     from 'primevue/select'
+import DataTable    from 'primevue/datatable'
+import Column       from 'primevue/column'
+import Button       from 'primevue/button'
+import InputText    from 'primevue/inputtext'
+import IconField    from 'primevue/iconfield'
+import InputIcon    from 'primevue/inputicon'
+import Select       from 'primevue/select'
+import ProviderLogo from '@/components/ProviderLogo.vue'
 import Dialog    from 'primevue/dialog'
 import Tag       from 'primevue/tag'
 import Tabs      from 'primevue/tabs'

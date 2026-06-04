@@ -101,12 +101,17 @@
             </Column>
 
             <!-- Net amount -->
-            <Column header="Net Amount" style="width:130px">
+            <Column header="Net Amount" style="width:150px">
               <template #body="{ data }">
-                <span class="font-bold text-emerald-700 font-mono">
-                  {{ fmtMoney(data.netAmount) }}
-                </span>
-                <span class="text-xs text-slate-400 ml-1">{{ data.currency }}</span>
+                <div class="flex items-center gap-1.5">
+                  <span class="text-base leading-none">{{ currencyFlag(data.currency) }}</span>
+                  <div>
+                    <span class="font-bold text-emerald-700 font-mono text-sm">
+                      {{ fmtMoney(data.netAmount) }}
+                    </span>
+                    <span class="text-xs text-slate-400 ml-1">{{ data.currency }}</span>
+                  </div>
+                </div>
               </template>
             </Column>
 
@@ -258,16 +263,17 @@ import { ref, computed, onMounted, defineComponent, h } from 'vue'
 import { settlementApi } from '@/api/settlements'
 import { shopApi }        from '@/api/shops'
 import type { SettlementResponse } from '@/types'
-import DataTable  from 'primevue/datatable'
-import Column     from 'primevue/column'
-import Button     from 'primevue/button'
-import Tag        from 'primevue/tag'
-import Dialog     from 'primevue/dialog'
-import InputText  from 'primevue/inputtext'
-import IconField  from 'primevue/iconfield'
-import InputIcon  from 'primevue/inputicon'
-import Select     from 'primevue/select'
-import DatePicker from 'primevue/datepicker'
+import DataTable    from 'primevue/datatable'
+import Column       from 'primevue/column'
+import Button       from 'primevue/button'
+import Tag          from 'primevue/tag'
+import Dialog       from 'primevue/dialog'
+import InputText    from 'primevue/inputtext'
+import IconField    from 'primevue/iconfield'
+import InputIcon    from 'primevue/inputicon'
+import Select       from 'primevue/select'
+import DatePicker   from 'primevue/datepicker'
+import { currencyFlag } from '@/composables/useBrand'
 
 const items       = ref<SettlementResponse[]>([])
 const total       = ref(0)
