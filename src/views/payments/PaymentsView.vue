@@ -23,60 +23,70 @@
       </button>
     </div>
 
-    <!-- ── Filters ────────────────────────────────────────────────────────── -->
+    <!-- ── Filter bar ────────────────────────────────────────────────────── -->
     <div class="bg-white border border-slate-200 rounded-xl px-4 py-3 mb-4 flex flex-wrap items-center gap-2">
+      <!-- Search -->
       <IconField class="flex-1 min-w-[200px] max-w-sm">
         <InputIcon class="pi pi-search" />
-        <InputText v-model="search" placeholder="Search by Merchant or Order ID…"
+        <InputText v-model="search" placeholder="Search by Merchant or Merchant..."
                    class="w-full" @keyup.enter="load(0)" />
       </IconField>
 
-      <Select v-model="currencyFilter"
-              :options="currencyOptions" option-label="label" option-value="value"
+      <!-- Currencies -->
+      <Select v-model="currencyFilter" :options="currencyOptions"
+              option-label="label" option-value="value"
               placeholder="All currencies" show-clear class="w-40" @change="load(0)" />
 
+      <!-- Date range -->
       <DatePicker v-model="dateRange" selection-mode="range" show-icon
-                  icon="pi pi-calendar" placeholder="Date range"
-                  date-format="d M yy" class="w-52" :show-button-bar="true"
+                  icon="pi pi-calendar" placeholder="Jan 1, 2026 – Jun 6, 2026"
+                  date-format="M d, yy" class="w-56" :show-button-bar="true"
                   @update:model-value="onDateRange" />
 
+      <!-- Search -->
       <Button icon="pi pi-search" label="Search" @click="load(0)" />
-      <Button v-if="hasFilters" icon="pi pi-times" label="Clear"
-              severity="secondary" text @click="clearFilters" />
+
+      <!-- Clear -->
+      <Button v-if="hasFilters" icon="pi pi-times" severity="secondary" text @click="clearFilters" />
+
+      <!-- Export (right aligned) -->
       <Button icon="pi pi-download" label="Export" severity="secondary" outlined class="ml-auto" />
     </div>
 
-    <!-- ── Table ─────────────────────────────────────────────────────────── -->
+    <!-- ── Table ──────────────────────────────────────────────────────────── -->
     <div class="bg-white border border-slate-200 rounded-xl overflow-hidden">
-      <DataTable :value="items" :loading="loading" :rows="pageSize" :total-records="total"
-                 lazy paginator row-hover data-key="id"
-                 @page="onPage" @row-click="e => router.push(`/payments/${e.data.id}`)">
+      <DataTable :value="items" :loading="loading" :rows="pageSize"
+                 :total-records="total" lazy paginator
+                 row-hover data-key="id"
+                 @page="onPage"
+                 @row-click="e => router.push(`/payments/${e.data.id}`)">
+
         <template #loading>
-          <div class="flex justify-center py-12 gap-2 text-slate-400 text-sm">
-            <div class="w-4 h-4 border-2 border-blue-500/20 border-t-blue-500 rounded-full animate-spin"/>
+          <div class="flex justify-center py-10 gap-2 text-slate-400 text-sm">
+            <div class="w-4 h-4 border-2 border-blue-200 border-t-blue-500 rounded-full animate-spin"/>
             Loading…
           </div>
         </template>
 
-        <!-- Payment ID -->
-        <Column header="Payment ID" style="width:140px">
+        <!-- 1. Payment ID -->
+        <Column header="Payment ID" style="width:150px">
           <template #body="{ data }">
-            <code class="text-xs text-blue-600 font-mono font-semibold">
+            <code class="text-xs font-mono font-semibold text-blue-600">
               pay_{{ data.id.replace(/-/g,'').substring(0,8) }}
             </code>
           </template>
         </Column>
 
-        <!-- Shop ID -->
+        <!-- 2. Shop ID -->
         <Column header="Shop ID" style="width:120px">
           <template #body="{ data }">
-            <code class="text-xs text-slate-400 font-mono">
-              {{ data.shopId ? 'shp_' + data.shopId.replace(/-/g,'').substring(0,6) : '—' }}
+            <code class="text-xs font-mono text-slate-400">
+              shp_{{ (data.shopId ?? data.id).replace(/-/g,'').substring(0,6) }}
             </code>
           </template>
         </Column>
 
-        <!-- Merchant (shopName as proxy) -->
+        <!-- 3. Merchant (shopName as proxy — backend'de düzəldiləcək) -->
         <Column header="Merchant" style="min-width:130px">
           <template #body="{ data }">
             <span class="text-sm font-semibold text-slate-700 truncate block max-w-[130px]">
@@ -85,7 +95,7 @@
           </template>
         </Column>
 
-        <!-- Shop (order ID as proxy) -->
+        <!-- 4. Shop (merchantOrderId as proxy — backend'de düzəldiləcək) -->
         <Column header="Shop" style="min-width:120px">
           <template #body="{ data }">
             <span class="text-xs text-slate-500 font-mono truncate block max-w-[120px]">
@@ -94,48 +104,50 @@
           </template>
         </Column>
 
-        <!-- Amount -->
+        <!-- 5. Amount -->
         <Column header="Amount" style="width:130px">
           <template #body="{ data }">
-            <div class="flex items-center gap-1">
-              <span class="font-bold text-slate-800 tabular-nums text-sm">
-                {{ (data.amount / 100).toLocaleString('en-US', { minimumFractionDigits: 2 }) }}
-              </span>
-              <span class="text-slate-400 text-xs">{{ data.currency }}</span>
-            </div>
+            <span class="text-sm font-semibold text-slate-800 font-mono tabular-nums">
+              ${{ (data.amount / 100).toLocaleString('en-US', { minimumFractionDigits: 2 }) }}
+            </span>
+            <span class="text-xs text-slate-400 ml-1">{{ data.currency }}</span>
           </template>
         </Column>
 
-        <!-- Status -->
-        <Column header="Status" style="width:140px">
+        <!-- 6. Status -->
+        <Column header="Status" style="width:145px">
           <template #body="{ data }">
-            <span :class="['inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold', chip(data.status).cls]">
-              <span :class="['w-1.5 h-1.5 rounded-full', chip(data.status).dot]"/>
+            <span :class="['inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold',
+                           chip(data.status).cls]">
+              <span :class="['w-1.5 h-1.5 rounded-full flex-shrink-0', chip(data.status).dot]"/>
               {{ data.status.replace(/_/g,' ') }}
             </span>
           </template>
         </Column>
 
-        <!-- Method -->
-        <Column header="Method" style="width:110px">
+        <!-- 7. Method -->
+        <Column header="Method" style="width:120px">
           <template #body="{ data }">
-            <span class="text-xs text-slate-500">{{ data.paymentMethod || data.type || '—' }}</span>
-          </template>
-        </Column>
-
-        <!-- Country -->
-        <Column header="Country" style="width:90px">
-          <template #body="{ data }">
-            <span v-if="data.customerCountry" class="flex items-center gap-1">
-              <span class="text-sm leading-none">{{ countryFlag(data.customerCountry) }}</span>
-              <span class="text-xs text-slate-500">{{ data.customerCountry }}</span>
+            <span class="text-xs text-slate-500 font-medium">
+              {{ fmtMethod(data.paymentMethod) || data.type || '—' }}
             </span>
-            <span v-else class="text-slate-300 text-xs">—</span>
           </template>
         </Column>
 
-        <!-- Date -->
-        <Column header="Date" style="width:120px">
+        <!-- 8. Risk (riskDecision → Low/Medium/High) -->
+        <Column header="Risk" style="width:90px">
+          <template #body="{ data }">
+            <span v-if="data.riskDecision && data.riskDecision !== 'ALLOW'"
+                  :class="['text-xs font-semibold px-2 py-0.5 rounded-full',
+                           riskChip(data.riskDecision).cls]">
+              {{ riskChip(data.riskDecision).label }}
+            </span>
+            <span v-else class="text-xs text-slate-400 font-medium">Low</span>
+          </template>
+        </Column>
+
+        <!-- 9. Created At -->
+        <Column header="Created At" style="width:120px">
           <template #body="{ data }">
             <div>
               <p class="text-xs text-slate-600 font-medium">{{ fmtDate(data.createdAt) }}</p>
@@ -144,12 +156,12 @@
           </template>
         </Column>
 
-        <!-- Actions -->
+        <!-- 10. Actions -->
         <Column header="" style="width:50px">
           <template #body="{ data }">
             <button @click.stop="router.push(`/payments/${data.id}`)"
                     class="w-8 h-8 rounded-lg flex items-center justify-center text-slate-400 hover:bg-slate-100 hover:text-blue-600 transition-colors">
-              <i class="pi pi-eye text-sm" />
+              <i class="pi pi-eye text-sm"/>
             </button>
           </template>
         </Column>
@@ -163,6 +175,11 @@
         </template>
       </DataTable>
     </div>
+
+    <!-- Bottom hint -->
+    <p class="text-xs text-slate-400 mt-2 text-right">
+      Showing {{ items.length }} of {{ total.toLocaleString() }} transactions
+    </p>
   </div>
 </template>
 
@@ -171,7 +188,6 @@ import { ref, computed, onMounted, watch } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 import { paymentApi } from '@/api/payments'
 import type { PaymentResponse, PaymentStatus } from '@/types'
-import { countryFlag } from '@/composables/useBrand'
 import DataTable  from 'primevue/datatable'
 import Column     from 'primevue/column'
 import IconField  from 'primevue/iconfield'
@@ -183,12 +199,14 @@ import Button     from 'primevue/button'
 
 const router = useRouter()
 const route  = useRoute()
-const items  = ref<PaymentResponse[]>([])
-const total  = ref(0)
-const loading = ref(false)
-const page    = ref(0)
+
+const items    = ref<PaymentResponse[]>([])
+const total    = ref(0)
+const loading  = ref(false)
+const page     = ref(0)
 const pageSize = 16
 
+// Filters
 const statusFilter   = ref<PaymentStatus | null>((route.query.status as PaymentStatus) || null)
 const search         = ref((route.query.search as string) || '')
 const currencyFilter = ref<string | null>(null)
@@ -196,24 +214,25 @@ const dateRange      = ref<Date[] | null>(null)
 const dateFrom       = ref('')
 const dateTo         = ref('')
 
-const currencyOptions = ['USD','EUR','GBP','AZN','TRY','UAH'].map(c => ({label:c,value:c}))
-
-const statusTabs = [
-  { label:'All',        value:null,                           dot:null             },
-  { label:'Succeeded',  value:'SUCCEEDED'   as PaymentStatus, dot:'bg-emerald-500' },
-  { label:'Declined',   value:'DECLINED'    as PaymentStatus, dot:'bg-orange-400'  },
-  { label:'Failed',     value:'FAILED'      as PaymentStatus, dot:'bg-red-500'     },
-  { label:'Pending',    value:'PENDING'     as PaymentStatus, dot:'bg-amber-400'   },
-  { label:'In Progress',value:'IN_PROGRESS' as PaymentStatus, dot:'bg-blue-500'    },
-  { label:'Refunded',   value:'REFUNDED'    as PaymentStatus, dot:'bg-violet-500'  },
-]
+const currencyOptions = ['USD','EUR','GBP','AZN','TRY','UAH','CAD','AUD'].map(c=>({label:c,value:c}))
 
 const hasFilters = computed(() =>
   !!statusFilter.value || !!search.value || !!currencyFilter.value || !!dateFrom.value)
 
+// Status tabs
+const statusTabs = [
+  { label:'All',        value:null,                            dot:null            },
+  { label:'Succeeded',  value:'SUCCEEDED'    as PaymentStatus, dot:'bg-emerald-500'},
+  { label:'Declined',   value:'DECLINED'     as PaymentStatus, dot:'bg-orange-400' },
+  { label:'Failed',     value:'FAILED'       as PaymentStatus, dot:'bg-red-500'    },
+  { label:'Pending',    value:'PENDING'      as PaymentStatus, dot:'bg-amber-400'  },
+  { label:'In Progress',value:'IN_PROGRESS'  as PaymentStatus, dot:'bg-blue-500'   },
+  { label:'Refunded',   value:'REFUNDED'     as PaymentStatus, dot:'bg-violet-500' },
+]
+
 function onDateRange(val: Date[] | null) {
-  if (val && val[0]) dateFrom.value = val[0].toISOString().slice(0,10); else dateFrom.value=''
-  if (val && val[1]) { dateTo.value = val[1].toISOString().slice(0,10); load(0) } else dateTo.value=''
+  if (val?.[0]) dateFrom.value = val[0].toISOString().slice(0,10); else dateFrom.value=''
+  if (val?.[1]) { dateTo.value = val[1].toISOString().slice(0,10); load(0) } else dateTo.value=''
 }
 
 async function load(p = page.value) {
@@ -222,8 +241,8 @@ async function load(p = page.value) {
     const params: Record<string,unknown> = { page:p, size:pageSize }
     if (statusFilter.value)   params.status   = statusFilter.value
     if (currencyFilter.value) params.currency = currencyFilter.value
-    if (dateFrom.value)       params.dateFrom = dateFrom.value + 'T00:00:00'
-    if (dateTo.value)         params.dateTo   = dateTo.value   + 'T23:59:59'
+    if (dateFrom.value)       params.dateFrom = dateFrom.value+'T00:00:00'
+    if (dateTo.value)         params.dateTo   = dateTo.value  +'T23:59:59'
     const res = await paymentApi.list(params)
     items.value = res.data.data.content
     total.value = res.data.data.totalElements
@@ -236,7 +255,8 @@ function clearFilters() {
 }
 function onPage(e:any) { load(e.page) }
 
-// Status chip
+// ── Chip helpers ──────────────────────────────────────────────────────────────
+
 function chip(s: string) {
   const m: Record<string,{cls:string;dot:string}> = {
     SUCCEEDED:          {cls:'bg-emerald-100 text-emerald-700', dot:'bg-emerald-500'},
@@ -253,6 +273,24 @@ function chip(s: string) {
   return m[s] ?? {cls:'bg-slate-100 text-slate-500', dot:'bg-slate-400'}
 }
 
+function riskChip(r: string) {
+  const m: Record<string,{cls:string;label:string}> = {
+    ALLOW:        {cls:'bg-emerald-100 text-emerald-700', label:'Low'    },
+    REVIEW:       {cls:'bg-amber-100 text-amber-700',     label:'Medium' },
+    REQUIRE_3DS:  {cls:'bg-blue-100 text-blue-700',       label:'3DS'    },
+    BLOCK:        {cls:'bg-red-100 text-red-600',         label:'High'   },
+  }
+  return m[r] ?? {cls:'bg-slate-100 text-slate-500', label:r}
+}
+
+function fmtMethod(m?: string) {
+  const map: Record<string,string> = {
+    CARD:'Card', BANK_TRANSFER:'Bank Transfer', WALLET:'Wallet',
+    BNPL:'BNPL', CRYPTO:'Crypto'
+  }
+  return m ? (map[m] ?? m) : null
+}
+
 function fmtDate(iso: string) {
   return new Date(iso).toLocaleDateString('en-US', {month:'short', day:'numeric', year:'numeric'})
 }
@@ -262,7 +300,7 @@ function fmtTime(iso: string) {
 
 watch(() => route.query, q => {
   statusFilter.value = (q.status as PaymentStatus) || null
-  search.value       = (q.search as string) || ''
+  search.value       = (q.search  as string) || ''
   load(0)
 })
 
