@@ -14,6 +14,7 @@ export const useAuthStore = defineStore('auth', () => {
   const userEmail   = ref<string | null>(null)
   const userRole    = ref<AdminRole | null>(null)
   const permissions = ref<Permission[]>([])
+  const totpEnabled = ref<boolean>(false)
 
   const isAuthenticated = computed(() => !!accessToken.value)
 
@@ -66,6 +67,7 @@ export const useAuthStore = defineStore('auth', () => {
       userEmail.value   = data.data.email
       userRole.value    = data.data.role
       permissions.value = data.data.permissions
+      totpEnabled.value = data.data.totpEnabled
     } catch {
       // Token invalid — force logout
       logout()
@@ -86,6 +88,7 @@ export const useAuthStore = defineStore('auth', () => {
     userEmail.value   = null
     userRole.value    = null
     permissions.value = []
+    totpEnabled.value = false
   }
 
   function _setToken(token: string) {
@@ -100,7 +103,7 @@ export const useAuthStore = defineStore('auth', () => {
 
   return {
     accessToken, tempToken,
-    userId, userEmail, userRole, permissions,
+    userId, userEmail, userRole, permissions, totpEnabled,
     isAuthenticated, initials, roleLabel,
     login, verifyTwoFa, fetchMe, can, canAny, logout
   }

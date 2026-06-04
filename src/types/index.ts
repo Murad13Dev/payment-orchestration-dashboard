@@ -53,6 +53,7 @@ export interface AdminMeResponse {
   email:       string
   role:        AdminRole
   permissions: Permission[]
+  totpEnabled: boolean
 }
 
 // ── Admin User Management (EPIC 58) ───────────────────────────────────────────

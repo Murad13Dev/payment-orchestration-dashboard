@@ -126,20 +126,120 @@
                   class="absolute top-1.5 right-1.5 w-2 h-2 bg-red-500 rounded-full border-2 border-white" />
           </RouterLink>
 
-          <!-- User avatar with real name/role -->
-          <div class="flex items-center gap-2 pl-2 ml-1 border-l border-slate-200">
+          <!-- User avatar — click to open Security dialog -->
+          <button
+            class="flex items-center gap-2 pl-2 ml-1 border-l border-slate-200 hover:opacity-80 transition-opacity"
+            v-tooltip.bottom="'Profile & Security'"
+            @click="showSecurity = true"
+          >
             <div class="w-8 h-8 rounded-full bg-gradient-to-br from-blue-500 to-indigo-600 flex items-center justify-center text-white text-xs font-bold shadow-sm">
               {{ auth.initials }}
             </div>
-            <div class="hidden md:block">
+            <div class="hidden md:block text-left">
               <p class="text-xs font-semibold text-slate-700 leading-tight max-w-[120px] truncate">
                 {{ auth.userEmail ?? 'Admin' }}
               </p>
-              <p class="text-xs text-slate-400 leading-tight">{{ auth.roleLabel }}</p>
+              <p class="text-xs text-slate-400 leading-tight flex items-center gap-1">
+                {{ auth.roleLabel }}
+                <i v-if="auth.totpEnabled" class="pi pi-shield text-emerald-500" style="font-size:10px" />
+              </p>
             </div>
-          </div>
+          </button>
         </div>
       </header>
+
+      <!-- ── Security / Profile dialog ────────────────────────────────────── -->
+      <Dialog v-model:visible="showSecurity" header="Profile & Security"
+              :modal="true" :style="{ width: '420px' }" :draggable="false">
+        <div class="pt-2 space-y-5">
+
+          <!-- Profile info -->
+          <div class="flex items-center gap-3 p-4 bg-slate-50 rounded-xl">
+            <div class="w-12 h-12 rounded-full bg-gradient-to-br from-blue-500 to-indigo-600 flex items-center justify-center text-white text-base font-bold shadow-sm flex-shrink-0">
+              {{ auth.initials }}
+            </div>
+            <div>
+              <p class="font-semibold text-slate-800">{{ auth.userEmail }}</p>
+              <p class="text-sm text-slate-500">{{ auth.roleLabel }}</p>
+            </div>
+          </div>
+
+          <!-- 2FA section -->
+          <div class="border border-slate-200 rounded-xl p-4">
+            <div class="flex items-center justify-between mb-3">
+              <div class="flex items-center gap-2">
+                <i class="pi pi-shield text-slate-500" />
+                <span class="font-semibold text-slate-700 text-sm">Two-Factor Authentication</span>
+              </div>
+              <span :class="[
+                'text-xs font-bold px-2 py-0.5 rounded-full',
+                auth.totpEnabled ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-100 text-slate-500'
+              ]">{{ auth.totpEnabled ? 'ENABLED' : 'DISABLED' }}</span>
+            </div>
+
+            <!-- 2FA disabled → setup flow -->
+            <div v-if="!auth.totpEnabled">
+              <p class="text-xs text-slate-500 mb-3">
+                Add an extra layer of security. Scan the QR code with Google Authenticator or Authy.
+              </p>
+
+              <!-- Step 1: generate QR -->
+              <div v-if="!qrCode">
+                <Button label="Set up 2FA" icon="pi pi-qrcode" size="small"
+                        :loading="tfaLoading" @click="setupTwoFa" />
+              </div>
+
+              <!-- Step 2: show QR + verify -->
+              <div v-else class="space-y-3">
+                <div class="flex flex-col items-center gap-3 p-3 bg-white border border-slate-200 rounded-xl">
+                  <p class="text-xs text-slate-500 text-center">Scan with your authenticator app</p>
+                  <img :src="qrCode" alt="2FA QR Code" class="w-40 h-40" />
+                  <div class="flex items-center gap-1.5">
+                    <code class="text-xs text-slate-400 bg-slate-50 px-2 py-1 rounded select-all">{{ tfaSecret }}</code>
+                    <Button icon="pi pi-copy" text rounded size="small"
+                            v-tooltip="'Copy secret'"
+                            @click="copySecret" />
+                  </div>
+                </div>
+                <div>
+                  <label class="block text-xs font-medium text-slate-600 mb-1">Enter 6-digit code to verify</label>
+                  <div class="flex gap-2">
+                    <InputText v-model="tfaCode" placeholder="000000" maxlength="6"
+                               class="flex-1 text-center font-mono tracking-widest text-lg"
+                               @keyup.enter="enableTwoFa" />
+                    <Button label="Verify & Enable" :loading="tfaLoading"
+                            :disabled="tfaCode.length !== 6"
+                            @click="enableTwoFa" />
+                  </div>
+                  <small v-if="tfaError" class="text-red-500 text-xs mt-1 block">{{ tfaError }}</small>
+                </div>
+                <Button label="Cancel setup" severity="secondary" text size="small"
+                        @click="cancelSetup" />
+              </div>
+            </div>
+
+            <!-- 2FA enabled → disable flow -->
+            <div v-else>
+              <p class="text-xs text-slate-500 mb-3">
+                2FA is active. Enter a code from your authenticator app to disable it.
+              </p>
+              <div class="flex gap-2">
+                <InputText v-model="tfaCode" placeholder="000000" maxlength="6"
+                           class="flex-1 text-center font-mono tracking-widest text-lg"
+                           @keyup.enter="disableTwoFa" />
+                <Button label="Disable" severity="danger" :loading="tfaLoading"
+                        :disabled="tfaCode.length !== 6"
+                        @click="disableTwoFa" />
+              </div>
+              <small v-if="tfaError" class="text-red-500 text-xs mt-1 block">{{ tfaError }}</small>
+            </div>
+          </div>
+
+          <!-- Logout -->
+          <Button label="Sign Out" icon="pi pi-sign-out" severity="secondary"
+                  class="w-full" @click="handleLogout" />
+        </div>
+      </Dialog>
 
       <!-- Page content -->
       <main class="flex-1 overflow-y-auto">
@@ -162,12 +262,89 @@ import { useRoute, useRouter } from 'vue-router'
 import { useAuthStore }        from '@/stores/auth'
 import { useNotificationStore } from '@/stores/notifications'
 import { usePermission }       from '@/composables/usePermission'
+import { useToast }            from 'primevue/usetoast'
+import { meApi }               from '@/api/me'
+import Dialog                  from 'primevue/dialog'
+import InputText               from 'primevue/inputtext'
+import Button                  from 'primevue/button'
 import type { Permission }     from '@/types'
 
 const route  = useRoute()
 const router = useRouter()
 const auth   = useAuthStore()
+const toast  = useToast()
 const { can } = usePermission()
+
+// ── Security dialog ───────────────────────────────────────────────────────────
+
+const showSecurity = ref(false)
+const tfaLoading   = ref(false)
+const tfaCode      = ref('')
+const tfaSecret    = ref('')
+const qrCode       = ref('')
+const tfaError     = ref('')
+
+watch(showSecurity, open => {
+  if (!open) cancelSetup()
+})
+
+async function setupTwoFa() {
+  tfaLoading.value = true
+  tfaError.value   = ''
+  try {
+    const { data } = await meApi.setup2fa()
+    tfaSecret.value = data.data.secret
+    qrCode.value    = data.data.qrCode
+  } catch {
+    tfaError.value = 'Failed to generate QR code. Please try again.'
+  } finally {
+    tfaLoading.value = false
+  }
+}
+
+async function enableTwoFa() {
+  if (tfaCode.value.length !== 6) return
+  tfaLoading.value = true
+  tfaError.value   = ''
+  try {
+    await meApi.enable2fa(tfaSecret.value, tfaCode.value)
+    auth.totpEnabled = true
+    cancelSetup()
+    toast.add({ severity: 'success', summary: '2FA Enabled', detail: 'Your account is now protected with two-factor authentication.', life: 4000 })
+  } catch (e: any) {
+    tfaError.value = e.response?.data?.message ?? 'Invalid code. Please try again.'
+  } finally {
+    tfaLoading.value = false
+  }
+}
+
+async function disableTwoFa() {
+  if (tfaCode.value.length !== 6) return
+  tfaLoading.value = true
+  tfaError.value   = ''
+  try {
+    await meApi.disable2fa(tfaCode.value)
+    auth.totpEnabled = false
+    tfaCode.value    = ''
+    toast.add({ severity: 'info', summary: '2FA Disabled', detail: '2FA has been removed from your account.', life: 3000 })
+  } catch (e: any) {
+    tfaError.value = e.response?.data?.message ?? 'Invalid code.'
+  } finally {
+    tfaLoading.value = false
+  }
+}
+
+function cancelSetup() {
+  qrCode.value    = ''
+  tfaSecret.value = ''
+  tfaCode.value   = ''
+  tfaError.value  = ''
+}
+
+async function copySecret() {
+  await navigator.clipboard.writeText(tfaSecret.value)
+  toast.add({ severity: 'info', summary: 'Copied', detail: 'Secret key copied to clipboard', life: 2000 })
+}
 
 // ── Responsive sidebar ──────────────────────────────────────────────────────
 
