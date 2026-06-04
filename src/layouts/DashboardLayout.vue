@@ -555,6 +555,7 @@ const navSections: NavSection[] = [
       { to: '/business-entities', icon: 'pi-building',    label: 'Merchants & Providers', badge: false, permission: 'MERCHANT_VIEW'     },
       { to: '/terminals',         icon: 'pi-tablet',      label: 'PSP Terminals',         badge: false, permission: 'PROVIDER_VIEW'     },
       { to: '/shops',             icon: 'pi-shopping-bag',label: 'Shops',                 badge: false, permission: 'MERCHANT_VIEW'     },
+      { to: '/api-keys',          icon: 'pi-key',         label: 'API Keys',              badge: false, permission: 'MERCHANT_VIEW'    },
       { to: '/audit-logs',        icon: 'pi-history',     label: 'Audit Logs',            badge: false, permission: 'AUDIT_VIEW'        },
       { to: '/admin-users',       icon: 'pi-users',       label: 'Admin Users',           badge: false, permission: 'ADMIN_USER_MANAGE' },
       { to: '/backup',            icon: 'pi-database',    label: 'Backup',                badge: false, permission: 'COMPLIANCE_VIEW'   }
@@ -604,7 +605,7 @@ const routeLabels: Record<string, string> = {
   terminals: 'Terminals', shops: 'Shops', 'shop-detail': 'Shop Detail',
   'audit-logs': 'Audit Logs', 'admin-users': 'Admin Users', backup: 'Backup Status',
   incidents: 'Incidents', consistency: 'Financial Consistency', release: 'Release',
-  'merchant-detail': 'Merchant Detail', 'provider-detail': 'Provider Detail',
+  'api-keys': 'API Keys', 'merchant-detail': 'Merchant Detail', 'provider-detail': 'Provider Detail',
   'terminal-detail': 'Terminal Detail', 'connector-detail': 'Connector Detail',
   payments: 'Payments', 'payment-detail': 'Payment Detail',
   settlements: 'Settlements', reconciliation: 'Reconciliation',

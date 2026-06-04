@@ -91,6 +91,11 @@ const router = createRouter({
           component: () => import('@/views/backup/BackupView.vue'),
           meta: { requiresAuth: true, permission: 'COMPLIANCE_VIEW' } },
 
+        // ── API Keys standalone page ──────────────────────────────────────
+        { path: 'api-keys', name: 'api-keys',
+          component: () => import('@/views/apikeys/ApiKeysView.vue'),
+          meta: { requiresAuth: true, permission: 'MERCHANT_VIEW' } },
+
         // ── Detail pages ──────────────────────────────────────────────────
         { path: 'merchants/:id', name: 'merchant-detail',
           component: () => import('@/views/merchants/MerchantDetailView.vue'),
