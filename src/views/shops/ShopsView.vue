@@ -65,14 +65,7 @@
               </template>
             </Column>
 
-            <!-- 3. Currency with flag (from merchant — using "—" for now) -->
-            <Column header="Currency" style="width:100px">
-              <template #body>
-                <span class="text-slate-300 text-xs">—</span>
-              </template>
-            </Column>
-
-            <!-- 4. Merchant link -->
+            <!-- 3. Merchant link -->
             <Column header="Merchant">
               <template #body="{ data }">
                 <button class="text-sm font-medium text-blue-600 hover:text-blue-800 hover:underline transition-colors text-left"
