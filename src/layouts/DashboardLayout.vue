@@ -31,11 +31,10 @@
             <span class="sidebar-logo-sub">Admin Console</span>
           </div>
         </Transition>
-        <Transition name="fade">
-          <button v-if="sidebarOpen" class="sidebar-collapse-btn" @click="sidebarOpen = false">
-            <i class="pi pi-chevron-left" style="font-size:11px" />
-          </button>
-        </Transition>
+        <!-- Toggle: həmişə logo yanında -->
+        <button class="sidebar-collapse-btn" @click="sidebarOpen = !sidebarOpen">
+          <i :class="['pi', sidebarOpen ? 'pi-chevron-left' : 'pi-chevron-right']" style="font-size:11px" />
+        </button>
       </div>
 
       <!-- ── Nav ── -->
@@ -80,9 +79,6 @@
 
       <!-- ── Footer ── -->
       <div class="sidebar-footer">
-        <button v-if="!sidebarOpen" class="sidebar-item sidebar-item--collapsed" @click="sidebarOpen = true">
-          <i class="pi pi-chevron-right sidebar-item-icon" />
-        </button>
         <button class="sidebar-logout" @click="handleLogout">
           <i class="pi pi-sign-out sidebar-item-icon" />
           <span v-if="sidebarOpen" class="sidebar-item-label">Sign out</span>
