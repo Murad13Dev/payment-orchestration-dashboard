@@ -16,102 +16,76 @@
         'flex flex-col flex-shrink-0 transition-all duration-300 z-30',
         'max-lg:fixed max-lg:inset-y-0 max-lg:left-0',
         isMobile ? (sidebarOpen ? 'max-lg:w-64 max-lg:translate-x-0' : 'max-lg:w-64 max-lg:-translate-x-full') : '',
-        !isMobile ? (sidebarOpen ? 'w-64' : 'w-16') : 'w-64'
+        !isMobile ? (sidebarOpen ? 'w-64' : 'w-[60px]') : 'w-64'
       ]"
-      style="background: var(--sidebar-bg)"
+      class="sidebar-root"
     >
-      <!-- Logo -->
-      <div class="flex items-center gap-3 px-4 py-5 border-b border-white/5 flex-shrink-0">
-        <div class="w-8 h-8 rounded-lg bg-blue-500 flex items-center justify-center flex-shrink-0 shadow-lg">
-          <i class="pi pi-credit-card text-white text-sm" />
+      <!-- ── Logo ── -->
+      <div class="sidebar-logo">
+        <div class="sidebar-logo-icon">
+          <i class="pi pi-bolt" style="font-size:15px" />
         </div>
         <Transition name="fade">
-          <div v-if="sidebarOpen" class="overflow-hidden">
-            <p class="text-white font-semibold text-sm leading-tight">Payment</p>
-            <p class="text-blue-400 text-xs leading-tight">Orchestration</p>
+          <div v-if="sidebarOpen" class="sidebar-logo-text">
+            <span class="sidebar-logo-name">PayOrch</span>
+            <span class="sidebar-logo-sub">Admin Console</span>
           </div>
+        </Transition>
+        <Transition name="fade">
+          <button v-if="sidebarOpen" class="sidebar-collapse-btn" @click="sidebarOpen = false">
+            <i class="pi pi-chevron-left" style="font-size:11px" />
+          </button>
         </Transition>
       </div>
 
-      <!-- Nav — IntelliJ IDEA style collapsible sections -->
-      <nav class="flex-1 overflow-y-auto py-2 px-1.5">
+      <!-- ── Nav ── -->
+      <nav class="sidebar-nav">
         <template v-for="section in visibleNavSections" :key="section.label">
 
-          <!-- ── Section header (expanded sidebar) ── -->
-          <button
-            v-if="sidebarOpen"
-            class="w-full flex items-center gap-2 px-2 py-1.5 rounded-md mt-2 mb-0.5 transition-colors duration-150 hover:bg-white/5 group"
-            @click="toggleSection(section.label)"
-          >
-            <!-- Colored folder icon -->
-            <div :class="['w-5 h-5 rounded flex items-center justify-center flex-shrink-0 transition-all', section.folderColor]">
-              <i :class="['pi text-[11px] text-white', section.folderIcon]" />
-            </div>
-            <span class="text-[11px] font-bold uppercase tracking-widest flex-1 text-left truncate" style="color:#64748b">
-              {{ section.label }}
-            </span>
-            <!-- Chevron -->
-            <i :class="[
-              'pi text-[10px] flex-shrink-0 transition-transform duration-200',
-              expandedSections.has(section.label) ? 'pi-chevron-down text-slate-400' : 'pi-chevron-right text-slate-600'
-            ]" />
+          <!-- Section header (expanded mode) -->
+          <button v-if="sidebarOpen" class="sidebar-section-btn" @click="toggleSection(section.label)">
+            <span class="sidebar-section-label">{{ section.label }}</span>
+            <i :class="['pi sidebar-section-chevron', expandedSections.has(section.label) ? 'pi-chevron-down' : 'pi-chevron-right']" />
           </button>
 
-          <!-- ── Divider in icon-only mode ── -->
-          <div v-else class="border-t border-white/5 my-2 mx-1" />
+          <!-- Divider (collapsed mode) -->
+          <div v-else class="sidebar-divider" />
 
-          <!-- ── Items ── -->
-          <div
-            v-show="!sidebarOpen || expandedSections.has(section.label)"
-            class="nav-section-items"
-          >
+          <!-- Items -->
+          <div v-show="!sidebarOpen || expandedSections.has(section.label)">
             <RouterLink
               v-for="item in section.items"
               :key="item.to"
               :to="item.to"
               v-tooltip.right="(!sidebarOpen && !isMobile) ? item.label : null"
-              :class="[
-                'flex items-center gap-2.5 rounded-md py-2 mb-0.5 transition-all duration-150 group relative',
-                sidebarOpen ? 'pl-9 pr-2' : 'px-3 justify-center',
-                isActive(item.to)
-                  ? 'bg-blue-600 text-white shadow-sm'
-                  : 'text-slate-400 hover:bg-white/5 hover:text-white'
-              ]"
+              :class="['sidebar-item', sidebarOpen ? 'sidebar-item--expanded' : 'sidebar-item--collapsed', isActive(item.to) ? 'sidebar-item--active' : '']"
               @click="isMobile && (sidebarOpen = false)"
             >
-              <i :class="[
-                'pi flex-shrink-0',
-                item.icon,
-                sidebarOpen ? 'text-[13px]' : 'text-sm',
-                isActive(item.to) ? 'text-white' : 'text-slate-500 group-hover:text-slate-300'
-              ]" style="width:15px;text-align:center" />
+              <!-- Active indicator bar -->
+              <span v-if="isActive(item.to) && sidebarOpen" class="sidebar-active-bar" />
 
-              <span v-if="sidebarOpen" class="text-sm flex-1 truncate leading-tight">{{ item.label }}</span>
+              <i :class="['pi sidebar-item-icon', item.icon]" />
+              <span v-if="sidebarOpen" class="sidebar-item-label">{{ item.label }}</span>
 
-              <!-- Unread badge -->
-              <span v-if="item.badge && notifStore.unreadCount > 0 && sidebarOpen"
-                    class="bg-red-500 text-white text-[10px] rounded-full min-w-[16px] h-4 flex items-center justify-center px-1 font-bold">
+              <!-- Badge -->
+              <span v-if="item.badge && notifStore.unreadCount > 0 && sidebarOpen" class="sidebar-badge">
                 {{ notifStore.unreadCount > 9 ? '9+' : notifStore.unreadCount }}
               </span>
-              <span v-if="item.badge && notifStore.unreadCount > 0 && !sidebarOpen"
-                    class="absolute top-1 right-1 w-2 h-2 bg-red-500 rounded-full" />
+              <span v-if="item.badge && notifStore.unreadCount > 0 && !sidebarOpen" class="sidebar-badge-dot" />
             </RouterLink>
           </div>
 
         </template>
       </nav>
 
-      <!-- Logout -->
-      <div class="flex-shrink-0 border-t border-white/5 p-2">
-        <button
-          class="w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-slate-400 hover:bg-white/5 hover:text-white transition-all duration-150 group"
-          @click="handleLogout"
-        >
-          <i class="pi pi-sign-out text-sm flex-shrink-0 group-hover:text-red-400 transition-colors"
-             style="width:18px;text-align:center" />
-          <Transition name="fade">
-            <span v-if="sidebarOpen" class="text-sm font-medium">Logout</span>
-          </Transition>
+      <!-- ── Footer ── -->
+      <div class="sidebar-footer">
+        <button v-if="!sidebarOpen" class="sidebar-item sidebar-item--collapsed" @click="sidebarOpen = true">
+          <i class="pi pi-chevron-right sidebar-item-icon" />
+        </button>
+        <button class="sidebar-logout" @click="handleLogout">
+          <i class="pi pi-sign-out sidebar-item-icon" />
+          <span v-if="sidebarOpen" class="sidebar-item-label">Sign out</span>
         </button>
       </div>
     </aside>
@@ -120,13 +94,13 @@
     <div class="flex-1 flex flex-col min-w-0 overflow-hidden">
 
       <!-- Top bar -->
-      <header class="flex-shrink-0 flex items-center justify-between px-4 lg:px-6 py-3.5 bg-white border-b border-slate-200">
+      <header class="flex-shrink-0 flex items-center justify-between px-4 lg:px-6 py-3 bg-white border-b border-slate-100 shadow-sm">
         <div class="flex items-center gap-3">
-          <button
-            class="w-9 h-9 rounded-lg flex items-center justify-center text-slate-500 hover:bg-slate-100 hover:text-slate-700 transition-colors"
+          <button v-if="isMobile"
+            class="w-8 h-8 rounded-lg flex items-center justify-center text-slate-500 hover:bg-slate-100 transition-colors"
             @click="sidebarOpen = !sidebarOpen"
           >
-            <i :class="['pi text-base', sidebarOpen ? 'pi-align-left' : 'pi-align-right']" />
+            <i class="pi pi-bars text-sm" />
           </button>
 
           <div class="hidden sm:flex items-center gap-2 text-sm">
@@ -696,7 +670,240 @@ async function handleLogout() {
 </script>
 
 <style scoped>
-.nav-section-items {
+/* ── Sidebar root ─────────────────────────────────────────────────────────── */
+.sidebar-root {
+  background: #111827;
+  border-right: 1px solid rgba(255,255,255,0.04);
+  display: flex;
+  flex-direction: column;
   overflow: hidden;
 }
+
+/* ── Logo area ────────────────────────────────────────────────────────────── */
+.sidebar-logo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 16px 12px;
+  border-bottom: 1px solid rgba(255,255,255,0.05);
+  flex-shrink: 0;
+}
+
+.sidebar-logo-icon {
+  width: 34px;
+  height: 34px;
+  border-radius: 8px;
+  background: linear-gradient(135deg, #3b82f6 0%, #6366f1 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: white;
+  flex-shrink: 0;
+  box-shadow: 0 4px 12px rgba(99,102,241,0.4);
+}
+
+.sidebar-logo-text {
+  flex: 1;
+  overflow: hidden;
+}
+.sidebar-logo-name {
+  display: block;
+  color: #f1f5f9;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+}
+.sidebar-logo-sub {
+  display: block;
+  color: #475569;
+  font-size: 10px;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  line-height: 1.2;
+  margin-top: 1px;
+}
+
+.sidebar-collapse-btn {
+  width: 22px;
+  height: 22px;
+  border-radius: 6px;
+  background: rgba(255,255,255,0.05);
+  border: none;
+  color: #475569;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.15s, color 0.15s;
+  flex-shrink: 0;
+}
+.sidebar-collapse-btn:hover { background: rgba(255,255,255,0.1); color: #94a3b8; }
+
+/* ── Nav ──────────────────────────────────────────────────────────────────── */
+.sidebar-nav {
+  flex: 1;
+  overflow-y: auto;
+  padding: 8px 8px;
+  scrollbar-width: none;
+}
+.sidebar-nav::-webkit-scrollbar { display: none; }
+
+/* ── Section headers ─────────────────────────────────────────────────────── */
+.sidebar-section-btn {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 5px 8px;
+  margin-top: 10px;
+  margin-bottom: 2px;
+  border-radius: 6px;
+  transition: background 0.15s;
+}
+.sidebar-section-btn:hover { background: rgba(255,255,255,0.04); }
+
+.sidebar-section-label {
+  flex: 1;
+  text-align: left;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #334155;
+}
+
+.sidebar-section-chevron {
+  font-size: 9px;
+  color: #1e293b;
+  transition: transform 0.2s;
+}
+
+.sidebar-divider {
+  height: 1px;
+  background: rgba(255,255,255,0.05);
+  margin: 10px 6px;
+}
+
+/* ── Nav items ────────────────────────────────────────────────────────────── */
+.sidebar-item {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 7px 10px;
+  border-radius: 7px;
+  margin-bottom: 1px;
+  text-decoration: none;
+  cursor: pointer;
+  border: none;
+  background: none;
+  width: 100%;
+  transition: background 0.15s, color 0.15s;
+  position: relative;
+  overflow: hidden;
+}
+
+.sidebar-item--expanded { padding-left: 28px; }
+.sidebar-item--collapsed { justify-content: center; padding: 9px 0; }
+
+/* Default state */
+.sidebar-item:not(.sidebar-item--active) {
+  color: #64748b;
+}
+.sidebar-item:not(.sidebar-item--active):hover {
+  background: rgba(255,255,255,0.05);
+  color: #cbd5e1;
+}
+
+/* Active state */
+.sidebar-item--active {
+  background: rgba(59,130,246,0.12);
+  color: #93c5fd;
+}
+.sidebar-item--active .sidebar-item-icon { color: #60a5fa; }
+.sidebar-item--active .sidebar-item-label { color: #bfdbfe; font-weight: 500; }
+
+/* Active left bar */
+.sidebar-active-bar {
+  position: absolute;
+  left: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 3px;
+  height: 18px;
+  background: #3b82f6;
+  border-radius: 0 3px 3px 0;
+}
+
+.sidebar-item-icon {
+  font-size: 13px;
+  flex-shrink: 0;
+  width: 14px;
+  text-align: center;
+}
+
+.sidebar-item-label {
+  font-size: 13px;
+  flex: 1;
+  truncate: true;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  letter-spacing: -0.01em;
+}
+
+/* ── Badge ────────────────────────────────────────────────────────────────── */
+.sidebar-badge {
+  background: #ef4444;
+  color: white;
+  font-size: 10px;
+  font-weight: 700;
+  border-radius: 10px;
+  min-width: 16px;
+  height: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 4px;
+}
+.sidebar-badge-dot {
+  position: absolute;
+  top: 5px;
+  right: 5px;
+  width: 6px;
+  height: 6px;
+  background: #ef4444;
+  border-radius: 50%;
+  border: 1.5px solid #111827;
+}
+
+/* ── Footer ───────────────────────────────────────────────────────────────── */
+.sidebar-footer {
+  flex-shrink: 0;
+  padding: 8px;
+  border-top: 1px solid rgba(255,255,255,0.05);
+}
+
+.sidebar-logout {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  width: 100%;
+  padding: 8px 10px;
+  background: none;
+  border: none;
+  border-radius: 7px;
+  cursor: pointer;
+  color: #475569;
+  transition: background 0.15s, color 0.15s;
+  font-size: 13px;
+}
+.sidebar-logout:hover {
+  background: rgba(239,68,68,0.08);
+  color: #f87171;
+}
+.sidebar-logout .sidebar-item-icon { color: inherit; }
 </style>
