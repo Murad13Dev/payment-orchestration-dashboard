@@ -142,7 +142,6 @@
               <TabList class="px-4 border-b border-slate-100">
                 <Tab value="overview">Overview</Tab>
                 <Tab value="connectors">Connectors</Tab>
-                <Tab value="credentials">Credentials</Tab>
               </TabList>
 
               <TabPanels class="p-4 flex-1 overflow-auto">
@@ -189,17 +188,6 @@
                         <i class="pi pi-angle-right text-slate-300"/>
                       </div>
                     </div>
-                  </div>
-                </TabPanel>
-
-                <!-- Credentials -->
-                <TabPanel value="credentials">
-                  <div class="py-6 text-center text-slate-400 text-sm">
-                    <i class="pi pi-key text-3xl text-slate-200 block mb-2"/>
-                    <p>Terminal credentials are managed via</p>
-                    <p class="text-xs mt-1 text-slate-300">Admin → Terminal Credentials API</p>
-                    <Button class="mt-3" label="View Full Terminal" size="small" text
-                            @click="router.push(`/terminals/${selected!.id}`)" />
                   </div>
                 </TabPanel>
 

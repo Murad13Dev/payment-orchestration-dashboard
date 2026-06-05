@@ -96,6 +96,8 @@ async function handleLogin() {
     const result = await auth.login(form)
     if (result.requiresTwoFa) {
       router.push('/2fa')
+    } else if (!auth.totpEnabled) {
+      router.push('/2fa/setup')
     } else {
       router.push('/dashboard')
     }

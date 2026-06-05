@@ -13,6 +13,11 @@
           @click="router.push(`/merchants/${shop.merchantId}`)"
         >{{ shop.merchantName }}</button>
       </div>
+      <Button
+        :label="shop.status === 'ACTIVE' ? 'Disable' : 'Enable'"
+        :severity="shop.status === 'ACTIVE' ? 'danger' : 'success'"
+        outlined size="small" :loading="togglingStatus" @click="toggleShopStatus"
+      />
       <Button label="Edit" icon="pi pi-pencil" outlined size="small" @click="showEditDialog = true" />
     </div>
 
@@ -592,6 +597,7 @@ const route = useRoute(); const router = useRouter(); const toast = useToast()
 const shopId = route.params.id as string
 const shop = ref<ShopResponse | null>(null); const loadingShop = ref(true); const activeTab = ref('0')
 const showEditDialog = ref(false); const savingShop = ref(false); const regenerating = ref(false)
+const togglingStatus = ref(false)
 const editForm = reactive({ name: '', displayName: '', url: '', addressCountry: '', returnUrl: '', webhookUrl: '' })
 
 const processing = ref<ProcessingSettingsResponse | null>(null)
@@ -689,6 +695,19 @@ const paymentTypeOptions = [
 const checkoutStatusOptions = [
   { label: 'Enabled', value: 'ENABLED' }, { label: 'Disabled', value: 'DISABLED' }
 ]
+
+async function toggleShopStatus() {
+  if (!shop.value) return
+  togglingStatus.value = true
+  const next = shop.value.status === 'ACTIVE' ? 'INACTIVE' : 'ACTIVE'
+  try {
+    const { data } = await shopApi.updateStatus(shopId, next)
+    shop.value = data.data
+    toast.add({ severity: 'success', summary: next === 'ACTIVE' ? 'Shop enabled' : 'Shop disabled', life: 2000 })
+  } catch (e: any) {
+    toast.add({ severity: 'error', summary: e?.response?.data?.message ?? 'Error', life: 4000 })
+  } finally { togglingStatus.value = false }
+}
 
 async function loadShop() {
   loadingShop.value = true

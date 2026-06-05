@@ -27,6 +27,13 @@ const router = createRouter({
         { path: '', name: '2fa', component: () => import('@/views/auth/TwoFaView.vue') }
       ]
     },
+    {
+      path: '/2fa/setup',
+      component: () => import('@/layouts/AuthLayout.vue'),
+      children: [
+        { path: '', name: '2fa-setup', component: () => import('@/views/auth/TwoFaSetupView.vue') }
+      ]
+    },
 
     // ── Dashboard ────────────────────────────────────────────────────────────
     {
@@ -45,8 +52,20 @@ const router = createRouter({
           component: () => import('@/views/business-entities/BusinessEntitiesView.vue'),
           meta: { requiresAuth: true, permission: 'MERCHANT_VIEW' } },
 
+        { path: 'merchants/:id', name: 'merchant-detail',
+          component: () => import('@/views/business-entities/MerchantDetailView.vue'),
+          meta: { requiresAuth: true, permission: 'MERCHANT_VIEW' } },
+
+        { path: 'providers/:id', name: 'provider-detail',
+          component: () => import('@/views/business-entities/ProviderDetailView.vue'),
+          meta: { requiresAuth: true, permission: 'PROVIDER_VIEW' } },
+
         { path: 'terminals', name: 'terminals',
           component: () => import('@/views/terminals/TerminalsView.vue'),
+          meta: { requiresAuth: true, permission: 'PROVIDER_VIEW' } },
+
+        { path: 'terminals/:id', name: 'terminal-detail',
+          component: () => import('@/views/terminals/TerminalDetailView.vue'),
           meta: { requiresAuth: true, permission: 'PROVIDER_VIEW' } },
 
         { path: 'shops', name: 'shops',
@@ -85,6 +104,16 @@ router.beforeEach(async to => {
 
   if (auth.isAuthenticated && !auth.userRole) {
     await auth.fetchMe()
+  }
+
+  // Force 2FA setup for authenticated users who haven't set it up yet
+  if (auth.isAuthenticated && !auth.totpEnabled && to.name !== '2fa-setup') {
+    return { name: '2fa-setup' }
+  }
+
+  // Block already-enrolled users from revisiting the setup page
+  if (auth.isAuthenticated && auth.totpEnabled && to.name === '2fa-setup') {
+    return { name: 'dashboard' }
   }
 
   if ((to.name === 'login' || to.name === '2fa') && auth.isAuthenticated) {

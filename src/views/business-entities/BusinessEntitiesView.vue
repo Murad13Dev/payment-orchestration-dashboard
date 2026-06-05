@@ -67,7 +67,7 @@
             <Column :header="typeFilter==='MERCHANT' ? 'Merchant' : 'Provider'" style="min-width:200px">
               <template #body="{ data }">
                 <div class="flex items-center gap-2.5">
-                  <ProviderLogo :brand="data.providerBrand ?? data.name" :name="data.name" size="sm" />
+                  <ProviderLogo :brand="data.name" :name="data.name" size="sm" />
                   <div class="min-w-0">
                     <p class="text-sm font-semibold text-slate-800 truncate">{{ data.name }}</p>
                     <p class="text-[11px] text-slate-400 truncate">{{ data.registryName }}</p>
@@ -95,13 +95,6 @@
                   <span class="text-xs font-bold text-slate-700 font-mono">{{ data.baseCurrency }}</span>
                 </div>
                 <span v-else class="text-slate-300 text-xs">—</span>
-              </template>
-            </Column>
-
-            <!-- Provider type -->
-            <Column v-if="typeFilter==='PROVIDER'" header="Type" style="width:100px">
-              <template #body="{ data }">
-                <Tag :value="data.providerType" severity="secondary" />
               </template>
             </Column>
 
@@ -143,7 +136,7 @@
             <!-- Panel header -->
             <div class="flex items-start justify-between p-4 border-b border-slate-100 sticky top-0 bg-white z-10">
               <div class="flex items-start gap-3 min-w-0">
-                <ProviderLogo :brand="selected.providerBrand ?? selected.name" :name="selected.name" size="md" />
+                <ProviderLogo :brand="selected.name" :name="selected.name" size="md" />
                 <div class="min-w-0">
                   <div class="flex items-center gap-2 flex-wrap">
                     <h3 class="font-bold text-slate-800 text-base leading-tight truncate">{{ selected.name }}</h3>
@@ -153,7 +146,16 @@
                 </div>
               </div>
               <div class="flex items-center gap-1 flex-shrink-0 ml-2">
+                <Button
+                  :icon="selected.status==='ACTIVE'?'pi pi-ban':'pi pi-check'"
+                  :severity="selected.status==='ACTIVE'?'danger':'success'"
+                  text rounded size="small" :loading="toggling"
+                  :v-tooltip="selected.status==='ACTIVE'?'Disable':'Enable'"
+                  @click="toggleStatus(selected)"
+                />
                 <Button icon="pi pi-pencil" text rounded size="small" v-tooltip="'Edit'" @click="openEdit(selected)" />
+                <Button icon="pi pi-arrow-up-right" text rounded size="small" v-tooltip="'View Detail'"
+                        @click="router.push(selected.entityType==='MERCHANT' ? `/merchants/${selected.merchantId}` : `/providers/${selected.providerId}`)" />
                 <Button icon="pi pi-times" text rounded size="small" @click="selected=null" />
               </div>
             </div>
@@ -185,10 +187,6 @@
                     <span class="text-xs font-bold text-slate-700 font-mono">{{ selected.baseCurrency }}</span>
                   </div>
                 </InfoRow>
-                <InfoRow v-if="typeFilter==='MERCHANT'" label="Website" :value="selected.websiteUrl ?? '—'" />
-                <InfoRow v-if="typeFilter==='MERCHANT'" label="MCC"     :value="selected.mcc ?? '—'" mono />
-                <InfoRow v-if="typeFilter==='PROVIDER'" label="Type"    :value="selected.providerType ?? '—'" />
-                <InfoRow v-if="typeFilter==='PROVIDER'" label="Brand"   :value="selected.providerBrand ?? '—'" />
               </Section>
 
               <!-- Created -->
@@ -318,6 +316,7 @@ const allItems   = ref<BusinessEntityResponse[]>([]) // for stats
 const total      = ref(0)
 const loading    = ref(false)
 const saving     = ref(false)
+const toggling   = ref(false)
 const showForm   = ref(false)
 const editItem   = ref<BusinessEntityResponse | null>(null)
 const selected   = ref<BusinessEntityResponse | null>(null)
@@ -347,15 +346,11 @@ const regFlowOpts = [
   {label:'Individual',value:'INDIVIDUAL'},{label:'Corporate',value:'CORPORATE'},
   {label:'Sole Proprietor',value:'SOLE_PROPRIETOR'},{label:'Partnership',value:'PARTNERSHIP'}
 ]
-const providerTypeOpts = [
-  {label:'Bank',value:'BANK'},{label:'PSP',value:'PSP'},{label:'Aggregator',value:'AGGREGATOR'},{label:'Wallet',value:'WALLET'}
-]
-
 const emptyForm = () => ({
   entityType:'MERCHANT' as EntityType,
   name:'', registrationFlow:'' as any, registryName:'',
   registrationDate:'', country:'', registeredAddress:'',
-  businessEmail:'', baseCurrency:'USD'
+  businessEmail:'', baseCurrency:'USD',
 })
 const form = reactive(emptyForm())
 
@@ -401,7 +396,7 @@ function openEdit(item: BusinessEntityResponse) {
     registrationFlow:item.registrationFlow||'', registryName:item.registryName||'',
     registrationDate:item.registrationDate||'',
     country:item.country||'', registeredAddress:item.registeredAddress||'',
-    businessEmail:item.businessEmail||'', baseCurrency:item.baseCurrency||'USD'
+    businessEmail:item.businessEmail||'', baseCurrency:item.baseCurrency||'USD',
   })
   syncRegDatePicker()
   showForm.value = true
@@ -411,14 +406,14 @@ async function handleSubmit() {
   saving.value = true
   try {
     if (editItem.value) {
-      await businessEntityApi.update(editItem.value.id, {
+      const updated = await businessEntityApi.update(editItem.value.id, {
         name:form.name, registrationFlow:form.registrationFlow||undefined,
         registryName:form.registryName||undefined,
         registrationDate:form.registrationDate||undefined,
         country:form.country||undefined, registeredAddress:form.registeredAddress||undefined,
-        businessEmail:form.businessEmail||undefined, baseCurrency:form.baseCurrency||undefined
+        businessEmail:form.businessEmail||undefined, baseCurrency:form.baseCurrency||undefined,
       })
-      if (selected.value?.id === editItem.value.id) Object.assign(selected.value, {name:form.name})
+      if (selected.value?.id === editItem.value.id) Object.assign(selected.value, updated.data.data)
       toast.add({severity:'success',summary:'Updated',life:2000})
     } else {
       await businessEntityApi.create({
@@ -426,7 +421,7 @@ async function handleSubmit() {
         registrationFlow:form.registrationFlow, registryName:form.registryName,
         registrationDate:form.registrationDate||undefined,
         country:form.country||undefined, registeredAddress:form.registeredAddress||undefined,
-        businessEmail:form.businessEmail||undefined, baseCurrency:form.baseCurrency||undefined
+        businessEmail:form.businessEmail||undefined, baseCurrency:form.baseCurrency||undefined,
       })
       toast.add({severity:'success',summary:'Created',life:2000})
     }
@@ -434,6 +429,20 @@ async function handleSubmit() {
   } catch (e:any) {
     toast.add({severity:'error',summary:e?.response?.data?.message??'Error',life:4000})
   } finally { saving.value = false }
+}
+
+async function toggleStatus(item: BusinessEntityResponse) {
+  toggling.value = true
+  const next = item.status === 'ACTIVE' ? 'INACTIVE' : 'ACTIVE'
+  try {
+    const { data } = await businessEntityApi.updateStatus(item.id, next)
+    item.status = data.data.status
+    const listItem = items.value.find(i => i.id === item.id)
+    if (listItem) listItem.status = data.data.status
+    toast.add({ severity: 'success', summary: next === 'ACTIVE' ? 'Activated' : 'Deactivated', life: 2000 })
+  } catch (e: any) {
+    toast.add({ severity: 'error', summary: e?.response?.data?.message ?? 'Error', life: 4000 })
+  } finally { toggling.value = false }
 }
 
 function statusSev(s: string) {

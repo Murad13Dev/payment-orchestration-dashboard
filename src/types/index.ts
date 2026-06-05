@@ -105,12 +105,6 @@ export interface BusinessEntityResponse {
   contactPhone?: string
   baseCurrency?: string
   status: BusinessEntityStatus
-  // Merchant-specific
-  websiteUrl?: string
-  mcc?: string
-  // Provider-specific
-  providerType?: ProviderType
-  providerBrand?: string
   createdAt: string
   updatedAt: string
 }
@@ -127,12 +121,6 @@ export interface CreateBusinessEntityRequest {
   contactEmail?: string
   contactPhone?: string
   baseCurrency?: string
-  // Merchant-specific
-  websiteUrl?: string
-  mcc?: string
-  // Provider-specific
-  providerType?: ProviderType
-  providerBrand?: string
 }
 
 export interface UpdateBusinessEntityRequest {
@@ -146,10 +134,6 @@ export interface UpdateBusinessEntityRequest {
   contactEmail?: string
   contactPhone?: string
   baseCurrency?: string
-  websiteUrl?: string
-  mcc?: string
-  providerType?: ProviderType
-  providerBrand?: string
 }
 
 // ── Merchant (kept for backward compat with shop FK display) ──────────────────
@@ -162,7 +146,7 @@ export interface MerchantResponse {
   registrationFlow?: RegistrationFlow; registryName?: string; registrationDate?: string
   country?: string; registeredAddress?: string; businessEmail?: string
   contactEmail?: string; contactPhone?: string; baseCurrency?: string
-  status: BusinessEntityStatus; websiteUrl?: string; mcc?: string
+  status: BusinessEntityStatus
   // EPIC 68 onboarding fields
   onboardingStatus?:       MerchantOnboardingStatus
   technicalContactName?:   string
@@ -177,19 +161,17 @@ export interface CreateMerchantRequest {
   name: string; registrationFlow: RegistrationFlow; registryName: string
   registrationDate?: string; country?: string; registeredAddress?: string
   businessEmail?: string; contactEmail?: string; contactPhone?: string
-  baseCurrency?: string; websiteUrl?: string; mcc?: string
+  baseCurrency?: string
 }
 
 // ── Provider ──────────────────────────────────────────────────────────────────
-
-export type ProviderType = 'BANK' | 'PSP' | 'AGGREGATOR' | 'WALLET'
 
 export interface ProviderResponse {
   id: string; businessEntityId: string; name: string
   registrationFlow?: RegistrationFlow; registryName?: string; registrationDate?: string
   country?: string; registeredAddress?: string; businessEmail?: string
   contactEmail?: string; contactPhone?: string; baseCurrency?: string
-  status: BusinessEntityStatus; providerType: ProviderType; providerBrand?: string
+  status: BusinessEntityStatus
   createdAt: string; updatedAt: string
 }
 
@@ -197,7 +179,7 @@ export interface CreateProviderRequest {
   name: string; registrationFlow: RegistrationFlow; registryName: string
   registrationDate?: string; country?: string; registeredAddress?: string
   businessEmail?: string; contactEmail?: string; contactPhone?: string
-  baseCurrency?: string; providerType: ProviderType; providerBrand?: string
+  baseCurrency?: string
 }
 
 // ── PSP Terminal ──────────────────────────────────────────────────────────────
