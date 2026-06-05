@@ -61,15 +61,17 @@ export interface AdminMeResponse {
 export type AdminUserStatus = 'ACTIVE' | 'DISABLED'
 
 export interface AdminUserResponse {
-  id:                 string
-  email:              string
-  fullName:           string
-  role:               AdminRole
-  status:             AdminUserStatus
-  totpEnabled:        boolean
-  lastLoginAt?:       string
-  createdAt:          string
-  temporaryPassword?: string   // non-null only on create / password-reset
+  id:                  string
+  email:               string
+  fullName:            string
+  role:                AdminRole
+  status:              AdminUserStatus
+  totpEnabled:         boolean
+  permissions:         Permission[]
+  customPermissions:   Permission[]
+  lastLoginAt?:        string
+  createdAt:           string
+  temporaryPassword?:  string   // non-null only on create
 }
 
 export interface CreateAdminUserRequest {
