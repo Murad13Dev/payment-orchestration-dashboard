@@ -575,6 +575,10 @@ async function handleAddConnector() {
   try {
     await connectorApi.create({ shopId, pspTerminalId: connectorForm.pspTerminalId, name: connectorForm.name, paymentMethod: connectorForm.paymentMethod || undefined, terminalCurrency: connectorForm.terminalCurrency || undefined, priority: connectorForm.priority, weight: connectorForm.weight, dpMinCommission: connectorForm.dpMinCommission, dpCommissionPercent: connectorForm.dpCommissionPercent, wdMinCommission: connectorForm.wdMinCommission, wdCommissionPercent: connectorForm.wdCommissionPercent })
     showAddConnector.value = false; toast.add({ severity: 'success', summary: 'Connector added', life: 2000 }); loadConnectors()
+  } catch (e: any) {
+    const d = e?.response?.data
+    const detail = d?.data ? Object.entries(d.data).map(([k, v]) => `${k}: ${v}`).join(', ') : undefined
+    toast.add({ severity: 'error', summary: d?.message ?? 'Error', detail, life: 6000 })
   } finally { savingConnector.value = false }
 }
 async function toggleConnectorStatus(c: ConnectorResponse) {

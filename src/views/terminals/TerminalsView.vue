@@ -358,12 +358,14 @@ async function openCreate() {
 async function handleCreate() {
   saving.value = true
   try {
-    await terminalApi.create({providerId:createForm.providerId,name:createForm.name,description:createForm.description||undefined,credentials:{}})
+    await terminalApi.create({providerId:createForm.providerId,name:createForm.name,description:createForm.description||undefined})
     showCreate.value = false
     toast.add({severity:'success',summary:'Terminal Added',life:3000})
     load(0); loadAll()
   } catch (e:any) {
-    toast.add({severity:'error',summary:e?.response?.data?.message??'Error',life:4000})
+    const d = e?.response?.data
+    const detail = d?.data ? Object.entries(d.data).map(([k,v])=>`${k}: ${v}`).join(', ') : undefined
+    toast.add({severity:'error', summary: d?.message ?? 'Error', detail, life: 6000})
   } finally { saving.value = false }
 }
 

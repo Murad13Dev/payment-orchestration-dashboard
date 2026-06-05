@@ -209,7 +209,7 @@ export interface TerminalResponse {
 }
 
 export interface CreateTerminalRequest {
-  providerId: string; name: string; description?: string; credentials: Record<string, unknown>
+  providerId: string; name: string; description?: string; credentials?: Record<string, unknown>
 }
 
 // ── Shop ──────────────────────────────────────────────────────────────────────

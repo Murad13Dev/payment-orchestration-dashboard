@@ -411,7 +411,9 @@ async function handleCreate() {
     toast.add({ severity:'success', summary:'Shop Created', life:3000 })
     load(0)
   } catch (e: any) {
-    toast.add({ severity:'error', summary:e?.response?.data?.message??'Error', life:4000 })
+    const d = e?.response?.data
+    const detail = d?.data ? Object.entries(d.data).map(([k, v]) => `${k}: ${v}`).join(', ') : undefined
+    toast.add({ severity: 'error', summary: d?.message ?? 'Error', detail, life: 6000 })
   } finally { saving.value = false }
 }
 
