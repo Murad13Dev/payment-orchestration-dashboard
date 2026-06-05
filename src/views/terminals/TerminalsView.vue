@@ -64,13 +64,16 @@
               </template>
             </Column>
 
-            <!-- Provider name -->
-            <Column header="Provider" style="min-width:130px">
+            <!-- Provider Brand -->
+            <Column header="Provider Brand" style="min-width:130px">
               <template #body="{ data }">
-                <button class="text-sm font-medium text-slate-700 hover:text-purple-600 transition-colors"
-                        @click.stop="router.push(`/providers/${data.providerId}`)">
-                  {{ data.providerName }}
-                </button>
+                <div class="flex flex-col">
+                  <span class="text-sm font-medium text-slate-700">{{ data.providerBrand }}</span>
+                  <button class="text-xs text-slate-400 hover:text-purple-600 transition-colors text-left"
+                          @click.stop="router.push(`/providers/${data.providerId}`)">
+                    {{ data.providerName }}
+                  </button>
+                </div>
               </template>
             </Column>
 
@@ -230,12 +233,16 @@
                   placeholder="Select provider" required />
         </div>
         <div class="flex flex-col gap-1.5">
+          <label class="text-sm font-medium text-slate-700">Provider Brand *</label>
+          <InputText v-model="createForm.providerBrand" placeholder="Stripe, Adyen, Visa…" required />
+        </div>
+        <div class="flex flex-col gap-1.5">
           <label class="text-sm font-medium text-slate-700">Terminal Name *</label>
           <InputText v-model="createForm.name" required />
         </div>
         <div class="flex flex-col gap-1.5">
-          <label class="text-sm font-medium text-slate-700">Description</label>
-          <InputText v-model="createForm.description" />
+          <label class="text-sm font-medium text-slate-700">State *</label>
+          <Select v-model="createForm.status" :options="statusOpts" option-label="label" option-value="value" required />
         </div>
         <div class="flex justify-end gap-2 pt-2">
           <Button label="Cancel" severity="secondary" text @click="showCreate=false" />
@@ -301,7 +308,8 @@ const disabledCount = computed(() => allItems.value.filter(t => t.status!=='ACTI
 const liveCount     = ref(0)
 const testCount     = ref(0)
 
-const createForm = reactive({ providerId:'', name:'', description:'' })
+const createForm = reactive({ providerId:'', providerBrand:'', name:'', status: 'ACTIVE' as 'ACTIVE'|'DISABLED' })
+const statusOpts = [{ label:'Active', value:'ACTIVE' }, { label:'Disabled', value:'DISABLED' }]
 
 async function load(p = page.value) {
   page.value = p; loading.value = true
@@ -351,14 +359,14 @@ async function openCreate() {
     const {data} = await providerApi.list({size:100})
     providers.value = data.data.content
   }
-  Object.assign(createForm,{providerId:'',name:'',description:''})
+  Object.assign(createForm, { providerId:'', providerBrand:'', name:'', status:'ACTIVE' })
   showCreate.value = true
 }
 
 async function handleCreate() {
   saving.value = true
   try {
-    await terminalApi.create({providerId:createForm.providerId,name:createForm.name,description:createForm.description||undefined})
+    await terminalApi.create({ providerId: createForm.providerId, providerBrand: createForm.providerBrand, name: createForm.name, status: createForm.status })
     showCreate.value = false
     toast.add({severity:'success',summary:'Terminal Added',life:3000})
     load(0); loadAll()

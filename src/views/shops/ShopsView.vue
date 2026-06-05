@@ -209,6 +209,10 @@
             <InputText v-model="form.displayName" />
           </div>
           <div class="flex flex-col gap-1.5">
+            <label class="text-sm font-medium text-slate-700">Shop State</label>
+            <Select v-model="form.status" :options="shopStatusOpts" option-label="label" option-value="value" />
+          </div>
+          <div class="flex flex-col gap-1.5">
             <label class="text-sm font-medium text-slate-700">Country (ISO 2)</label>
             <InputText v-model="form.addressCountry" maxlength="2" placeholder="US" />
           </div>
@@ -287,9 +291,10 @@ const search     = ref('')
 const statusFilter = ref('')
 
 const form = reactive({
-  merchantId:'', name:'', displayName:'', url:'',
-  addressCountry:'', returnUrl:'', webhookUrl:''
+  merchantId:'', name:'', displayName:'', status:'ACTIVE',
+  url:'', addressCountry:'', returnUrl:'', webhookUrl:''
 })
+const shopStatusOpts = [{ label:'Active', value:'ACTIVE' }, { label:'Inactive', value:'INACTIVE' }]
 
 // Deterministic color from shop name
 function shopColor(name: string): string {
@@ -338,7 +343,7 @@ async function openCreate() {
     const { data } = await merchantApi.list({ size:100 })
     merchants.value = data.data.content
   }
-  Object.assign(form, { merchantId:'', name:'', displayName:'', url:'', addressCountry:'', returnUrl:'', webhookUrl:'' })
+  Object.assign(form, { merchantId:'', name:'', displayName:'', status:'ACTIVE', url:'', addressCountry:'', returnUrl:'', webhookUrl:'' })
   showCreate.value = true
 }
 

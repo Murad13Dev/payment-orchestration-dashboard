@@ -205,13 +205,15 @@ export interface CreateProviderRequest {
 export type PspTerminalStatus = 'ACTIVE' | 'DISABLED'
 
 export interface TerminalResponse {
-  id: string; providerId: string; providerName: string; name: string
-  description?: string; credentials?: Record<string, unknown>
+  id: string; providerId: string; providerName: string
+  providerBrand: string; name: string
+  credentials?: Record<string, unknown>
   status: PspTerminalStatus; createdAt: string; updatedAt: string
 }
 
 export interface CreateTerminalRequest {
-  providerId: string; name: string; description?: string; credentials?: Record<string, unknown>
+  providerId: string; providerBrand: string; name: string
+  status: PspTerminalStatus; credentials?: Record<string, unknown>
 }
 
 // ── Shop ──────────────────────────────────────────────────────────────────────

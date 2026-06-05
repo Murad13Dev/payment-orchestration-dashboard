@@ -257,37 +257,13 @@
             <InputText v-model="form.businessEmail" type="email" />
           </div>
           <div class="flex flex-col gap-1.5">
+            <label class="text-sm font-medium text-slate-700">Registration Date</label>
+            <InputText v-model="form.registrationDate" placeholder="YYYY-MM-DD" />
+          </div>
+          <div class="col-span-2 flex flex-col gap-1.5">
             <label class="text-sm font-medium text-slate-700">Registered Address</label>
             <InputText v-model="form.registeredAddress" />
           </div>
-
-          <template v-if="form.entityType==='MERCHANT'">
-            <div class="col-span-2 border-t border-slate-100 pt-2">
-              <p class="text-xs font-semibold text-blue-600 uppercase tracking-wide mb-3">Merchant</p>
-            </div>
-            <div class="flex flex-col gap-1.5">
-              <label class="text-sm font-medium text-slate-700">Website URL</label>
-              <InputText v-model="form.websiteUrl" placeholder="https://…" />
-            </div>
-            <div class="flex flex-col gap-1.5">
-              <label class="text-sm font-medium text-slate-700">MCC</label>
-              <InputText v-model="form.mcc" maxlength="4" placeholder="5411" />
-            </div>
-          </template>
-
-          <template v-if="form.entityType==='PROVIDER'">
-            <div class="col-span-2 border-t border-slate-100 pt-2">
-              <p class="text-xs font-semibold text-purple-600 uppercase tracking-wide mb-3">Provider</p>
-            </div>
-            <div class="flex flex-col gap-1.5">
-              <label class="text-sm font-medium text-slate-700">Provider Type *</label>
-              <Select v-model="form.providerType" :options="providerTypeOpts" option-label="label" option-value="value" />
-            </div>
-            <div class="flex flex-col gap-1.5">
-              <label class="text-sm font-medium text-slate-700">Brand</label>
-              <InputText v-model="form.providerBrand" placeholder="Stripe, Adyen…" />
-            </div>
-          </template>
         </div>
         <div class="flex justify-end gap-2 pt-4">
           <Button label="Cancel" severity="secondary" text @click="showForm=false" />
