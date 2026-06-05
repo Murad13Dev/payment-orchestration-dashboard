@@ -31,10 +31,6 @@
             <span class="sidebar-logo-sub">Admin Console</span>
           </div>
         </Transition>
-        <!-- Toggle: həmişə logo yanında -->
-        <button class="sidebar-collapse-btn" @click="sidebarOpen = !sidebarOpen">
-          <i :class="['pi', sidebarOpen ? 'pi-chevron-left' : 'pi-chevron-right']" style="font-size:11px" />
-        </button>
       </div>
 
       <!-- ── Nav ── -->
@@ -79,6 +75,16 @@
 
       <!-- ── Footer ── -->
       <div class="sidebar-footer">
+        <!-- Toggle: həmişə eyni yerdə, həmişə görünür -->
+        <button
+          class="sidebar-toggle-btn"
+          :style="sidebarOpen ? 'justify-content:flex-start' : 'justify-content:center'"
+          @click="sidebarOpen = !sidebarOpen"
+          v-tooltip.right="!sidebarOpen ? 'Expand sidebar' : null"
+        >
+          <i :class="['pi', sidebarOpen ? 'pi-angles-left' : 'pi-angles-right']" style="font-size:13px" />
+          <span v-if="sidebarOpen" class="sidebar-item-label" style="color:#475569">Collapse</span>
+        </button>
         <button class="sidebar-logout" @click="handleLogout">
           <i class="pi pi-sign-out sidebar-item-icon" />
           <span v-if="sidebarOpen" class="sidebar-item-label">Sign out</span>
@@ -720,21 +726,7 @@ async function handleLogout() {
   margin-top: 1px;
 }
 
-.sidebar-collapse-btn {
-  width: 22px;
-  height: 22px;
-  border-radius: 6px;
-  background: rgba(255,255,255,0.05);
-  border: none;
-  color: #475569;
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  transition: background 0.15s, color 0.15s;
-  flex-shrink: 0;
-}
-.sidebar-collapse-btn:hover { background: rgba(255,255,255,0.1); color: #94a3b8; }
+/* collapse-btn artıq istifadə edilmir — toggle footer-dadır */
 
 /* ── Nav ──────────────────────────────────────────────────────────────────── */
 .sidebar-nav {
@@ -879,8 +871,32 @@ async function handleLogout() {
 /* ── Footer ───────────────────────────────────────────────────────────────── */
 .sidebar-footer {
   flex-shrink: 0;
-  padding: 8px;
+  padding: 6px 8px 8px;
   border-top: 1px solid rgba(255,255,255,0.05);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+/* Toggle — həmişə görünür, həmişə eyni yerdə */
+.sidebar-toggle-btn {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  width: 100%;
+  padding: 8px 10px;
+  background: none;
+  border: none;
+  border-radius: 7px;
+  cursor: pointer;
+  color: #334155;
+  transition: background 0.15s, color 0.15s;
+  font-size: 13px;
+  justify-content: center; /* collapse rejiminde mərkezlə */
+}
+.sidebar-toggle-btn:hover {
+  background: rgba(255,255,255,0.06);
+  color: #94a3b8;
 }
 
 .sidebar-logout {
