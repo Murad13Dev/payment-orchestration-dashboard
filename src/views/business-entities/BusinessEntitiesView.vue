@@ -196,16 +196,6 @@
                 Created {{ fmtDate(selected.createdAt) }}
               </p>
 
-              <!-- Go to detail -->
-              <button
-                :class="['w-full flex items-center justify-between p-3 rounded-xl border transition-all text-sm font-medium',
-                          typeFilter==='MERCHANT'
-                            ? 'border-blue-200 bg-blue-50 text-blue-700 hover:bg-blue-100'
-                            : 'border-purple-200 bg-purple-50 text-purple-700 hover:bg-purple-100']"
-                @click="goToDetail">
-                <span>View Full Detail →</span>
-                <i class="pi pi-arrow-right text-xs" />
-              </button>
             </div>
           </div>
         </div>
@@ -258,7 +248,9 @@
           </div>
           <div class="flex flex-col gap-1.5">
             <label class="text-sm font-medium text-slate-700">Registration Date</label>
-            <InputText v-model="form.registrationDate" placeholder="YYYY-MM-DD" />
+            <DatePicker v-model="regDatePicker" date-format="yy-mm-dd"
+                        placeholder="Select date" show-button-bar
+                        @update:model-value="onRegDateChange" />
           </div>
           <div class="col-span-2 flex flex-col gap-1.5">
             <label class="text-sm font-medium text-slate-700">Registered Address</label>
@@ -292,6 +284,7 @@ import InputIcon    from 'primevue/inputicon'
 import Select       from 'primevue/select'
 import Dialog       from 'primevue/dialog'
 import Tag          from 'primevue/tag'
+import DatePicker   from 'primevue/datepicker'
 import ProviderLogo from '@/components/ProviderLogo.vue'
 
 const CURRENCY_FLAGS: Record<string,string> = {
@@ -302,6 +295,23 @@ const CURRENCY_FLAGS: Record<string,string> = {
 
 const router = useRouter()
 const toast  = useToast()
+
+const regDatePicker = ref<Date | null>(null)
+function onRegDateChange(d: Date | null) {
+  if (!d) { form.registrationDate = ''; return }
+  const y = d.getFullYear()
+  const m = String(d.getMonth() + 1).padStart(2, '0')
+  const day = String(d.getDate()).padStart(2, '0')
+  form.registrationDate = `${y}-${m}-${day}`
+}
+function syncRegDatePicker() {
+  if (form.registrationDate) {
+    const [y, m, d] = form.registrationDate.split('-').map(Number)
+    regDatePicker.value = new Date(y, m - 1, d)
+  } else {
+    regDatePicker.value = null
+  }
+}
 
 const items      = ref<BusinessEntityResponse[]>([])
 const allItems   = ref<BusinessEntityResponse[]>([]) // for stats
@@ -376,17 +386,11 @@ function selectRow(item: BusinessEntityResponse) {
   selected.value = selected.value?.id === item.id ? null : item
 }
 
-function goToDetail() {
-  if (!selected.value) return
-  if (selected.value.entityType==='MERCHANT' && selected.value.merchantId)
-    router.push(`/merchants/${selected.value.merchantId}`)
-  else if (selected.value.entityType==='PROVIDER' && selected.value.providerId)
-    router.push(`/providers/${selected.value.providerId}`)
-}
 
 function openCreate() {
   editItem.value = null
   Object.assign(form, { ...emptyForm(), entityType:typeFilter.value })
+  syncRegDatePicker()
   showForm.value = true
 }
 
@@ -399,6 +403,7 @@ function openEdit(item: BusinessEntityResponse) {
     country:item.country||'', registeredAddress:item.registeredAddress||'',
     businessEmail:item.businessEmail||'', baseCurrency:item.baseCurrency||'USD'
   })
+  syncRegDatePicker()
   showForm.value = true
 }
 

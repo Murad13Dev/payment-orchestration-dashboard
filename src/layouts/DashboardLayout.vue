@@ -71,11 +71,6 @@
               <i :class="['pi sidebar-item-icon', item.icon]" />
               <span v-if="sidebarOpen" class="sidebar-item-label">{{ item.label }}</span>
 
-              <!-- Badge -->
-              <span v-if="item.badge && notifStore.unreadCount > 0 && sidebarOpen" class="sidebar-badge">
-                {{ notifStore.unreadCount > 9 ? '9+' : notifStore.unreadCount }}
-              </span>
-              <span v-if="item.badge && notifStore.unreadCount > 0 && !sidebarOpen" class="sidebar-badge-dot" />
             </RouterLink>
           </div>
 
@@ -113,16 +108,6 @@
         </div>
 
         <div class="flex items-center gap-1.5">
-          <!-- Notification bell -->
-          <RouterLink
-            to="/notifications"
-            class="relative w-9 h-9 rounded-lg flex items-center justify-center text-slate-500 hover:bg-slate-100 hover:text-slate-700 transition-colors"
-          >
-            <i class="pi pi-bell text-sm" />
-            <span v-if="notifStore.unreadCount > 0"
-                  class="absolute top-1.5 right-1.5 w-2 h-2 bg-red-500 rounded-full border-2 border-white" />
-          </RouterLink>
-
           <!-- Profile button -->
           <button
             class="group relative flex items-center gap-2.5 ml-2 pl-1 pr-3 py-1 rounded-full transition-all duration-200 outline-none"
@@ -370,7 +355,6 @@
 import { computed, ref, onMounted, onUnmounted, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useAuthStore }        from '@/stores/auth'
-import { useNotificationStore } from '@/stores/notifications'
 import { usePermission }       from '@/composables/usePermission'
 import { useToast }            from 'primevue/usetoast'
 import { meApi }               from '@/api/me'
@@ -504,19 +488,14 @@ function checkMobile() {
   sidebarOpen.value = !isMobile.value
 }
 
-const notifStore = useNotificationStore()
-let notifInterval = 0
 
 onMounted(() => {
   checkMobile()
   window.addEventListener('resize', checkMobile)
-  notifStore.fetchCount()
-  notifInterval = window.setInterval(() => notifStore.fetchCount(), 60_000)
 })
 
 onUnmounted(() => {
   window.removeEventListener('resize', checkMobile)
-  clearInterval(notifInterval)
 })
 
 watch(() => route.path, () => {
@@ -548,8 +527,7 @@ const navSections: NavSection[] = [
     folderColor: 'bg-slate-600',
     defaultExpanded: true,
     items: [
-      { to: '/dashboard',     icon: 'pi-home',  label: 'Dashboard',     badge: false },
-      { to: '/notifications', icon: 'pi-bell',  label: 'Notifications', badge: true, permission: 'PAYMENT_VIEW' }
+      { to: '/dashboard', icon: 'pi-home', label: 'Dashboard', badge: false }
     ]
   },
   {
@@ -558,43 +536,9 @@ const navSections: NavSection[] = [
     folderColor: 'bg-blue-600',
     defaultExpanded: true,
     items: [
-      { to: '/business-entities', icon: 'pi-building',    label: 'Merchants & Providers', badge: false, permission: 'MERCHANT_VIEW' },
-      { to: '/terminals',         icon: 'pi-tablet',      label: 'PSP Terminals',         badge: false, permission: 'PROVIDER_VIEW' },
-      { to: '/shops',             icon: 'pi-shopping-bag',label: 'Shops',                 badge: false, permission: 'MERCHANT_VIEW' },
-    ]
-  },
-  {
-    label: 'Payments',
-    folderIcon: 'pi-credit-card',
-    folderColor: 'bg-emerald-600',
-    defaultExpanded: true,
-    items: [
-      { to: '/payments',    icon: 'pi-credit-card',          label: 'Payments',    badge: false, permission: 'PAYMENT_VIEW'    },
-      { to: '/settlements', icon: 'pi-money-bill',           label: 'Settlements', badge: false, permission: 'SETTLEMENT_VIEW' },
-      { to: '/disputes',    icon: 'pi-shield',               label: 'Disputes',    badge: false, permission: 'DISPUTE_VIEW'    },
-      { to: '/operations',  icon: 'pi-wrench',               label: 'Manual Ops',  badge: false, permission: 'PAYMENT_VIEW'    },
-    ]
-  },
-  {
-    label: 'Finance',
-    folderIcon: 'pi-chart-line',
-    folderColor: 'bg-teal-600',
-    defaultExpanded: false,
-    items: [
-      { to: '/reconciliation', icon: 'pi-file-excel', label: 'Reconciliation', badge: false, permission: 'SETTLEMENT_VIEW' },
-      { to: '/reports',        icon: 'pi-chart-bar',  label: 'Reports',        badge: false, permission: 'REPORT_VIEW'     },
-    ]
-  },
-  {
-    label: 'Risk & Compliance',
-    folderIcon: 'pi-lock',
-    folderColor: 'bg-amber-600',
-    defaultExpanded: false,
-    items: [
-      { to: '/risk',        icon: 'pi-lock',                  label: 'Risk Rules',  badge: false, permission: 'RISK_RULE_VIEW'  },
-      { to: '/incidents',   icon: 'pi-exclamation-triangle',  label: 'Incidents',   badge: false, permission: 'PAYMENT_VIEW'    },
-      { to: '/consistency', icon: 'pi-check-square',          label: 'Consistency', badge: false, permission: 'REPORT_VIEW'     },
-      { to: '/release',     icon: 'pi-code',                  label: 'Release',     badge: false, permission: 'COMPLIANCE_VIEW' },
+      { to: '/business-entities', icon: 'pi-building',     label: 'Merchants & Providers', badge: false, permission: 'MERCHANT_VIEW' },
+      { to: '/terminals',         icon: 'pi-tablet',       label: 'PSP Terminals',         badge: false, permission: 'PROVIDER_VIEW' },
+      { to: '/shops',             icon: 'pi-shopping-bag', label: 'Shops',                 badge: false, permission: 'MERCHANT_VIEW' },
     ]
   },
   {
@@ -603,9 +547,8 @@ const navSections: NavSection[] = [
     folderColor: 'bg-violet-600',
     defaultExpanded: true,
     items: [
-      { to: '/admin-users', icon: 'pi-users',    label: 'Admin Users', badge: false, permission: 'ADMIN_USER_MANAGE' },
-      { to: '/audit-logs',  icon: 'pi-history',  label: 'Audit Logs',  badge: false, permission: 'AUDIT_VIEW'        },
-      { to: '/backup',      icon: 'pi-database', label: 'Backup',      badge: false, permission: 'COMPLIANCE_VIEW'   },
+      { to: '/admin-users', icon: 'pi-users',   label: 'Admin Users', badge: false, permission: 'ADMIN_USER_MANAGE' },
+      { to: '/audit-logs',  icon: 'pi-history', label: 'Audit Logs',  badge: false, permission: 'AUDIT_VIEW'        },
     ]
   }
 ]
