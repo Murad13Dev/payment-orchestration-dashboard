@@ -233,18 +233,15 @@
                   <label class="text-sm font-medium text-slate-700">Terminal *</label>
                   <Select v-model="connectorForm.pspTerminalId" :options="terminals"
                           option-label="name" option-value="id"
-                          :loading="loadingTerminals" placeholder="Select terminal" required>
+                          :loading="loadingTerminals" placeholder="Select terminal" required
+                          @change="onTerminalSelect">
                     <template #option="{ option }">
                       <div class="flex flex-col">
                         <span class="text-sm font-medium">{{ option.name }}</span>
-                        <span class="text-xs text-slate-400">{{ option.providerName }}</span>
+                        <span class="text-xs text-slate-400">{{ option.providerBrand }} · {{ option.providerName }}</span>
                       </div>
                     </template>
                   </Select>
-                </div>
-                <div class="col-span-2 flex flex-col gap-1.5">
-                  <label class="text-sm font-medium text-slate-700">Name *</label>
-                  <InputText v-model="connectorForm.name" required />
                 </div>
                 <div class="flex flex-col gap-1.5">
                   <label class="text-sm font-medium text-slate-700">Payment Method</label>
@@ -377,6 +374,11 @@
                 <div class="flex flex-col gap-1.5">
                   <label class="text-sm font-medium text-slate-700">Name *</label>
                   <InputText v-model="optionForm.name" required />
+                </div>
+                <div class="flex flex-col gap-1.5">
+                  <label class="text-sm font-medium text-slate-700">State *</label>
+                  <Select v-model="optionForm.status" :options="checkoutStatusOptions"
+                          option-label="label" option-value="value" required />
                 </div>
                 <div class="flex flex-col gap-1.5">
                   <label class="text-sm font-medium text-slate-700">Custom Name</label>
@@ -635,7 +637,7 @@ const terminals = ref<TerminalResponse[]>([]); const loadingTerminals = ref(fals
 
 const checkoutOptions = ref<CheckoutOptionResponse[]>([]); const loadingOptions = ref(false)
 const showAddOption = ref(false); const savingOption = ref(false)
-const optionForm = reactive({ name: '', customName: '', paymentMethod: '' as any, paymentType: 'DEPOSIT' as any, currency: '', customerCountry: '', minAmount: undefined as any, maxAmount: undefined as any, predefinedAmount1: undefined as any, predefinedAmount2: undefined as any, predefinedAmount3: undefined as any, defaultAmount: undefined as any, routingGroup: '', footerText: '', exitIframe: false, sortOrder: 0, connectorId: undefined as string | undefined })
+const optionForm = reactive({ name: '', customName: '', status: 'ENABLED' as any, paymentMethod: '' as any, paymentType: 'DEPOSIT' as any, currency: '', customerCountry: '', minAmount: undefined as any, maxAmount: undefined as any, predefinedAmount1: undefined as any, predefinedAmount2: undefined as any, predefinedAmount3: undefined as any, defaultAmount: undefined as any, routingGroup: '', footerText: '', exitIframe: false, sortOrder: 0, connectorId: undefined as string | undefined })
 
 const apiKeys = ref<ApiKeyResponse[]>([]); const loadingKeys = ref(false)
 const showCreateKey = ref(false); const savingKey = ref(false)
@@ -683,6 +685,9 @@ const paymentMethodOptions = [
 ]
 const paymentTypeOptions = [
   { label: 'Deposit', value: 'DEPOSIT' }, { label: 'Withdrawal', value: 'WITHDRAWAL' }, { label: 'Refund', value: 'REFUND' }
+]
+const checkoutStatusOptions = [
+  { label: 'Enabled', value: 'ENABLED' }, { label: 'Disabled', value: 'DISABLED' }
 ]
 
 async function loadShop() {
@@ -766,8 +771,14 @@ async function toggleActiveConnectorStatus() {
   if (c) c.status = next as any
 }
 
+function onTerminalSelect(e: any) {
+  const terminal = terminals.value.find(t => t.id === e.value)
+  if (terminal) connectorForm.name = terminal.name
+}
+
 async function openAddConnector() {
   Object.assign(connectorForm, { pspTerminalId: '', name: '', paymentMethod: '', terminalCurrency: '', priority: 1, weight: 100, dpMinCommission: 0, dpCommissionPercent: 0, wdMinCommission: 0, wdCommissionPercent: 0 })
+  // name auto-fills from terminal selection via onTerminalSelect
   if (!terminals.value.length) {
     loadingTerminals.value = true
     try { const { data } = await terminalApi.list({ size: 200, status: 'ACTIVE' }); terminals.value = data.data.content }
@@ -797,14 +808,14 @@ async function loadCheckoutOptions() {
   finally { loadingOptions.value = false }
 }
 async function openAddOption() {
-  Object.assign(optionForm, { name: '', customName: '', paymentMethod: '', paymentType: 'DEPOSIT', currency: '', customerCountry: '', minAmount: undefined, maxAmount: undefined, predefinedAmount1: undefined, predefinedAmount2: undefined, predefinedAmount3: undefined, defaultAmount: undefined, routingGroup: '', footerText: '', exitIframe: false, sortOrder: 0, connectorId: undefined })
+  Object.assign(optionForm, { name: '', customName: '', status: 'ENABLED', paymentMethod: '', paymentType: 'DEPOSIT', currency: '', customerCountry: '', minAmount: undefined, maxAmount: undefined, predefinedAmount1: undefined, predefinedAmount2: undefined, predefinedAmount3: undefined, defaultAmount: undefined, routingGroup: '', footerText: '', exitIframe: false, sortOrder: 0, connectorId: undefined })
   if (!connectors.value.length) await loadConnectors()
   showAddOption.value = true
 }
 async function handleAddOption() {
   savingOption.value = true
   try {
-    await checkoutOptionApi.create({ shopId, name: optionForm.name, customName: optionForm.customName || undefined, paymentMethod: optionForm.paymentMethod, paymentType: optionForm.paymentType, currency: optionForm.currency || undefined, customerCountry: optionForm.customerCountry || undefined, minAmount: optionForm.minAmount, maxAmount: optionForm.maxAmount, predefinedAmount1: optionForm.predefinedAmount1, predefinedAmount2: optionForm.predefinedAmount2, predefinedAmount3: optionForm.predefinedAmount3, defaultAmount: optionForm.defaultAmount, routingGroup: optionForm.routingGroup || undefined, footerText: optionForm.footerText || undefined, exitIframe: optionForm.exitIframe, sortOrder: optionForm.sortOrder, connectorId: optionForm.connectorId || undefined })
+    await checkoutOptionApi.create({ shopId, name: optionForm.name, customName: optionForm.customName || undefined, status: optionForm.status, paymentMethod: optionForm.paymentMethod, paymentType: optionForm.paymentType, currency: optionForm.currency || undefined, customerCountry: optionForm.customerCountry || undefined, minAmount: optionForm.minAmount, maxAmount: optionForm.maxAmount, predefinedAmount1: optionForm.predefinedAmount1, predefinedAmount2: optionForm.predefinedAmount2, predefinedAmount3: optionForm.predefinedAmount3, defaultAmount: optionForm.defaultAmount, routingGroup: optionForm.routingGroup || undefined, footerText: optionForm.footerText || undefined, exitIframe: optionForm.exitIframe, sortOrder: optionForm.sortOrder, connectorId: optionForm.connectorId || undefined })
     showAddOption.value = false; toast.add({ severity: 'success', summary: 'Option added', life: 2000 }); loadCheckoutOptions()
   } finally { savingOption.value = false }
 }

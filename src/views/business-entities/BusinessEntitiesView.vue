@@ -345,8 +345,7 @@ const emptyForm = () => ({
   entityType:'MERCHANT' as EntityType,
   name:'', registrationFlow:'' as any, registryName:'',
   registrationDate:'', country:'', registeredAddress:'',
-  businessEmail:'', baseCurrency:'USD',
-  websiteUrl:'', mcc:'', providerType:'' as any, providerBrand:''
+  businessEmail:'', baseCurrency:'USD'
 })
 const form = reactive(emptyForm())
 
@@ -396,10 +395,9 @@ function openEdit(item: BusinessEntityResponse) {
   Object.assign(form, {
     entityType:item.entityType, name:item.name,
     registrationFlow:item.registrationFlow||'', registryName:item.registryName||'',
+    registrationDate:item.registrationDate||'',
     country:item.country||'', registeredAddress:item.registeredAddress||'',
-    businessEmail:item.businessEmail||'', baseCurrency:item.baseCurrency||'USD',
-    websiteUrl:item.websiteUrl||'', mcc:item.mcc||'',
-    providerType:item.providerType||'', providerBrand:item.providerBrand||''
+    businessEmail:item.businessEmail||'', baseCurrency:item.baseCurrency||'USD'
   })
   showForm.value = true
 }
@@ -410,11 +408,10 @@ async function handleSubmit() {
     if (editItem.value) {
       await businessEntityApi.update(editItem.value.id, {
         name:form.name, registrationFlow:form.registrationFlow||undefined,
-        registryName:form.registryName||undefined, country:form.country||undefined,
-        registeredAddress:form.registeredAddress||undefined,
-        businessEmail:form.businessEmail||undefined, baseCurrency:form.baseCurrency||undefined,
-        websiteUrl:form.websiteUrl||undefined, mcc:form.mcc||undefined,
-        providerType:form.providerType||undefined, providerBrand:form.providerBrand||undefined
+        registryName:form.registryName||undefined,
+        registrationDate:form.registrationDate||undefined,
+        country:form.country||undefined, registeredAddress:form.registeredAddress||undefined,
+        businessEmail:form.businessEmail||undefined, baseCurrency:form.baseCurrency||undefined
       })
       if (selected.value?.id === editItem.value.id) Object.assign(selected.value, {name:form.name})
       toast.add({severity:'success',summary:'Updated',life:2000})
@@ -422,10 +419,9 @@ async function handleSubmit() {
       await businessEntityApi.create({
         entityType:form.entityType, name:form.name,
         registrationFlow:form.registrationFlow, registryName:form.registryName,
+        registrationDate:form.registrationDate||undefined,
         country:form.country||undefined, registeredAddress:form.registeredAddress||undefined,
-        businessEmail:form.businessEmail||undefined, baseCurrency:form.baseCurrency||undefined,
-        websiteUrl:form.websiteUrl||undefined, mcc:form.mcc||undefined,
-        providerType:form.providerType||undefined, providerBrand:form.providerBrand||undefined
+        businessEmail:form.businessEmail||undefined, baseCurrency:form.baseCurrency||undefined
       })
       toast.add({severity:'success',summary:'Created',life:2000})
     }

@@ -14,12 +14,10 @@
     </div>
 
     <!-- ── Stats row ──────────────────────────────────────────────────────── -->
-    <div class="grid grid-cols-3 sm:grid-cols-5 gap-3 mb-4">
+    <div class="grid grid-cols-3 gap-3 mb-4">
       <StatCard icon="pi-tablet"       color="blue"   label="Total"    :value="total"        />
       <StatCard icon="pi-check-circle" color="emerald" label="Active"  :value="activeCount"  />
       <StatCard icon="pi-times-circle" color="red"    label="Disabled" :value="disabledCount" />
-      <StatCard icon="pi-globe"        color="indigo"  label="Live Mode"  :value="liveCount"  />
-      <StatCard icon="pi-wrench"       color="slate"  label="Test Mode" :value="testCount"   />
     </div>
 
     <!-- ── Filters ────────────────────────────────────────────────────────── -->
@@ -55,11 +53,8 @@
             <Column header="Terminal" style="min-width:220px">
               <template #body="{ data }">
                 <div class="flex items-center gap-3">
-                  <ProviderLogo :brand="data.providerName" :name="data.providerName" size="md" />
-                  <div class="min-w-0">
-                    <p class="text-sm font-semibold text-slate-800 truncate">{{ data.name }}</p>
-                    <p v-if="data.description" class="text-[11px] text-slate-400 truncate">{{ data.description }}</p>
-                  </div>
+                  <ProviderLogo :brand="data.providerBrand" :name="data.providerBrand" size="md" />
+                  <p class="text-sm font-semibold text-slate-800 truncate">{{ data.name }}</p>
                 </div>
               </template>
             </Column>
@@ -83,15 +78,6 @@
                 <code class="text-xs text-slate-400 font-mono">
                   {{ data.id.substring(0,12) }}…
                 </code>
-              </template>
-            </Column>
-
-            <!-- Mode (placeholder) -->
-            <Column header="Mode" style="width:100px">
-              <template #body>
-                <span class="text-xs px-2 py-0.5 rounded-full font-semibold bg-amber-100 text-amber-700">
-                  Sandbox
-                </span>
               </template>
             </Column>
 
@@ -164,13 +150,13 @@
                 <!-- Overview -->
                 <TabPanel value="overview" class="space-y-3">
                   <div class="space-y-0 bg-slate-50/50 rounded-xl px-3 py-1">
-                    <InfoRow label="Terminal ID" :value="selected.id.substring(0,16)+'…'" mono />
-                    <InfoRow label="Provider"    :value="selected.providerName" />
-                    <InfoRow label="Description" :value="selected.description??'—'" />
+                    <InfoRow label="Name"           :value="selected.name" />
+                    <InfoRow label="Provider Brand" :value="selected.providerBrand" />
+                    <InfoRow label="Provider"       :value="selected.providerName" />
                     <InfoRow label="State">
                       <Tag :value="selected.status" :severity="selected.status==='ACTIVE'?'success':'danger'" />
                     </InfoRow>
-                    <InfoRow label="Created"     :value="fmtDate(selected.createdAt)" />
+                    <InfoRow label="Created"        :value="fmtDate(selected.createdAt)" />
                   </div>
                   <div class="flex gap-2 pt-1">
                     <Button :label="selected.status==='ACTIVE'?'Disable':'Enable'"
@@ -305,8 +291,6 @@ const providerOptions = computed(() => {
 
 const activeCount   = computed(() => allItems.value.filter(t => t.status==='ACTIVE').length)
 const disabledCount = computed(() => allItems.value.filter(t => t.status!=='ACTIVE').length)
-const liveCount     = ref(0)
-const testCount     = ref(0)
 
 const createForm = reactive({ providerId:'', providerBrand:'', name:'', status: 'ACTIVE' as 'ACTIVE'|'DISABLED' })
 const statusOpts = [{ label:'Active', value:'ACTIVE' }, { label:'Disabled', value:'DISABLED' }]

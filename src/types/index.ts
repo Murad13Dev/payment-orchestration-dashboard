@@ -316,6 +316,7 @@ export interface CheckoutOptionResponse {
 
 export interface CreateCheckoutOptionRequest {
   shopId: string; name: string; customName?: string
+  status?: CheckoutOptionStatus
   paymentMethod: PaymentMethod; paymentType: PaymentType; currency?: string
   minAmount?: number; maxAmount?: number
   predefinedAmount1?: number; predefinedAmount2?: number; predefinedAmount3?: number; defaultAmount?: number
