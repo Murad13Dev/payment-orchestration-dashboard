@@ -21,7 +21,10 @@
       class="sidebar-root"
     >
       <!-- ── Logo ── -->
-      <div class="sidebar-logo">
+      <!-- Collapsed: bütün logo sahəsi klik ilə açılır -->
+      <!-- Expanded: normal, sağda collapse düyməsi -->
+      <div class="sidebar-logo" :class="!sidebarOpen ? 'sidebar-logo--clickable' : ''"
+           @click="!sidebarOpen && (sidebarOpen = true)">
         <div class="sidebar-logo-icon">
           <i class="pi pi-bolt" style="font-size:15px" />
         </div>
@@ -30,6 +33,12 @@
             <span class="sidebar-logo-name">PayOrch</span>
             <span class="sidebar-logo-sub">Admin Console</span>
           </div>
+        </Transition>
+        <Transition name="fade">
+          <button v-if="sidebarOpen" class="sidebar-collapse-btn"
+                  @click.stop="sidebarOpen = false">
+            <i class="pi pi-chevron-left" style="font-size:11px" />
+          </button>
         </Transition>
       </div>
 
@@ -75,16 +84,6 @@
 
       <!-- ── Footer ── -->
       <div class="sidebar-footer">
-        <!-- Toggle: həmişə eyni yerdə, həmişə görünür -->
-        <button
-          class="sidebar-toggle-btn"
-          :style="sidebarOpen ? 'justify-content:flex-start' : 'justify-content:center'"
-          @click="sidebarOpen = !sidebarOpen"
-          v-tooltip.right="!sidebarOpen ? 'Expand sidebar' : null"
-        >
-          <i :class="['pi', sidebarOpen ? 'pi-angles-left' : 'pi-angles-right']" style="font-size:13px" />
-          <span v-if="sidebarOpen" class="sidebar-item-label" style="color:#475569">Collapse</span>
-        </button>
         <button class="sidebar-logout" @click="handleLogout">
           <i class="pi pi-sign-out sidebar-item-icon" />
           <span v-if="sidebarOpen" class="sidebar-item-label">Sign out</span>
@@ -726,7 +725,34 @@ async function handleLogout() {
   margin-top: 1px;
 }
 
-/* collapse-btn artıq istifadə edilmir — toggle footer-dadır */
+/* Collapsed: logo sahəsi klik ilə açılır */
+.sidebar-logo--clickable {
+  cursor: pointer;
+  transition: background 0.15s;
+}
+.sidebar-logo--clickable:hover {
+  background: rgba(255,255,255,0.05);
+}
+.sidebar-logo--clickable:hover .sidebar-logo-icon {
+  box-shadow: 0 4px 16px rgba(99,102,241,0.6);
+}
+
+/* Collapse button (expanded rejimdə) */
+.sidebar-collapse-btn {
+  width: 22px;
+  height: 22px;
+  border-radius: 6px;
+  background: rgba(255,255,255,0.05);
+  border: none;
+  color: #475569;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.15s, color 0.15s;
+  flex-shrink: 0;
+}
+.sidebar-collapse-btn:hover { background: rgba(255,255,255,0.1); color: #94a3b8; }
 
 /* ── Nav ──────────────────────────────────────────────────────────────────── */
 .sidebar-nav {
@@ -873,30 +899,6 @@ async function handleLogout() {
   flex-shrink: 0;
   padding: 6px 8px 8px;
   border-top: 1px solid rgba(255,255,255,0.05);
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
-
-/* Toggle — həmişə görünür, həmişə eyni yerdə */
-.sidebar-toggle-btn {
-  display: flex;
-  align-items: center;
-  gap: 9px;
-  width: 100%;
-  padding: 8px 10px;
-  background: none;
-  border: none;
-  border-radius: 7px;
-  cursor: pointer;
-  color: #334155;
-  transition: background 0.15s, color 0.15s;
-  font-size: 13px;
-  justify-content: center; /* collapse rejiminde mərkezlə */
-}
-.sidebar-toggle-btn:hover {
-  background: rgba(255,255,255,0.06);
-  color: #94a3b8;
 }
 
 .sidebar-logout {
