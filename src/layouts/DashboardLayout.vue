@@ -555,7 +555,6 @@ const navSections: NavSection[] = [
       { to: '/business-entities', icon: 'pi-building',    label: 'Merchants & Providers', badge: false, permission: 'MERCHANT_VIEW'     },
       { to: '/terminals',         icon: 'pi-tablet',      label: 'PSP Terminals',         badge: false, permission: 'PROVIDER_VIEW'     },
       { to: '/shops',             icon: 'pi-shopping-bag',label: 'Shops',                 badge: false, permission: 'MERCHANT_VIEW'     },
-      { to: '/api-keys',          icon: 'pi-key',         label: 'API Keys',              badge: false, permission: 'MERCHANT_VIEW'    },
       { to: '/audit-logs',        icon: 'pi-history',     label: 'Audit Logs',            badge: false, permission: 'AUDIT_VIEW'        },
       { to: '/admin-users',       icon: 'pi-users',       label: 'Admin Users',           badge: false, permission: 'ADMIN_USER_MANAGE' },
       { to: '/backup',            icon: 'pi-database',    label: 'Backup',                badge: false, permission: 'COMPLIANCE_VIEW'   }

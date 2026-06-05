@@ -122,7 +122,7 @@
           <div class="bg-white rounded-xl border border-slate-200 overflow-hidden">
             <DataTable :value="connectors" :loading="loadingConnectors"
                        row-hover class="cursor-pointer"
-                       @row-click="e => router.push(`/connectors/${e.data.id}`)">
+                       @row-click="e => openConnectorDetail(e.data)">
               <Column field="name" header="Name" />
               <Column field="paymentMethod" header="Method" style="width:110px">
                 <template #body="{ data }"><Tag :value="data.paymentMethod || '—'" severity="info" /></template>
@@ -145,19 +145,86 @@
                   <Tag :value="data.status" :severity="data.status === 'ACTIVE' ? 'success' : 'danger'" />
                 </template>
               </Column>
-              <Column header="" style="width:80px">
+              <Column header="" style="width:50px">
                 <template #body="{ data }">
                   <div class="flex items-center gap-1" @click.stop>
                     <Button :icon="data.status === 'ACTIVE' ? 'pi pi-ban' : 'pi pi-check'"
                             :severity="data.status === 'ACTIVE' ? 'danger' : 'success'"
                             text rounded size="small" @click="toggleConnectorStatus(data)" />
-                    <i class="pi pi-angle-right text-slate-300" />
                   </div>
                 </template>
               </Column>
               <template #empty><div class="text-center py-8 text-slate-400">No connectors</div></template>
             </DataTable>
           </div>
+
+          <!-- Connector Detail Dialog (inline — no page navigation needed) -->
+          <Dialog v-model:visible="showConnectorDetail"
+                  :header="activeConnector?.name ?? 'Connector'"
+                  :modal="true" :style="{ width: '620px' }">
+            <div v-if="activeConnector" class="pt-2 space-y-4">
+              <!-- Status + breadcrumb -->
+              <div class="flex items-center justify-between">
+                <div class="flex items-center gap-2 text-xs text-slate-400">
+                  <span>{{ activeConnector.pspTerminalName }}</span>
+                  <i class="pi pi-angle-right" />
+                  <span>{{ activeConnector.providerName }}</span>
+                </div>
+                <div class="flex items-center gap-2">
+                  <Tag :value="activeConnector.status" :severity="activeConnector.status === 'ACTIVE' ? 'success' : 'danger'" />
+                  <Button :label="activeConnector.status === 'ACTIVE' ? 'Disable' : 'Enable'"
+                          :severity="activeConnector.status === 'ACTIVE' ? 'danger' : 'success'"
+                          size="small" outlined @click="toggleActiveConnectorStatus" />
+                </div>
+              </div>
+
+              <!-- Routing + Commission grid -->
+              <div class="grid grid-cols-2 gap-3 text-sm bg-slate-50 rounded-xl p-4">
+                <div><span class="text-slate-400 text-xs">Method</span><p class="font-medium">{{ activeConnector.paymentMethod || '—' }}</p></div>
+                <div><span class="text-slate-400 text-xs">Currency</span><p class="font-medium font-mono">{{ activeConnector.terminalCurrency || '—' }}</p></div>
+                <div><span class="text-slate-400 text-xs">Priority</span><p class="font-medium">{{ activeConnector.priority }}</p></div>
+                <div><span class="text-slate-400 text-xs">Weight</span><p class="font-medium">{{ activeConnector.weight }}</p></div>
+                <div><span class="text-slate-400 text-xs">DP Min / %</span><p class="font-medium font-mono">{{ activeConnector.dpMinCommission ?? 0 }} / {{ activeConnector.dpCommissionPercent ?? 0 }}%</p></div>
+                <div><span class="text-slate-400 text-xs">WD Min / %</span><p class="font-medium font-mono">{{ activeConnector.wdMinCommission ?? 0 }} / {{ activeConnector.wdCommissionPercent ?? 0 }}%</p></div>
+              </div>
+
+              <!-- Filters -->
+              <div>
+                <div class="flex items-center justify-between mb-2">
+                  <p class="text-sm font-semibold text-slate-700">Routing Filters</p>
+                  <Button v-if="!editingConnectorFilters" label="Edit" icon="pi pi-pencil"
+                          text size="small" @click="startEditConnectorFilters" />
+                </div>
+                <div v-if="!editingConnectorFilters">
+                  <div v-if="activeConnector.filters?.length" class="space-y-1.5">
+                    <div v-for="f in activeConnector.filters" :key="f.id"
+                         class="flex items-center justify-between px-3 py-2 bg-slate-50 rounded-lg text-xs">
+                      <span class="font-medium text-slate-600 uppercase tracking-wide">{{ f.filterType.replace(/_/g, ' ') }}</span>
+                      <code class="text-slate-700 bg-white px-2 py-0.5 rounded border border-slate-200">{{ f.filterValue }}</code>
+                    </div>
+                  </div>
+                  <p v-else class="text-xs text-slate-400">No filters — connector accepts all traffic</p>
+                </div>
+                <div v-else class="space-y-2">
+                  <div v-for="(f, i) in connectorFilterRows" :key="i" class="flex gap-2 items-start">
+                    <Select v-model="f.filterType" :options="connectorFilterTypeOptions"
+                            option-label="label" option-value="value" placeholder="Type" class="flex-1" />
+                    <InputText v-model="f.filterValue" placeholder="Value" class="flex-1" />
+                    <Button icon="pi pi-trash" severity="danger" text rounded size="small"
+                            @click="connectorFilterRows.splice(i, 1)" />
+                  </div>
+                  <Button label="Add Filter" icon="pi pi-plus" text size="small"
+                          @click="connectorFilterRows.push({ filterType: '', filterValue: '' })" />
+                  <div class="flex gap-2 pt-1 border-t border-slate-100">
+                    <Button label="Cancel" severity="secondary" text size="small"
+                            @click="editingConnectorFilters = false" />
+                    <Button label="Save Filters" size="small" :loading="savingConnectorFilters"
+                            @click="saveActiveConnectorFilters" />
+                  </div>
+                </div>
+              </div>
+            </div>
+          </Dialog>
 
           <Dialog v-model:visible="showAddConnector" header="Add Connector" :modal="true" :style="{ width: '580px' }">
             <form class="pt-2" @submit.prevent="handleAddConnector">
@@ -543,6 +610,26 @@ const booleanCheckoutFields: Record<string, string> = {
 
 const connectors = ref<ConnectorResponse[]>([]); const loadingConnectors = ref(false)
 const showAddConnector = ref(false); const savingConnector = ref(false)
+
+// Inline connector detail
+const showConnectorDetail = ref(false)
+const activeConnector = ref<ConnectorResponse | null>(null)
+const editingConnectorFilters = ref(false)
+const savingConnectorFilters = ref(false)
+const connectorFilterRows = ref<{ filterType: string; filterValue: string }[]>([])
+const connectorFilterTypeOptions = [
+  { label: 'Currency',        value: 'CURRENCY'       },
+  { label: 'Payment Method',  value: 'PAYMENT_METHOD' },
+  { label: 'Payment Type',    value: 'PAYMENT_TYPE'   },
+  { label: 'Country',         value: 'COUNTRY'        },
+  { label: 'Amount Min',      value: 'AMOUNT_MIN'     },
+  { label: 'Amount Max',      value: 'AMOUNT_MAX'     },
+  { label: 'IP Version',      value: 'IP_VERSION'     },
+  { label: 'IP Country',      value: 'IP_COUNTRY'     },
+  { label: 'Email Whitelist', value: 'EMAIL_WHITELIST'},
+  { label: 'Email Blacklist', value: 'EMAIL_BLACKLIST'},
+  { label: 'Routing Group',   value: 'ROUTING_GROUP'  }
+]
 const connectorForm = reactive({ pspTerminalId: '', name: '', paymentMethod: '', terminalCurrency: '', priority: 1, weight: 100, dpMinCommission: 0, dpCommissionPercent: 0, wdMinCommission: 0, wdCommissionPercent: 0 })
 const terminals = ref<TerminalResponse[]>([]); const loadingTerminals = ref(false)
 
@@ -647,6 +734,38 @@ async function loadConnectors() {
   try { const { data } = await connectorApi.list({ shopId, size: 100 }); connectors.value = data.data.content }
   finally { loadingConnectors.value = false }
 }
+async function openConnectorDetail(c: ConnectorResponse) {
+  // Load full connector with filters
+  const { data } = await connectorApi.getById(c.id)
+  activeConnector.value = data.data
+  editingConnectorFilters.value = false
+  showConnectorDetail.value = true
+}
+function startEditConnectorFilters() {
+  connectorFilterRows.value = (activeConnector.value?.filters ?? []).map(f => ({ filterType: f.filterType as string, filterValue: f.filterValue }))
+  editingConnectorFilters.value = true
+}
+async function saveActiveConnectorFilters() {
+  if (!activeConnector.value) return
+  savingConnectorFilters.value = true
+  try {
+    const { data } = await connectorApi.updateFilters(activeConnector.value.id, connectorFilterRows.value.filter(f => f.filterType && f.filterValue))
+    activeConnector.value = data.data
+    editingConnectorFilters.value = false
+    toast.add({ severity: 'success', summary: 'Filters saved', life: 2000 })
+  } catch (e: any) {
+    toast.add({ severity: 'error', summary: e?.response?.data?.message ?? 'Error', life: 4000 })
+  } finally { savingConnectorFilters.value = false }
+}
+async function toggleActiveConnectorStatus() {
+  if (!activeConnector.value) return
+  const next = activeConnector.value.status === 'ACTIVE' ? 'DISABLED' : 'ACTIVE'
+  await connectorApi.updateStatus(activeConnector.value.id, next)
+  activeConnector.value.status = next as any
+  const c = connectors.value.find(x => x.id === activeConnector.value!.id)
+  if (c) c.status = next as any
+}
+
 async function openAddConnector() {
   Object.assign(connectorForm, { pspTerminalId: '', name: '', paymentMethod: '', terminalCurrency: '', priority: 1, weight: 100, dpMinCommission: 0, dpCommissionPercent: 0, wdMinCommission: 0, wdCommissionPercent: 0 })
   if (!terminals.value.length) {

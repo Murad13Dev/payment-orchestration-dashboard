@@ -140,105 +140,52 @@
               </div>
             </div>
 
-            <!-- Tabs -->
-            <Tabs v-model:value="detailTab">
-              <TabList class="px-3 border-b border-slate-100 overflow-x-auto">
-                <Tab value="general">General Info</Tab>
-                <Tab value="processing">Processing Settings</Tab>
-                <Tab value="checkout">Checkout Settings</Tab>
-                <Tab value="options">Checkout Options</Tab>
-                <Tab value="apikeys">API Keys</Tab>
-              </TabList>
-
-              <TabPanels class="flex-1 overflow-auto">
-
-                <!-- General Info -->
-                <TabPanel value="general" class="p-4 space-y-4">
-                  <div class="space-y-0 bg-slate-50/50 rounded-xl px-3 py-1">
-                    <InfoRow label="Shop Name"    :value="selected.name" />
-                    <InfoRow label="Display Name" :value="selected.displayName ?? '—'" />
-                    <InfoRow label="Domain"       :value="selected.url ?? '—'" />
-                    <InfoRow label="Country">
-                      <div v-if="selected.addressCountry" class="flex items-center gap-1.5">
-                        <FlagImg :code="selected.addressCountry" size="sm" />
-                        <span class="text-xs font-medium text-slate-700">{{ countryName(selected.addressCountry) }}</span>
-                      </div>
-                      <span v-else class="text-slate-400 text-xs">—</span>
-                    </InfoRow>
-                    <InfoRow label="Return URL"   :value="selected.returnUrl ?? '—'" />
-                    <InfoRow label="Webhook URL"  :value="selected.webhookUrl ?? '—'" />
-                    <InfoRow label="Merchant">
-                      <button class="text-xs text-blue-500 hover:text-blue-700 font-medium"
-                              @click="router.push(`/merchants/${selected.merchantId}`)">
-                        {{ selected.merchantName }}
-                      </button>
-                    </InfoRow>
+            <!-- Info + Quick Settings -->
+            <div class="p-4 flex-1 overflow-auto space-y-4">
+              <div class="space-y-0 bg-slate-50/50 rounded-xl px-3 py-1">
+                <InfoRow label="Shop Name"    :value="selected.name" />
+                <InfoRow label="Display Name" :value="selected.displayName ?? '—'" />
+                <InfoRow label="Domain"       :value="selected.url ?? '—'" />
+                <InfoRow label="Country">
+                  <div v-if="selected.addressCountry" class="flex items-center gap-1.5">
+                    <FlagImg :code="selected.addressCountry" size="sm" />
+                    <span class="text-xs font-medium text-slate-700">{{ countryName(selected.addressCountry) }}</span>
                   </div>
+                  <span v-else class="text-slate-400 text-xs">—</span>
+                </InfoRow>
+                <InfoRow label="Return URL"   :value="selected.returnUrl ?? '—'" />
+                <InfoRow label="Webhook URL"  :value="selected.webhookUrl ?? '—'" />
+                <InfoRow label="Merchant">
+                  <button class="text-xs text-blue-500 hover:text-blue-700 font-medium"
+                          @click="router.push(`/merchants/${selected.merchantId}`)">
+                    {{ selected.merchantName }}
+                  </button>
+                </InfoRow>
+              </div>
 
-                  <!-- Quick Settings -->
-                  <div>
-                    <p class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-2.5">Quick Settings</p>
-                    <div v-if="checkoutSettings" class="space-y-2.5">
-                      <ToggleRow label="Skip Checkout Page"
-                                 :value="checkoutSettings.skipCheckoutPage"
-                                 @change="patchCheckout('skipCheckoutPage', $event)" />
-                      <ToggleRow label="Show Logo"
-                                 :value="checkoutSettings.showLogo"
-                                 @change="patchCheckout('showLogo', $event)" />
-                      <ToggleRow label="Show Shop Info"
-                                 :value="checkoutSettings.showShopInfo"
-                                 @change="patchCheckout('showShopInfo', $event)" />
-                      <ToggleRow label="Show Decline Reason"
-                                 :value="checkoutSettings.showDeclineReason"
-                                 @change="patchCheckout('showDeclineReason', $event)" />
-                    </div>
-                    <div v-else class="text-xs text-slate-400">Loading settings…</div>
-                  </div>
+              <div>
+                <p class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-2.5">Quick Settings</p>
+                <div v-if="checkoutSettings" class="space-y-2.5">
+                  <ToggleRow label="Skip Checkout Page"
+                             :value="checkoutSettings.skipCheckoutPage"
+                             @change="patchCheckout('skipCheckoutPage', $event)" />
+                  <ToggleRow label="Show Logo"
+                             :value="checkoutSettings.showLogo"
+                             @change="patchCheckout('showLogo', $event)" />
+                  <ToggleRow label="Show Shop Info"
+                             :value="checkoutSettings.showShopInfo"
+                             @change="patchCheckout('showShopInfo', $event)" />
+                  <ToggleRow label="Show Decline Reason"
+                             :value="checkoutSettings.showDeclineReason"
+                             @change="patchCheckout('showDeclineReason', $event)" />
+                </div>
+                <div v-else class="text-xs text-slate-400">Loading settings…</div>
+              </div>
 
-                  <!-- Go to full detail -->
-                  <Button label="Open Full Settings" icon="pi pi-arrow-up-right"
-                          severity="secondary" outlined size="small" class="w-full"
-                          @click="router.push(`/shops/${selected.id}`)" />
-                </TabPanel>
-
-                <!-- Processing Settings placeholder -->
-                <TabPanel value="processing" class="p-4">
-                  <div class="py-8 text-center text-slate-400 text-sm">
-                    <i class="pi pi-cog text-3xl text-slate-200 block mb-2"/>
-                    <Button label="Open Full Settings" size="small" text
-                            @click="router.push(`/shops/${selected.id}?tab=1`)" />
-                  </div>
-                </TabPanel>
-
-                <!-- Checkout Settings placeholder -->
-                <TabPanel value="checkout" class="p-4">
-                  <div class="py-8 text-center text-slate-400 text-sm">
-                    <i class="pi pi-shopping-cart text-3xl text-slate-200 block mb-2"/>
-                    <Button label="Open Checkout Settings" size="small" text
-                            @click="router.push(`/shops/${selected.id}?tab=2`)" />
-                  </div>
-                </TabPanel>
-
-                <!-- Checkout Options placeholder -->
-                <TabPanel value="options" class="p-4">
-                  <div class="py-8 text-center text-slate-400 text-sm">
-                    <i class="pi pi-list text-3xl text-slate-200 block mb-2"/>
-                    <Button label="Open Checkout Options" size="small" text
-                            @click="router.push(`/shops/${selected.id}?tab=4`)" />
-                  </div>
-                </TabPanel>
-
-                <!-- API Keys -->
-                <TabPanel value="apikeys" class="p-4">
-                  <div class="py-8 text-center text-slate-400 text-sm">
-                    <i class="pi pi-key text-3xl text-slate-200 block mb-2"/>
-                    <Button label="Open API Keys" size="small" text
-                            @click="router.push(`/shops/${selected.id}?tab=5`)" />
-                  </div>
-                </TabPanel>
-
-              </TabPanels>
-            </Tabs>
+              <Button label="Open Full Shop Settings →" icon="pi pi-arrow-up-right"
+                      size="small" class="w-full"
+                      @click="router.push(`/shops/${selected.id}`)" />
+            </div>
           </div>
         </div>
       </Transition>
@@ -302,7 +249,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, reactive, onMounted, watch, defineComponent, h } from 'vue'
+import { ref, reactive, onMounted, defineComponent, h } from 'vue'
 import { useRouter } from 'vue-router'
 import { useToast }  from 'primevue/usetoast'
 import { shopApi }       from '@/api/shops'
@@ -319,11 +266,6 @@ import InputIcon  from 'primevue/inputicon'
 import Select     from 'primevue/select'
 import Dialog     from 'primevue/dialog'
 import Tag        from 'primevue/tag'
-import Tabs       from 'primevue/tabs'
-import TabList    from 'primevue/tablist'
-import Tab        from 'primevue/tab'
-import TabPanels  from 'primevue/tabpanels'
-import TabPanel   from 'primevue/tabpanel'
 import ToggleSwitch from 'primevue/toggleswitch'
 
 const router = useRouter()
@@ -338,7 +280,6 @@ const showCreate = ref(false)
 const showKey    = ref(false)
 const newKey     = ref('')
 const selected   = ref<ShopResponse | null>(null)
-const detailTab  = ref('general')
 const checkoutSettings = ref<CheckoutSettingsResponse | null>(null)
 const page       = ref(0)
 const pageSize   = ref(20)
@@ -373,7 +314,6 @@ async function load(p = page.value) {
 function selectRow(item: ShopResponse) {
   if (selected.value?.id === item.id) { selected.value=null; return }
   selected.value = item
-  detailTab.value = 'general'
   checkoutSettings.value = null
   loadCheckoutSettings(item.id)
 }
