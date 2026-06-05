@@ -243,16 +243,66 @@
                   <Tag :value="data.status" :severity="data.status === 'ENABLED' ? 'success' : 'danger'" />
                 </template>
               </Column>
-              <Column header="" style="width:60px">
+              <Column header="" style="width:110px">
                 <template #body="{ data }">
-                  <Button :icon="data.status === 'ENABLED' ? 'pi pi-ban' : 'pi pi-check'"
-                          :severity="data.status === 'ENABLED' ? 'danger' : 'success'"
-                          text rounded size="small" @click="toggleOptionStatus(data)" />
+                  <div class="flex items-center gap-1">
+                    <Button icon="pi pi-pencil" text rounded size="small" v-tooltip="'Edit'"
+                            @click="openEditOption(data)" />
+                    <Button icon="pi pi-list" text rounded size="small" v-tooltip="'Additional Fields'"
+                            @click="openAdditionalFields(data)" />
+                    <Button :icon="data.status === 'ENABLED' ? 'pi pi-ban' : 'pi pi-check'"
+                            :severity="data.status === 'ENABLED' ? 'danger' : 'success'"
+                            text rounded size="small" @click="toggleOptionStatus(data)" />
+                  </div>
                 </template>
               </Column>
               <template #empty><div class="text-center py-8 text-slate-400">No checkout options</div></template>
             </DataTable>
           </div>
+
+          <!-- Edit Checkout Option -->
+          <Dialog v-model:visible="showEditOption" header="Edit Checkout Option" :modal="true" :style="{ width: '440px' }">
+            <form class="pt-2 flex flex-col gap-4" @submit.prevent="saveEditOption">
+              <div class="flex flex-col gap-1.5">
+                <label class="text-sm font-medium text-slate-700">Name *</label>
+                <InputText v-model="editOptionForm.name" required />
+              </div>
+              <div class="flex flex-col gap-1.5">
+                <label class="text-sm font-medium text-slate-700">Sort Order</label>
+                <InputNumber v-model="editOptionForm.sortOrder" :min="0" />
+              </div>
+              <div class="flex justify-end gap-2 pt-2">
+                <Button label="Cancel" severity="secondary" text @click="showEditOption = false" />
+                <Button label="Save" type="submit" :loading="savingEditOption" />
+              </div>
+            </form>
+          </Dialog>
+
+          <!-- Additional Fields -->
+          <Dialog v-model:visible="showAdditionalFields" header="Additional Fields" :modal="true" :style="{ width: '560px' }">
+            <div class="pt-2">
+              <p class="text-xs text-slate-400 mb-3">Select which fields will appear on the checkout page for this option.</p>
+              <div v-if="loadingAdditionalFields" class="py-6 text-center text-slate-400 text-sm">Loading…</div>
+              <div v-else class="space-y-1.5 max-h-[420px] overflow-auto pr-1">
+                <div v-for="f in additionalFieldSelections" :key="f.fieldType"
+                     class="flex items-center justify-between p-2.5 rounded-lg hover:bg-slate-50 border border-transparent"
+                     :class="f.checked ? 'bg-blue-50/40 border-blue-100' : ''">
+                  <div class="flex items-center gap-2.5">
+                    <Checkbox v-model="f.checked" :binary="true" />
+                    <span class="text-sm text-slate-700">{{ f.label }}</span>
+                  </div>
+                  <div v-if="f.checked" class="flex items-center gap-2">
+                    <span class="text-xs text-slate-400">Required</span>
+                    <ToggleSwitch v-model="f.required" />
+                  </div>
+                </div>
+              </div>
+              <div class="flex justify-end gap-2 pt-4 border-t border-slate-100 mt-3">
+                <Button label="Cancel" severity="secondary" text @click="showAdditionalFields = false" />
+                <Button label="Save Fields" :loading="savingAdditionalFields" @click="saveAdditionalFields" />
+              </div>
+            </div>
+          </Dialog>
 
           <Dialog v-model:visible="showAddOption" header="Add Checkout Option" :modal="true" :style="{ width: '640px' }">
             <form class="pt-2" @submit.prevent="handleAddOption">
@@ -467,6 +517,7 @@ import Button from 'primevue/button'; import InputText from 'primevue/inputtext'
 import ToggleSwitch from 'primevue/toggleswitch'; import Select from 'primevue/select'
 import DataTable from 'primevue/datatable'; import Column from 'primevue/column'
 import Tag from 'primevue/tag'; import Dialog from 'primevue/dialog'; import Message from 'primevue/message'
+import Checkbox from 'primevue/checkbox'
 
 const route = useRoute(); const router = useRouter(); const toast = useToast()
 const shopId = route.params.id as string
@@ -503,6 +554,41 @@ const apiKeys = ref<ApiKeyResponse[]>([]); const loadingKeys = ref(false)
 const showCreateKey = ref(false); const savingKey = ref(false)
 const showNewKeyDialog = ref(false); const newPublicKey = ref(''); const newSecretKey = ref('')
 const keyForm = reactive({ name: '' })
+
+// Edit checkout option
+const showEditOption = ref(false); const savingEditOption = ref(false)
+const editingOptionId = ref('')
+const editOptionForm = reactive({ name: '', sortOrder: 0 })
+
+// Additional fields
+const showAdditionalFields = ref(false); const loadingAdditionalFields = ref(false); const savingAdditionalFields = ref(false)
+const editingAdditionalOptionId = ref('')
+
+const ADDITIONAL_FIELD_LABELS: Record<string, string> = {
+  CUSTOMER_CITIZENSHIP_COUNTRY: 'Customer Citizenship Country',
+  CUSTOMER_FIRST_NAME: 'Customer First Name',
+  CUSTOMER_LAST_NAME: 'Customer Last Name',
+  CUSTOMER_DATE_OF_BIRTH: 'Customer Date of Birth',
+  CUSTOMER_EMAIL: 'Customer Email',
+  CUSTOMER_PHONE: 'Customer Phone',
+  CUSTOMER_ACCOUNT_NUMBER: 'Customer Account Number',
+  BILLING_COUNTRY: 'Billing Country',
+  BILLING_ADDRESS_LINE_1: 'Billing Address Line 1',
+  BILLING_ADDRESS_LINE_2: 'Billing Address Line 2',
+  BILLING_CITY: 'Billing City',
+  BILLING_POSTAL_CODE: 'Billing Postal Code',
+  BILLING_STATE: 'Billing State',
+  BILLING_STATE_CODE_CA: 'Billing State Code (CA)',
+  BILLING_STATE_CODE_US: 'Billing State Code (US)',
+  DOCUMENT_NUMBER_BR_CPF: 'Document Number BR_CPF',
+  DOCUMENT_NUMBER_MX_CURP: 'Document Number MX_CURP',
+  DOCUMENT_NUMBER_VN_TIN: 'Document Number VN_TIN',
+  OPTIONAL_PIN: 'Optional PIN'
+}
+
+const additionalFieldSelections = ref(
+  Object.keys(ADDITIONAL_FIELD_LABELS).map(ft => ({ fieldType: ft, label: ADDITIONAL_FIELD_LABELS[ft], checked: false, required: false }))
+)
 
 const paymentMethodOptions = [
   { label: 'Card', value: 'CARD' }, { label: 'Bank Transfer', value: 'BANK_TRANSFER' },
@@ -603,6 +689,54 @@ async function handleAddOption() {
     showAddOption.value = false; toast.add({ severity: 'success', summary: 'Option added', life: 2000 }); loadCheckoutOptions()
   } finally { savingOption.value = false }
 }
+function openEditOption(o: CheckoutOptionResponse) {
+  editingOptionId.value = o.id
+  Object.assign(editOptionForm, { name: o.name, sortOrder: o.sortOrder ?? 0 })
+  showEditOption.value = true
+}
+async function saveEditOption() {
+  savingEditOption.value = true
+  try {
+    const updated = await checkoutOptionApi.update(editingOptionId.value, { name: editOptionForm.name, sortOrder: editOptionForm.sortOrder })
+    const idx = checkoutOptions.value.findIndex(o => o.id === editingOptionId.value)
+    if (idx !== -1) checkoutOptions.value[idx] = updated.data.data
+    showEditOption.value = false
+    toast.add({ severity: 'success', summary: 'Option updated', life: 2000 })
+  } catch (e: any) {
+    const d = e?.response?.data
+    toast.add({ severity: 'error', summary: d?.message ?? 'Error', life: 4000 })
+  } finally { savingEditOption.value = false }
+}
+
+async function openAdditionalFields(o: CheckoutOptionResponse) {
+  editingAdditionalOptionId.value = o.id
+  loadingAdditionalFields.value = true
+  showAdditionalFields.value = true
+  try {
+    const { data } = await checkoutOptionApi.getById(o.id)
+    const active = new Map<string, typeof data.data.additionalFields[0]>((data.data.additionalFields ?? []).map(f => [f.fieldType as string, f]))
+    additionalFieldSelections.value = Object.keys(ADDITIONAL_FIELD_LABELS).map(ft => ({
+      fieldType: ft,
+      label: ADDITIONAL_FIELD_LABELS[ft],
+      checked: active.has(ft),
+      required: active.get(ft)?.required ?? false
+    }))
+  } finally { loadingAdditionalFields.value = false }
+}
+async function saveAdditionalFields() {
+  savingAdditionalFields.value = true
+  try {
+    const fields = additionalFieldSelections.value
+      .filter(f => f.checked)
+      .map((f, i) => ({ fieldType: f.fieldType, required: f.required, sortOrder: i }))
+    await checkoutOptionApi.updateAdditionalFields(editingAdditionalOptionId.value, fields)
+    showAdditionalFields.value = false
+    toast.add({ severity: 'success', summary: 'Additional fields saved', life: 2000 })
+  } catch (e: any) {
+    toast.add({ severity: 'error', summary: e?.response?.data?.message ?? 'Error', life: 4000 })
+  } finally { savingAdditionalFields.value = false }
+}
+
 async function toggleOptionStatus(o: CheckoutOptionResponse) {
   const next = o.status === 'ENABLED' ? 'DISABLED' : 'ENABLED'
   try { await checkoutOptionApi.updateStatus(o.id, next); o.status = next as any } catch {}
