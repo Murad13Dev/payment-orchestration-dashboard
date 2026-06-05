@@ -33,49 +33,71 @@
         </Transition>
       </div>
 
-      <!-- Nav — only sections/items the user has permission to see -->
-      <nav class="flex-1 overflow-y-auto py-3 px-2 space-y-0.5">
+      <!-- Nav — IntelliJ IDEA style collapsible sections -->
+      <nav class="flex-1 overflow-y-auto py-2 px-1.5">
         <template v-for="section in visibleNavSections" :key="section.label">
-          <Transition name="fade">
-            <p v-if="sidebarOpen"
-               class="text-xs font-semibold uppercase tracking-widest px-3 pt-4 pb-1.5 first:pt-2"
-               style="color: #475569">
-              {{ section.label }}
-            </p>
-            <div v-else class="py-2 border-b border-white/5 mx-2" />
-          </Transition>
 
-          <RouterLink
-            v-for="item in section.items"
-            :key="item.to"
-            :to="item.to"
-            v-tooltip.right="(!sidebarOpen && !isMobile) ? item.label : null"
-            :class="[
-              'flex items-center gap-3 rounded-lg px-3 py-2.5 transition-all duration-150 group relative',
-              isActive(item.to)
-                ? 'bg-blue-600 text-white shadow-sm'
-                : 'text-slate-400 hover:bg-white/5 hover:text-white'
-            ]"
-            @click="isMobile && (sidebarOpen = false)"
+          <!-- ── Section header (expanded sidebar) ── -->
+          <button
+            v-if="sidebarOpen"
+            class="w-full flex items-center gap-2 px-2 py-1.5 rounded-md mt-2 mb-0.5 transition-colors duration-150 hover:bg-white/5 group"
+            @click="toggleSection(section.label)"
           >
-            <i :class="[
-              'pi flex-shrink-0 text-sm',
-              item.icon,
-              isActive(item.to) ? 'text-white' : 'text-slate-500 group-hover:text-slate-300'
-            ]" style="width:18px;text-align:center" />
-
-            <Transition name="fade">
-              <span v-if="sidebarOpen" class="text-sm font-medium flex-1 truncate">{{ item.label }}</span>
-            </Transition>
-
-            <!-- Unread badge -->
-            <span v-if="item.badge && notifStore.unreadCount > 0 && sidebarOpen"
-                  class="bg-red-500 text-white text-xs rounded-full min-w-[18px] h-[18px] flex items-center justify-center px-1 font-bold">
-              {{ notifStore.unreadCount > 9 ? '9+' : notifStore.unreadCount }}
+            <!-- Colored folder icon -->
+            <div :class="['w-5 h-5 rounded flex items-center justify-center flex-shrink-0 transition-all', section.folderColor]">
+              <i :class="['pi text-[11px] text-white', section.folderIcon]" />
+            </div>
+            <span class="text-[11px] font-bold uppercase tracking-widest flex-1 text-left truncate" style="color:#64748b">
+              {{ section.label }}
             </span>
-            <span v-if="item.badge && notifStore.unreadCount > 0 && !sidebarOpen"
-                  class="absolute top-1.5 right-1.5 w-2 h-2 bg-red-500 rounded-full" />
-          </RouterLink>
+            <!-- Chevron -->
+            <i :class="[
+              'pi text-[10px] flex-shrink-0 transition-transform duration-200',
+              expandedSections.has(section.label) ? 'pi-chevron-down text-slate-400' : 'pi-chevron-right text-slate-600'
+            ]" />
+          </button>
+
+          <!-- ── Divider in icon-only mode ── -->
+          <div v-else class="border-t border-white/5 my-2 mx-1" />
+
+          <!-- ── Items ── -->
+          <div
+            v-show="!sidebarOpen || expandedSections.has(section.label)"
+            class="nav-section-items"
+          >
+            <RouterLink
+              v-for="item in section.items"
+              :key="item.to"
+              :to="item.to"
+              v-tooltip.right="(!sidebarOpen && !isMobile) ? item.label : null"
+              :class="[
+                'flex items-center gap-2.5 rounded-md py-2 mb-0.5 transition-all duration-150 group relative',
+                sidebarOpen ? 'pl-9 pr-2' : 'px-3 justify-center',
+                isActive(item.to)
+                  ? 'bg-blue-600 text-white shadow-sm'
+                  : 'text-slate-400 hover:bg-white/5 hover:text-white'
+              ]"
+              @click="isMobile && (sidebarOpen = false)"
+            >
+              <i :class="[
+                'pi flex-shrink-0',
+                item.icon,
+                sidebarOpen ? 'text-[13px]' : 'text-sm',
+                isActive(item.to) ? 'text-white' : 'text-slate-500 group-hover:text-slate-300'
+              ]" style="width:15px;text-align:center" />
+
+              <span v-if="sidebarOpen" class="text-sm flex-1 truncate leading-tight">{{ item.label }}</span>
+
+              <!-- Unread badge -->
+              <span v-if="item.badge && notifStore.unreadCount > 0 && sidebarOpen"
+                    class="bg-red-500 text-white text-[10px] rounded-full min-w-[16px] h-4 flex items-center justify-center px-1 font-bold">
+                {{ notifStore.unreadCount > 9 ? '9+' : notifStore.unreadCount }}
+              </span>
+              <span v-if="item.badge && notifStore.unreadCount > 0 && !sidebarOpen"
+                    class="absolute top-1 right-1 w-2 h-2 bg-red-500 rounded-full" />
+            </RouterLink>
+          </div>
+
         </template>
       </nav>
 
@@ -538,12 +560,18 @@ type NavItem = {
 
 type NavSection = {
   label: string
+  folderIcon: string
+  folderColor: string   // Tailwind bg class
+  defaultExpanded: boolean
   items: NavItem[]
 }
 
 const navSections: NavSection[] = [
   {
     label: 'Overview',
+    folderIcon: 'pi-home',
+    folderColor: 'bg-slate-600',
+    defaultExpanded: true,
     items: [
       { to: '/dashboard',     icon: 'pi-home',  label: 'Dashboard',     badge: false },
       { to: '/notifications', icon: 'pi-bell',  label: 'Notifications', badge: true, permission: 'PAYMENT_VIEW' }
@@ -551,41 +579,83 @@ const navSections: NavSection[] = [
   },
   {
     label: 'Configuration',
+    folderIcon: 'pi-sliders-h',
+    folderColor: 'bg-blue-600',
+    defaultExpanded: true,
     items: [
-      { to: '/business-entities', icon: 'pi-building',    label: 'Merchants & Providers', badge: false, permission: 'MERCHANT_VIEW'     },
-      { to: '/terminals',         icon: 'pi-tablet',      label: 'PSP Terminals',         badge: false, permission: 'PROVIDER_VIEW'     },
-      { to: '/shops',             icon: 'pi-shopping-bag',label: 'Shops',                 badge: false, permission: 'MERCHANT_VIEW'     },
-      { to: '/audit-logs',        icon: 'pi-history',     label: 'Audit Logs',            badge: false, permission: 'AUDIT_VIEW'        },
-      { to: '/admin-users',       icon: 'pi-users',       label: 'Admin Users',           badge: false, permission: 'ADMIN_USER_MANAGE' },
-      { to: '/backup',            icon: 'pi-database',    label: 'Backup',                badge: false, permission: 'COMPLIANCE_VIEW'   }
+      { to: '/business-entities', icon: 'pi-building',    label: 'Merchants & Providers', badge: false, permission: 'MERCHANT_VIEW' },
+      { to: '/terminals',         icon: 'pi-tablet',      label: 'PSP Terminals',         badge: false, permission: 'PROVIDER_VIEW' },
+      { to: '/shops',             icon: 'pi-shopping-bag',label: 'Shops',                 badge: false, permission: 'MERCHANT_VIEW' },
     ]
   },
   {
     label: 'Payments',
+    folderIcon: 'pi-credit-card',
+    folderColor: 'bg-emerald-600',
+    defaultExpanded: true,
     items: [
-      { to: '/payments',    icon: 'pi-credit-card', label: 'Payments',    badge: false, permission: 'PAYMENT_VIEW'    },
-      { to: '/operations',  icon: 'pi-wrench',      label: 'Manual Ops',  badge: false, permission: 'PAYMENT_VIEW'    }
+      { to: '/payments',    icon: 'pi-credit-card',          label: 'Payments',    badge: false, permission: 'PAYMENT_VIEW'    },
+      { to: '/settlements', icon: 'pi-money-bill',           label: 'Settlements', badge: false, permission: 'SETTLEMENT_VIEW' },
+      { to: '/disputes',    icon: 'pi-shield',               label: 'Disputes',    badge: false, permission: 'DISPUTE_VIEW'    },
+      { to: '/operations',  icon: 'pi-wrench',               label: 'Manual Ops',  badge: false, permission: 'PAYMENT_VIEW'    },
     ]
   },
   {
     label: 'Finance',
+    folderIcon: 'pi-chart-line',
+    folderColor: 'bg-teal-600',
+    defaultExpanded: false,
     items: [
-      { to: '/settlements',   icon: 'pi-money-bill',  label: 'Settlements',   badge: false, permission: 'SETTLEMENT_VIEW' },
-      { to: '/reconciliation',icon: 'pi-file-excel',  label: 'Reconciliation',badge: false, permission: 'SETTLEMENT_VIEW' },
-      { to: '/reports',       icon: 'pi-chart-bar',   label: 'Reports',       badge: false, permission: 'REPORT_VIEW'     }
+      { to: '/reconciliation', icon: 'pi-file-excel', label: 'Reconciliation', badge: false, permission: 'SETTLEMENT_VIEW' },
+      { to: '/reports',        icon: 'pi-chart-bar',  label: 'Reports',        badge: false, permission: 'REPORT_VIEW'     },
     ]
   },
   {
-    label: 'Tools',
+    label: 'Risk & Compliance',
+    folderIcon: 'pi-lock',
+    folderColor: 'bg-amber-600',
+    defaultExpanded: false,
     items: [
-      { to: '/disputes',    icon: 'pi-shield',        label: 'Disputes',    badge: false, permission: 'DISPUTE_VIEW'    },
-      { to: '/risk',        icon: 'pi-lock',          label: 'Risk',        badge: false, permission: 'RISK_RULE_VIEW'  },
-      { to: '/incidents',   icon: 'pi-exclamation-triangle', label: 'Incidents', badge: false, permission: 'PAYMENT_VIEW' },
-      { to: '/consistency', icon: 'pi-check-square',  label: 'Consistency', badge: false, permission: 'REPORT_VIEW'     },
-      { to: '/release',     icon: 'pi-code',          label: 'Release',     badge: false, permission: 'COMPLIANCE_VIEW' }
+      { to: '/risk',        icon: 'pi-lock',                  label: 'Risk Rules',  badge: false, permission: 'RISK_RULE_VIEW'  },
+      { to: '/incidents',   icon: 'pi-exclamation-triangle',  label: 'Incidents',   badge: false, permission: 'PAYMENT_VIEW'    },
+      { to: '/consistency', icon: 'pi-check-square',          label: 'Consistency', badge: false, permission: 'REPORT_VIEW'     },
+      { to: '/release',     icon: 'pi-code',                  label: 'Release',     badge: false, permission: 'COMPLIANCE_VIEW' },
+    ]
+  },
+  {
+    label: 'System',
+    folderIcon: 'pi-cog',
+    folderColor: 'bg-violet-600',
+    defaultExpanded: true,
+    items: [
+      { to: '/admin-users', icon: 'pi-users',    label: 'Admin Users', badge: false, permission: 'ADMIN_USER_MANAGE' },
+      { to: '/audit-logs',  icon: 'pi-history',  label: 'Audit Logs',  badge: false, permission: 'AUDIT_VIEW'        },
+      { to: '/backup',      icon: 'pi-database', label: 'Backup',      badge: false, permission: 'COMPLIANCE_VIEW'   },
     ]
   }
 ]
+
+// ── Section expand/collapse (persisted to localStorage) ──────────────────────
+
+const STORAGE_KEY = 'nav_expanded_sections'
+
+function loadExpandedSections(): Set<string> {
+  try {
+    const saved = localStorage.getItem(STORAGE_KEY)
+    if (saved) return new Set(JSON.parse(saved))
+  } catch {}
+  return new Set(navSections.filter(s => s.defaultExpanded).map(s => s.label))
+}
+
+const expandedSections = ref<Set<string>>(loadExpandedSections())
+
+function toggleSection(label: string) {
+  const next = new Set(expandedSections.value)
+  if (next.has(label)) next.delete(label)
+  else next.add(label)
+  expandedSections.value = next
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify([...next])) } catch {}
+}
 
 // Filter sections and items based on current user's permissions
 const visibleNavSections = computed(() =>
@@ -624,3 +694,9 @@ async function handleLogout() {
   router.push('/login')
 }
 </script>
+
+<style scoped>
+.nav-section-items {
+  overflow: hidden;
+}
+</style>
