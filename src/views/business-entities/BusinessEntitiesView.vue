@@ -7,7 +7,7 @@
         <h1 class="text-2xl font-bold text-slate-800">Merchants & Providers</h1>
         <p class="text-slate-400 text-sm mt-0.5">Manage all merchants and their connector providers</p>
       </div>
-      <Button :label="typeFilter==='MERCHANT' ? '+ New Merchant' : '+ New Provider'"
+      <Button :label="typeFilter==='MERCHANT' ? 'New Merchant' : 'New Provider'"
               icon="pi pi-plus" @click="openCreate" />
     </div>
 

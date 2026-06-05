@@ -9,7 +9,7 @@
       </div>
       <div class="flex gap-2">
         <Button icon="pi pi-refresh" text :loading="loading" @click="load(0)" />
-        <Button label="+ New Terminal" icon="pi pi-plus" @click="openCreate" />
+        <Button label="New Terminal" icon="pi pi-plus" @click="openCreate" />
       </div>
     </div>
 
@@ -291,8 +291,9 @@ const connectors     = ref<ConnectorResponse[]>([])
 const connLoading    = ref(false)
 
 const providerOptions = computed(() => {
-  const names = [...new Set(allItems.value.map(t => t.providerName))]
-  return names.map(n => ({label:n, value:n}))
+  const seen = new Map<string, string>()
+  allItems.value.forEach(t => { if (t.providerId && !seen.has(t.providerId)) seen.set(t.providerId, t.providerName) })
+  return [...seen.entries()].map(([id, name]) => ({ label: name, value: id }))
 })
 
 const activeCount   = computed(() => allItems.value.filter(t => t.status==='ACTIVE').length)
@@ -306,8 +307,9 @@ async function load(p = page.value) {
   page.value = p; loading.value = true
   try {
     const params: any = {page:p, size:pageSize.value}
-    if (search.value) params.search = search.value
-    if (statusFilter.value) params.status = statusFilter.value
+    if (search.value)        params.search     = search.value
+    if (statusFilter.value)  params.status     = statusFilter.value
+    if (providerFilter.value) params.providerId = providerFilter.value
     const {data} = await terminalApi.list(params)
     items.value = data.data.content
     total.value = data.data.totalElements

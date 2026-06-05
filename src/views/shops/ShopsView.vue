@@ -7,7 +7,7 @@
         <h1 class="text-2xl font-bold text-slate-800">Shops</h1>
         <p class="text-slate-400 text-sm mt-0.5">Manage and configure shops as your payment systems</p>
       </div>
-      <Button label="+ New Shop" icon="pi pi-plus" @click="openCreate" />
+      <Button label="New Shop" icon="pi pi-plus" @click="openCreate" />
     </div>
 
     <!-- ── Filters ────────────────────────────────────────────────────────── -->
@@ -250,7 +250,7 @@
         <div class="grid grid-cols-2 gap-4">
           <div class="col-span-2 flex flex-col gap-1.5">
             <label class="text-sm font-medium text-slate-700">Merchant *</label>
-            <Select v-model="form.merchantId" :options="merchants" option-label="name" option-value="merchantId"
+            <Select v-model="form.merchantId" :options="merchants" option-label="name" option-value="id"
                     placeholder="Select merchant" required />
           </div>
           <div class="flex flex-col gap-1.5">

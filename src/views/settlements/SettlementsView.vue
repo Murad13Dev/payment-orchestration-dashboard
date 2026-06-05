@@ -7,7 +7,7 @@
         <h1 class="text-2xl font-bold text-slate-800">Settlements</h1>
         <p class="text-slate-400 text-sm mt-0.5">Track and manage merchant settlement payouts by payment providers</p>
       </div>
-      <Button label="+ New Settlement" icon="pi pi-plus" size="small" @click="showGenerate=true" />
+      <Button label="New Settlement" icon="pi pi-plus" size="small" @click="showGenerate=true" />
     </div>
 
     <!-- ── Stats row ──────────────────────────────────────────────────────── -->
