@@ -1,5 +1,5 @@
 <template>
-  <div class="flex h-screen overflow-hidden" style="background: var(--background)">
+  <div class="flex h-screen overflow-hidden" style="background: #060b18">
 
     <!-- ── Mobile backdrop ──────────────────────────────────────────────────── -->
     <Transition name="fade">
@@ -90,30 +90,34 @@
     <div class="flex-1 flex flex-col min-w-0 overflow-hidden">
 
       <!-- Top bar -->
-      <header class="flex-shrink-0 flex items-center justify-between px-4 lg:px-6 py-3 bg-white border-b border-slate-100 shadow-sm">
+      <header class="flex-shrink-0 flex items-center justify-between px-4 lg:px-6 py-3"
+              style="background: rgba(255,255,255,0.02); border-bottom: 1px solid rgba(255,255,255,0.07);">
         <div class="flex items-center gap-3">
           <button v-if="isMobile"
-            class="w-8 h-8 rounded-lg flex items-center justify-center text-slate-500 hover:bg-slate-100 transition-colors"
+            class="w-8 h-8 rounded-lg flex items-center justify-center transition-colors"
+            style="color:#64748b"
+            @mouseenter="e => (e.currentTarget as HTMLElement).style.background = 'rgba(255,255,255,0.06)'"
+            @mouseleave="e => (e.currentTarget as HTMLElement).style.background = 'transparent'"
             @click="sidebarOpen = !sidebarOpen"
           >
             <i class="pi pi-bars text-sm" />
           </button>
 
           <div class="hidden sm:flex items-center gap-2 text-sm">
-            <span class="text-slate-400 font-medium">Admin</span>
-            <i class="pi pi-angle-right text-slate-300 text-xs" />
-            <span class="text-slate-700 font-semibold truncate max-w-[200px]">{{ pageTitle }}</span>
+            <span style="color:#334155;font-weight:500">Admin</span>
+            <i class="pi pi-angle-right text-xs" style="color:#1e293b" />
+            <span style="color:#94a3b8;font-weight:600" class="truncate max-w-[200px]">{{ pageTitle }}</span>
           </div>
-          <span class="sm:hidden text-slate-700 font-semibold text-sm truncate max-w-[180px]">{{ pageTitle }}</span>
+          <span style="color:#94a3b8;font-weight:600" class="sm:hidden text-sm truncate max-w-[180px]">{{ pageTitle }}</span>
         </div>
 
         <div class="flex items-center gap-1.5">
           <!-- Profile button -->
           <button
             class="group relative flex items-center gap-2.5 ml-2 pl-1 pr-3 py-1 rounded-full transition-all duration-200 outline-none"
-            style="border: 1.5px solid #e2e8f0; background: white;"
-            @mouseenter="e => (e.currentTarget as HTMLElement).style.borderColor = '#bfdbfe'"
-            @mouseleave="e => (e.currentTarget as HTMLElement).style.borderColor = '#e2e8f0'"
+            style="border: 1.5px solid rgba(255,255,255,0.1); background: rgba(255,255,255,0.04);"
+            @mouseenter="e => (e.currentTarget as HTMLElement).style.borderColor = 'rgba(99,102,241,0.5)'"
+            @mouseleave="e => (e.currentTarget as HTMLElement).style.borderColor = 'rgba(255,255,255,0.1)'"
             @click="showSecurity = true"
           >
             <!-- Avatar circle — SVG based to bypass all CSS conflicts -->
@@ -138,8 +142,8 @@
               </svg>
               <!-- 2FA badge -->
               <span v-if="auth.totpEnabled"
-                    class="absolute -bottom-0.5 -right-0.5 w-3.5 h-3.5 rounded-full border-2 border-white flex items-center justify-center"
-                    style="background: #10b981">
+                    class="absolute -bottom-0.5 -right-0.5 w-3.5 h-3.5 rounded-full border-2 flex items-center justify-center"
+                    style="background: #10b981; border-color: #060b18">
                 <svg width="7" height="7" viewBox="0 0 24 24" fill="white">
                   <path d="M12 2L4 5v6c0 5.25 3.4 10.15 8 11.35C16.6 21.15 20 16.25 20 11V5L12 2z"/>
                 </svg>
@@ -149,7 +153,7 @@
             <!-- Email + role -->
             <div class="hidden md:flex flex-col min-w-0 text-left">
               <span class="text-xs font-semibold leading-tight truncate max-w-[108px]"
-                    style="color: #1e293b">
+                    style="color: #cbd5e1">
                 {{ auth.userEmail ?? 'Admin' }}
               </span>
               <span class="text-[10px] font-semibold leading-tight" :style="roleColorStyle">
@@ -161,7 +165,7 @@
             <svg class="hidden md:block flex-shrink-0 transition-transform duration-200"
                  :style="showSecurity ? 'transform:rotate(180deg)' : ''"
                  width="12" height="12" viewBox="0 0 24 24" fill="none">
-              <path d="M6 9l6 6 6-6" stroke="#94a3b8" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M6 9l6 6 6-6" stroke="#475569" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
             </svg>
           </button>
         </div>
@@ -337,7 +341,7 @@
       </Dialog>
 
       <!-- Page content -->
-      <main class="flex-1 overflow-y-auto">
+      <main class="flex-1 overflow-y-auto" style="background: #060b18">
         <div class="p-4 lg:p-6 max-w-screen-2xl mx-auto">
           <RouterView v-slot="{ Component }">
             <Transition name="slide-up" mode="out-in">

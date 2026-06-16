@@ -1,8 +1,8 @@
 <template>
   <div v-if="loading" class="flex justify-center py-20"><ProgressSpinner /></div>
 
-  <div v-else-if="!connector" class="bg-white rounded-xl border border-slate-200 p-12 text-center text-slate-400">
-    <i class="pi pi-sitemap text-4xl mb-3 block text-slate-300" />
+  <div v-else-if="!connector" class="rounded-xl p-12 text-center" style="background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);color:#475569">
+    <i class="pi pi-sitemap text-4xl mb-3 block" style="color:#1e293b" />
     <p class="font-medium">Connector not found</p>
     <Button class="mt-4" label="Back" icon="pi pi-arrow-left" text @click="router.back()" />
   </div>
@@ -13,29 +13,29 @@
       <Button icon="pi pi-arrow-left" text rounded @click="router.back()" />
       <div class="flex-1 min-w-0">
         <div class="flex items-center gap-3 flex-wrap">
-          <div class="w-9 h-9 rounded-xl bg-emerald-100 flex items-center justify-center flex-shrink-0">
-            <i class="pi pi-sitemap text-emerald-600 text-base" />
+          <div class="w-9 h-9 rounded-xl flex items-center justify-center flex-shrink-0" style="background:rgba(16,185,129,0.15)">
+            <i class="pi pi-sitemap text-emerald-400 text-base" />
           </div>
-          <h1 class="text-2xl font-bold text-slate-800">{{ connector.name }}</h1>
+          <h1 class="text-2xl font-bold" style="color:#f1f5f9">{{ connector.name }}</h1>
           <Tag :value="connector.status" :severity="connector.status === 'ACTIVE' ? 'success' : 'danger'" />
           <Tag v-if="connector.paymentMethod" :value="connector.paymentMethod" severity="info" />
         </div>
 
         <!-- Breadcrumb: Shop → Connector → Terminal → Provider -->
         <div class="flex items-center gap-1.5 mt-1 ml-12 flex-wrap">
-          <button class="text-blue-500 hover:text-blue-700 hover:underline text-xs transition-colors"
+          <button class="text-blue-400 hover:text-blue-300 hover:underline text-xs transition-colors"
                   @click="router.push(`/shops/${connector.shopId}`)">
             {{ connector.shopName }}
           </button>
-          <i class="pi pi-angle-right text-slate-300 text-xs" />
-          <span class="text-slate-500 text-xs">{{ connector.name }}</span>
-          <i class="pi pi-angle-right text-slate-300 text-xs" />
-          <button class="text-purple-500 hover:text-purple-700 hover:underline text-xs transition-colors"
+          <i class="pi pi-angle-right text-xs" style="color:#1e293b" />
+          <span class="text-xs" style="color:#64748b">{{ connector.name }}</span>
+          <i class="pi pi-angle-right text-xs" style="color:#1e293b" />
+          <button class="text-purple-400 hover:text-purple-300 hover:underline text-xs transition-colors"
                   @click="router.push(`/terminals/${connector.pspTerminalId}`)">
             {{ connector.pspTerminalName }}
           </button>
-          <i class="pi pi-angle-right text-slate-300 text-xs" />
-          <button class="text-purple-400 hover:text-purple-600 hover:underline text-xs transition-colors"
+          <i class="pi pi-angle-right text-xs" style="color:#1e293b" />
+          <button class="text-purple-400 hover:text-purple-300 hover:underline text-xs transition-colors"
                   @click="router.push(`/providers/${connector.providerId ?? ''}`)">
             {{ connector.providerName }}
           </button>
@@ -80,23 +80,23 @@
         <!-- Linked entities -->
         <Section title="Linked Entities" icon="pi-link">
           <div class="space-y-2.5 text-sm">
-            <div class="flex items-center justify-between py-1 border-b border-slate-50">
-              <span class="text-slate-400">Shop</span>
-              <button class="text-blue-600 hover:text-blue-800 hover:underline font-medium transition-colors"
+            <div class="flex items-center justify-between py-1" style="border-bottom:1px solid rgba(255,255,255,0.05)">
+              <span style="color:#475569">Shop</span>
+              <button class="text-blue-400 hover:text-blue-300 hover:underline font-medium transition-colors"
                       @click="router.push(`/shops/${connector.shopId}`)">
                 {{ connector.shopName }}
               </button>
             </div>
-            <div class="flex items-center justify-between py-1 border-b border-slate-50">
-              <span class="text-slate-400">PSP Terminal</span>
-              <button class="text-purple-600 hover:text-purple-800 hover:underline font-medium transition-colors"
+            <div class="flex items-center justify-between py-1" style="border-bottom:1px solid rgba(255,255,255,0.05)">
+              <span style="color:#475569">PSP Terminal</span>
+              <button class="text-purple-400 hover:text-purple-300 hover:underline font-medium transition-colors"
                       @click="router.push(`/terminals/${connector.pspTerminalId}`)">
                 {{ connector.pspTerminalName }}
               </button>
             </div>
             <div class="flex items-center justify-between py-1">
-              <span class="text-slate-400">Provider</span>
-              <button class="text-purple-500 hover:text-purple-700 hover:underline font-medium transition-colors"
+              <span style="color:#475569">Provider</span>
+              <button class="text-purple-400 hover:text-purple-300 hover:underline font-medium transition-colors"
                       @click="router.push(`/providers/${connector.providerId ?? ''}`)">
                 {{ connector.providerName }}
               </button>
@@ -116,20 +116,21 @@
             <div
               v-for="f in connector.filters"
               :key="f.id"
-              class="flex items-center justify-between p-3 bg-slate-50 rounded-xl text-sm"
+              class="flex items-center justify-between p-3 rounded-xl text-sm"
+              style="background:rgba(255,255,255,0.04)"
             >
               <div class="flex items-center gap-2">
                 <span class="w-2 h-2 rounded-full bg-blue-400 flex-shrink-0" />
-                <span class="font-medium text-slate-600 text-xs uppercase tracking-wide">
+                <span class="font-medium text-xs uppercase tracking-wide" style="color:#94a3b8">
                   {{ f.filterType.replace(/_/g, ' ') }}
                 </span>
               </div>
-              <code class="text-xs text-slate-700 bg-white px-2 py-0.5 rounded border border-slate-200 max-w-[200px] truncate">
+              <code class="text-xs px-2 py-0.5 rounded max-w-[200px] truncate" style="color:#cbd5e1;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.08)">
                 {{ f.filterValue }}
               </code>
             </div>
           </div>
-          <div v-else class="py-6 text-center text-slate-400 text-sm">
+          <div v-else class="py-6 text-center text-sm" style="color:#475569">
             No filters configured — connector accepts all traffic
           </div>
         </Section>
@@ -147,7 +148,7 @@
           <Button icon="pi pi-trash" severity="danger" text rounded size="small" @click="filterRows.splice(i, 1)" />
         </div>
         <Button label="Add Filter" icon="pi pi-plus" text size="small" @click="addFilter" />
-        <div class="flex justify-end gap-2 pt-2 border-t border-slate-100">
+        <div class="flex justify-end gap-2 pt-2" style="border-top:1px solid rgba(255,255,255,0.07)">
           <Button label="Cancel" severity="secondary" text @click="showFilters = false" />
           <Button label="Save Filters" :loading="filterSaving" @click="saveFilters" />
         </div>
@@ -248,20 +249,20 @@ function fmtPct(v?: number | null) { return v != null ? v + '%' : '—' }
 
 const InfoRow = defineComponent({
   props: ['label', 'value'],
-  template: `<div class="flex justify-between items-center py-1 border-b border-slate-50 last:border-0">
-    <span class="text-slate-400 text-xs">{{ label }}</span>
-    <span class="font-semibold text-xs text-slate-700">{{ value }}</span>
+  template: `<div class="flex justify-between items-center py-1 last:border-0" style="border-bottom:1px solid rgba(255,255,255,0.05)">
+    <span class="text-xs" style="color:#475569">{{ label }}</span>
+    <span class="font-semibold text-xs" style="color:#cbd5e1">{{ value }}</span>
   </div>`
 })
 
 const Section = defineComponent({
   props: ['title', 'icon'],
   setup(props, { slots }) {
-    return () => h('div', { class: 'bg-white rounded-xl border border-slate-200 overflow-hidden' }, [
-      h('div', { class: 'flex items-center justify-between px-4 py-3 border-b border-slate-100 bg-slate-50' }, [
+    return () => h('div', { class: 'rounded-xl overflow-hidden', style: 'background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08)' }, [
+      h('div', { class: 'flex items-center justify-between px-4 py-3', style: 'border-bottom:1px solid rgba(255,255,255,0.07);background:rgba(255,255,255,0.02)' }, [
         h('div', { class: 'flex items-center gap-2' }, [
-          h('i', { class: `pi ${props.icon} text-slate-500 text-sm` }),
-          h('span', { class: 'font-semibold text-slate-700 text-sm' }, props.title)
+          h('i', { class: `pi ${props.icon} text-sm`, style: 'color:#64748b' }),
+          h('span', { class: 'font-semibold text-sm', style: 'color:#cbd5e1' }, props.title)
         ]),
         slots.action?.()
       ]),

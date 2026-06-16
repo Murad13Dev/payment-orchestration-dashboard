@@ -5,11 +5,11 @@
       <Button icon="pi pi-arrow-left" text rounded @click="router.push('/shops')" />
       <div class="flex-1">
         <div class="flex items-center gap-3">
-          <h1 class="text-2xl font-bold text-slate-800">{{ shop.displayName || shop.name }}</h1>
+          <h1 class="text-2xl font-bold" style="color:#f1f5f9">{{ shop.displayName || shop.name }}</h1>
           <Tag :value="shop.status" :severity="shop.status === 'ACTIVE' ? 'success' : 'warn'" />
         </div>
         <button
-          class="text-blue-500 hover:text-blue-700 hover:underline text-sm transition-colors text-left"
+          class="text-blue-400 hover:text-blue-300 hover:underline text-sm transition-colors text-left"
           @click="router.push(`/merchants/${shop.merchantId}`)"
         >{{ shop.merchantName }}</button>
       </div>
@@ -36,21 +36,21 @@
         <!-- ── Basic Info ── -->
         <TabPanel value="0">
           <div class="max-w-2xl space-y-4">
-            <div class="bg-white rounded-xl border border-slate-200 p-5">
-              <h3 class="font-semibold text-slate-700 mb-4">Shop Information</h3>
+            <div class="rounded-xl p-5" style="background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08)">
+              <h3 class="font-semibold mb-4" style="color:#cbd5e1">Shop Information</h3>
               <div class="grid grid-cols-2 gap-3 text-sm">
-                <div><span class="text-slate-500">Name: </span><span class="font-medium">{{ shop.name }}</span></div>
-                <div><span class="text-slate-500">Display: </span><span class="font-medium">{{ shop.displayName || '—' }}</span></div>
-                <div><span class="text-slate-500">URL: </span><span class="font-medium">{{ shop.url || '—' }}</span></div>
-                <div><span class="text-slate-500">Country: </span><span class="font-medium">{{ shop.addressCountry || '—' }}</span></div>
-                <div><span class="text-slate-500">Return URL: </span><span class="font-medium">{{ shop.returnUrl || '—' }}</span></div>
-                <div><span class="text-slate-500">Webhook: </span><span class="font-medium">{{ shop.webhookUrl || '—' }}</span></div>
+                <div><span style="color:#475569">Name: </span><span class="font-medium" style="color:#cbd5e1">{{ shop.name }}</span></div>
+                <div><span style="color:#475569">Display: </span><span class="font-medium" style="color:#cbd5e1">{{ shop.displayName || '—' }}</span></div>
+                <div><span style="color:#475569">URL: </span><span class="font-medium" style="color:#cbd5e1">{{ shop.url || '—' }}</span></div>
+                <div><span style="color:#475569">Country: </span><span class="font-medium" style="color:#cbd5e1">{{ shop.addressCountry || '—' }}</span></div>
+                <div><span style="color:#475569">Return URL: </span><span class="font-medium" style="color:#cbd5e1">{{ shop.returnUrl || '—' }}</span></div>
+                <div><span style="color:#475569">Webhook: </span><span class="font-medium" style="color:#cbd5e1">{{ shop.webhookUrl || '—' }}</span></div>
               </div>
             </div>
-            <div class="bg-white rounded-xl border border-slate-200 p-5">
-              <h3 class="font-semibold text-slate-700 mb-2">Signing Key</h3>
+            <div class="rounded-xl p-5" style="background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08)">
+              <h3 class="font-semibold mb-2" style="color:#cbd5e1">Signing Key</h3>
               <div class="flex items-center gap-3">
-                <code class="flex-1 bg-slate-100 px-3 py-2 rounded-lg text-sm font-mono">{{ shop.signingKeyMasked }}</code>
+                <code class="flex-1 px-3 py-2 rounded-lg text-sm font-mono" style="background:rgba(255,255,255,0.06);color:#cbd5e1">{{ shop.signingKeyMasked }}</code>
                 <Button label="Regenerate" icon="pi pi-refresh" severity="danger" outlined size="small"
                         :loading="regenerating" @click="regenerateKey" />
               </div>
@@ -60,15 +60,15 @@
 
         <!-- ── Processing ── -->
         <TabPanel value="1">
-          <div class="max-w-xl bg-white rounded-xl border border-slate-200 p-5" v-if="processing">
-            <h3 class="font-semibold text-slate-700 mb-4">Processing Settings</h3>
+          <div class="max-w-xl rounded-xl p-5" v-if="processing" style="background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08)">
+            <h3 class="font-semibold mb-4" style="color:#cbd5e1">Processing Settings</h3>
             <div class="space-y-3">
               <div v-for="(label, key) in processingFields" :key="key"
-                   class="flex items-start gap-3 p-3 border border-slate-200 rounded-lg">
+                   class="flex items-start gap-3 p-3 rounded-lg" style="border:1px solid rgba(255,255,255,0.08)">
                 <ToggleSwitch v-model="(processing as any)[key]" @change="saveProcessing" />
                 <div>
-                  <p class="font-medium text-sm">{{ label.title }}</p>
-                  <p class="text-xs text-slate-500">{{ label.desc }}</p>
+                  <p class="font-medium text-sm" style="color:#cbd5e1">{{ label.title }}</p>
+                  <p class="text-xs" style="color:#64748b">{{ label.desc }}</p>
                 </div>
               </div>
             </div>
@@ -77,8 +77,8 @@
 
         <!-- ── Checkout Settings ── -->
         <TabPanel value="2">
-          <div class="max-w-2xl bg-white rounded-xl border border-slate-200 p-5" v-if="checkout">
-            <h3 class="font-semibold text-slate-700 mb-4">Checkout Settings</h3>
+          <div class="max-w-2xl rounded-xl p-5" v-if="checkout" style="background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08)">
+            <h3 class="font-semibold mb-4" style="color:#cbd5e1">Checkout Settings</h3>
             <form @submit.prevent="saveCheckout">
               <div class="grid grid-cols-2 gap-3 mb-4">
                 <div v-for="(label, key) in booleanCheckoutFields" :key="key"
@@ -89,27 +89,27 @@
               </div>
               <div class="grid grid-cols-2 gap-4">
                 <div class="flex flex-col gap-1.5">
-                  <label class="text-sm font-medium text-slate-700">Checkout Timeout (min)</label>
+                  <label class="text-sm font-medium" style="color:#cbd5e1">Checkout Timeout (min)</label>
                   <InputNumber v-model="checkout.checkoutTimeoutMinutes" :min="1" />
                 </div>
                 <div class="flex flex-col gap-1.5">
-                  <label class="text-sm font-medium text-slate-700">In Progress Timeout (sec)</label>
+                  <label class="text-sm font-medium" style="color:#cbd5e1">In Progress Timeout (sec)</label>
                   <InputNumber v-model="checkout.inProgressTimeoutSec" :min="1" />
                 </div>
                 <div class="flex flex-col gap-1.5">
-                  <label class="text-sm font-medium text-slate-700">Cascade Confirm Timeout (sec)</label>
+                  <label class="text-sm font-medium" style="color:#cbd5e1">Cascade Confirm Timeout (sec)</label>
                   <InputNumber v-model="checkout.cascadingConfirmationTimeoutSec" :min="1" />
                 </div>
                 <div class="flex flex-col gap-1.5">
-                  <label class="text-sm font-medium text-slate-700">Result Redirect Timeout (sec)</label>
+                  <label class="text-sm font-medium" style="color:#cbd5e1">Result Redirect Timeout (sec)</label>
                   <InputNumber v-model="checkout.resultPageRedirectTimeoutSec" :min="1" />
                 </div>
                 <div class="flex flex-col gap-1.5">
-                  <label class="text-sm font-medium text-slate-700">Checkout URL</label>
+                  <label class="text-sm font-medium" style="color:#cbd5e1">Checkout URL</label>
                   <InputText v-model="checkout.checkoutUrl" placeholder="https://checkout.example.com/pay/{id}" />
                 </div>
                 <div class="flex flex-col gap-1.5">
-                  <label class="text-sm font-medium text-slate-700">Theme Code</label>
+                  <label class="text-sm font-medium" style="color:#cbd5e1">Theme Code</label>
                   <InputText v-model="checkout.checkoutThemeCode" placeholder="default" />
                 </div>
               </div>
@@ -121,10 +121,10 @@
         <!-- ── Connectors ── -->
         <TabPanel value="3">
           <div class="flex justify-between items-center mb-4">
-            <h3 class="font-semibold text-slate-700">Connectors</h3>
+            <h3 class="font-semibold" style="color:#cbd5e1">Connectors</h3>
             <Button label="Add Connector" icon="pi pi-plus" size="small" @click="openAddConnector" />
           </div>
-          <div class="bg-white rounded-xl border border-slate-200 overflow-hidden">
+          <div class="overflow-hidden" style="background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);border-radius:14px">
             <DataTable :value="connectors" :loading="loadingConnectors"
                        row-hover class="cursor-pointer"
                        @row-click="e => openConnectorDetail(e.data)">
@@ -159,7 +159,7 @@
                   </div>
                 </template>
               </Column>
-              <template #empty><div class="text-center py-8 text-slate-400">No connectors</div></template>
+              <template #empty><div class="text-center py-8" style="color:#475569">No connectors</div></template>
             </DataTable>
           </div>
 
@@ -170,7 +170,7 @@
             <div v-if="activeConnector" class="pt-2 space-y-4">
               <!-- Status + breadcrumb -->
               <div class="flex items-center justify-between">
-                <div class="flex items-center gap-2 text-xs text-slate-400">
+                <div class="flex items-center gap-2 text-xs" style="color:#475569">
                   <span>{{ activeConnector.pspTerminalName }}</span>
                   <i class="pi pi-angle-right" />
                   <span>{{ activeConnector.providerName }}</span>
@@ -184,31 +184,32 @@
               </div>
 
               <!-- Routing + Commission grid -->
-              <div class="grid grid-cols-2 gap-3 text-sm bg-slate-50 rounded-xl p-4">
-                <div><span class="text-slate-400 text-xs">Method</span><p class="font-medium">{{ activeConnector.paymentMethod || '—' }}</p></div>
-                <div><span class="text-slate-400 text-xs">Currency</span><p class="font-medium font-mono">{{ activeConnector.terminalCurrency || '—' }}</p></div>
-                <div><span class="text-slate-400 text-xs">Priority</span><p class="font-medium">{{ activeConnector.priority }}</p></div>
-                <div><span class="text-slate-400 text-xs">Weight</span><p class="font-medium">{{ activeConnector.weight }}</p></div>
-                <div><span class="text-slate-400 text-xs">DP Min / %</span><p class="font-medium font-mono">{{ activeConnector.dpMinCommission ?? 0 }} / {{ activeConnector.dpCommissionPercent ?? 0 }}%</p></div>
-                <div><span class="text-slate-400 text-xs">WD Min / %</span><p class="font-medium font-mono">{{ activeConnector.wdMinCommission ?? 0 }} / {{ activeConnector.wdCommissionPercent ?? 0 }}%</p></div>
+              <div class="grid grid-cols-2 gap-3 text-sm rounded-xl p-4" style="background:rgba(255,255,255,0.04)">
+                <div><span class="text-xs" style="color:#475569">Method</span><p class="font-medium" style="color:#cbd5e1">{{ activeConnector.paymentMethod || '—' }}</p></div>
+                <div><span class="text-xs" style="color:#475569">Currency</span><p class="font-medium font-mono" style="color:#cbd5e1">{{ activeConnector.terminalCurrency || '—' }}</p></div>
+                <div><span class="text-xs" style="color:#475569">Priority</span><p class="font-medium" style="color:#cbd5e1">{{ activeConnector.priority }}</p></div>
+                <div><span class="text-xs" style="color:#475569">Weight</span><p class="font-medium" style="color:#cbd5e1">{{ activeConnector.weight }}</p></div>
+                <div><span class="text-xs" style="color:#475569">DP Min / %</span><p class="font-medium font-mono" style="color:#cbd5e1">{{ activeConnector.dpMinCommission ?? 0 }} / {{ activeConnector.dpCommissionPercent ?? 0 }}%</p></div>
+                <div><span class="text-xs" style="color:#475569">WD Min / %</span><p class="font-medium font-mono" style="color:#cbd5e1">{{ activeConnector.wdMinCommission ?? 0 }} / {{ activeConnector.wdCommissionPercent ?? 0 }}%</p></div>
               </div>
 
               <!-- Filters -->
               <div>
                 <div class="flex items-center justify-between mb-2">
-                  <p class="text-sm font-semibold text-slate-700">Routing Filters</p>
+                  <p class="text-sm font-semibold" style="color:#cbd5e1">Routing Filters</p>
                   <Button v-if="!editingConnectorFilters" label="Edit" icon="pi pi-pencil"
                           text size="small" @click="startEditConnectorFilters" />
                 </div>
                 <div v-if="!editingConnectorFilters">
                   <div v-if="activeConnector.filters?.length" class="space-y-1.5">
                     <div v-for="f in activeConnector.filters" :key="f.id"
-                         class="flex items-center justify-between px-3 py-2 bg-slate-50 rounded-lg text-xs">
-                      <span class="font-medium text-slate-600 uppercase tracking-wide">{{ f.filterType.replace(/_/g, ' ') }}</span>
-                      <code class="text-slate-700 bg-white px-2 py-0.5 rounded border border-slate-200">{{ f.filterValue }}</code>
+                         class="flex items-center justify-between px-3 py-2 rounded-lg text-xs"
+                         style="background:rgba(255,255,255,0.04)">
+                      <span class="font-medium uppercase tracking-wide" style="color:#94a3b8">{{ f.filterType.replace(/_/g, ' ') }}</span>
+                      <code class="px-2 py-0.5 rounded font-mono" style="color:#cbd5e1;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.08)">{{ f.filterValue }}</code>
                     </div>
                   </div>
-                  <p v-else class="text-xs text-slate-400">No filters — connector accepts all traffic</p>
+                  <p v-else class="text-xs" style="color:#475569">No filters — connector accepts all traffic</p>
                 </div>
                 <div v-else class="space-y-2">
                   <div v-for="(f, i) in connectorFilterRows" :key="i" class="flex gap-2 items-start">
@@ -220,7 +221,7 @@
                   </div>
                   <Button label="Add Filter" icon="pi pi-plus" text size="small"
                           @click="connectorFilterRows.push({ filterType: '', filterValue: '' })" />
-                  <div class="flex gap-2 pt-1 border-t border-slate-100">
+                  <div class="flex gap-2 pt-1" style="border-top:1px solid rgba(255,255,255,0.07)">
                     <Button label="Cancel" severity="secondary" text size="small"
                             @click="editingConnectorFilters = false" />
                     <Button label="Save Filters" size="small" :loading="savingConnectorFilters"
@@ -243,7 +244,7 @@
                     <template #option="{ option }">
                       <div class="flex flex-col">
                         <span class="text-sm font-medium">{{ option.name }}</span>
-                        <span class="text-xs text-slate-400">{{ option.providerBrand }} · {{ option.providerName }}</span>
+                        <span class="text-xs" style="color:#64748b">{{ option.providerBrand }} · {{ option.providerName }}</span>
                       </div>
                     </template>
                   </Select>
@@ -293,10 +294,10 @@
         <!-- ── Checkout Options ── -->
         <TabPanel value="4">
           <div class="flex justify-between items-center mb-4">
-            <h3 class="font-semibold text-slate-700">Checkout Options</h3>
+            <h3 class="font-semibold" style="color:#cbd5e1">Checkout Options</h3>
             <Button label="Add Option" icon="pi pi-plus" size="small" @click="openAddOption" />
           </div>
-          <div class="bg-white rounded-xl border border-slate-200 overflow-hidden">
+          <div class="overflow-hidden" style="background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);border-radius:14px">
             <DataTable :value="checkoutOptions" :loading="loadingOptions">
               <Column field="name" header="Name" />
               <Column field="paymentMethod" header="Method" style="width:110px">
@@ -325,7 +326,7 @@
                   </div>
                 </template>
               </Column>
-              <template #empty><div class="text-center py-8 text-slate-400">No checkout options</div></template>
+              <template #empty><div class="text-center py-8" style="color:#475569">No checkout options</div></template>
             </DataTable>
           </div>
 
@@ -350,23 +351,24 @@
           <!-- Additional Fields -->
           <Dialog v-model:visible="showAdditionalFields" header="Additional Fields" :modal="true" :style="{ width: '560px' }">
             <div class="pt-2">
-              <p class="text-xs text-slate-400 mb-3">Select which fields will appear on the checkout page for this option.</p>
-              <div v-if="loadingAdditionalFields" class="py-6 text-center text-slate-400 text-sm">Loading…</div>
+              <p class="text-xs mb-3" style="color:#475569">Select which fields will appear on the checkout page for this option.</p>
+              <div v-if="loadingAdditionalFields" class="py-6 text-center text-sm" style="color:#475569">Loading…</div>
               <div v-else class="space-y-1.5 max-h-[420px] overflow-auto pr-1">
                 <div v-for="f in additionalFieldSelections" :key="f.fieldType"
-                     class="flex items-center justify-between p-2.5 rounded-lg hover:bg-slate-50 border border-transparent"
-                     :class="f.checked ? 'bg-blue-50/40 border-blue-100' : ''">
+                     class="flex items-center justify-between p-2.5 rounded-lg border border-transparent"
+                     :class="f.checked ? 'border-blue-900/30' : ''"
+                     :style="f.checked ? 'background:rgba(59,130,246,0.08)' : ''">
                   <div class="flex items-center gap-2.5">
                     <Checkbox v-model="f.checked" :binary="true" />
-                    <span class="text-sm text-slate-700">{{ f.label }}</span>
+                    <span class="text-sm" style="color:#cbd5e1">{{ f.label }}</span>
                   </div>
                   <div v-if="f.checked" class="flex items-center gap-2">
-                    <span class="text-xs text-slate-400">Required</span>
+                    <span class="text-xs" style="color:#475569">Required</span>
                     <ToggleSwitch v-model="f.required" />
                   </div>
                 </div>
               </div>
-              <div class="flex justify-end gap-2 pt-4 border-t border-slate-100 mt-3">
+              <div class="flex justify-end gap-2 pt-4 mt-3" style="border-top:1px solid rgba(255,255,255,0.07)">
                 <Button label="Cancel" severity="secondary" text @click="showAdditionalFields = false" />
                 <Button label="Save Fields" :loading="savingAdditionalFields" @click="saveAdditionalFields" />
               </div>
@@ -465,20 +467,20 @@
         <!-- ── API Keys ── -->
         <TabPanel value="5">
           <div class="flex justify-between items-center mb-4">
-            <h3 class="font-semibold text-slate-700">API Keys</h3>
+            <h3 class="font-semibold" style="color:#cbd5e1">API Keys</h3>
             <Button label="Create API Key" icon="pi pi-plus" size="small" @click="openCreateKey" />
           </div>
-          <div class="bg-white rounded-xl border border-slate-200 overflow-hidden">
+          <div class="overflow-hidden" style="background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);border-radius:14px">
             <DataTable :value="apiKeys" :loading="loadingKeys">
               <Column field="name" header="Name" />
               <Column header="Public Key" style="width:230px">
                 <template #body="{ data }">
-                  <code class="text-xs bg-blue-50 px-2 py-0.5 rounded font-mono text-blue-700">{{ data.publicKey || '—' }}</code>
+                  <code class="text-xs px-2 py-0.5 rounded font-mono" style="background:rgba(59,130,246,0.15);color:#93c5fd">{{ data.publicKey || '—' }}</code>
                 </template>
               </Column>
               <Column header="Secret Key" style="width:180px">
                 <template #body="{ data }">
-                  <code class="text-xs bg-slate-100 px-2 py-0.5 rounded font-mono">{{ data.secretKeyMasked }}</code>
+                  <code class="text-xs px-2 py-0.5 rounded font-mono" style="background:rgba(255,255,255,0.06);color:#94a3b8">{{ data.secretKeyMasked }}</code>
                 </template>
               </Column>
               <Column header="Status" style="width:100px">
@@ -493,7 +495,7 @@
                           text rounded size="small" @click="toggleKeyStatus(data)" />
                 </template>
               </Column>
-              <template #empty><div class="text-center py-8 text-slate-400">No API keys</div></template>
+              <template #empty><div class="text-center py-8" style="color:#475569">No API keys</div></template>
             </DataTable>
           </div>
 
@@ -516,11 +518,11 @@
             </Message>
             <div class="space-y-3">
               <div>
-                <label class="text-xs text-slate-500 font-medium uppercase tracking-wide">Public Key (always visible)</label>
-                <div class="bg-blue-50 rounded-lg p-3 font-mono text-sm text-blue-700 break-all mt-1">{{ newPublicKey }}</div>
+                <label class="text-xs font-medium uppercase tracking-wide" style="color:#64748b">Public Key (always visible)</label>
+                <div class="rounded-lg p-3 font-mono text-sm break-all mt-1" style="background:rgba(59,130,246,0.12);color:#93c5fd">{{ newPublicKey }}</div>
               </div>
               <div>
-                <label class="text-xs text-slate-500 font-medium uppercase tracking-wide">Secret Key (shown once only)</label>
+                <label class="text-xs font-medium uppercase tracking-wide" style="color:#64748b">Secret Key (shown once only)</label>
                 <div class="bg-slate-900 rounded-lg p-3 font-mono text-sm text-green-400 break-all mt-1">{{ newSecretKey }}</div>
               </div>
             </div>

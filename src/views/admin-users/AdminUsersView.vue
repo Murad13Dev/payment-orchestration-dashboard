@@ -3,14 +3,14 @@
     <!-- ── Header ──────────────────────────────────────────────────────────── -->
     <div class="flex items-center justify-between mb-6">
       <div>
-        <h1 class="text-2xl font-bold text-slate-800">Admin Users</h1>
-        <p class="text-slate-500 text-sm mt-0.5">{{ total }} user(s) · role-based access control</p>
+        <h1 class="text-2xl font-bold" style="color:#f1f5f9">Admin Users</h1>
+        <p class="text-sm mt-0.5" style="color:#64748b">{{ total }} user(s) · role-based access control</p>
       </div>
       <Button v-if="can('ADMIN_USER_MANAGE')" label="New User" icon="pi pi-plus" @click="openCreate" />
     </div>
 
     <!-- ── Table ───────────────────────────────────────────────────────────── -->
-    <div class="bg-white rounded-xl border border-slate-200 overflow-hidden">
+    <div class="overflow-hidden" style="background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);border-radius:14px">
       <DataTable :value="items" :loading="loading" :rows="pageSize" :total-records="total"
                  lazy paginator @page="e => load(e.page)">
 
@@ -22,8 +22,8 @@
                 {{ data.fullName.charAt(0).toUpperCase() }}
               </div>
               <div>
-                <p class="font-semibold text-slate-800 text-sm leading-tight">{{ data.fullName }}</p>
-                <p class="text-xs text-slate-400">{{ data.email }}</p>
+                <p class="font-semibold text-sm leading-tight" style="color:#f1f5f9">{{ data.fullName }}</p>
+                <p class="text-xs" style="color:#475569">{{ data.email }}</p>
               </div>
             </div>
           </template>
@@ -42,7 +42,7 @@
 
         <Column header="Permissions" style="width:140px">
           <template #body="{ data }">
-            <button class="flex items-center gap-1.5 text-xs text-slate-500 hover:text-blue-600 transition-colors"
+            <button class="flex items-center gap-1.5 text-xs hover:text-blue-400 transition-colors" style="color:#64748b"
                     @click="openPermissions(data)">
               <i class="pi pi-shield text-[11px]" />
               <span>{{ data.permissions?.length ?? 0 }} granted</span>
@@ -65,7 +65,7 @@
 
         <Column header="Last Login" style="width:150px">
           <template #body="{ data }">
-            <span class="text-xs text-slate-400">{{ data.lastLoginAt ? fmtDate(data.lastLoginAt) : '—' }}</span>
+            <span class="text-xs" style="color:#475569">{{ data.lastLoginAt ? fmtDate(data.lastLoginAt) : '—' }}</span>
           </template>
         </Column>
 
@@ -89,7 +89,7 @@
         </Column>
 
         <template #empty>
-          <div class="text-center py-12 text-slate-400">No admin users found</div>
+          <div class="text-center py-12" style="color:#475569">No admin users found</div>
         </template>
       </DataTable>
     </div>
@@ -113,11 +113,11 @@
           <Select v-model="createForm.role" :options="roleOptions" option-label="label" option-value="value"
                   required placeholder="Select role" />
         </div>
-        <div v-if="createForm.role" class="rounded-xl border border-blue-100 bg-blue-50 p-3 text-xs text-blue-700 space-y-1">
+        <div v-if="createForm.role" class="rounded-xl p-3 text-xs space-y-1" style="background:rgba(59,130,246,0.1);border:1px solid rgba(59,130,246,0.2);color:#93c5fd">
           <p class="font-semibold">{{ roleLabel(createForm.role) }} — default permissions:</p>
           <div class="flex flex-wrap gap-1 mt-1">
             <span v-for="p in roleDefaultPermissions(createForm.role)" :key="p"
-                  class="bg-blue-100 text-blue-700 px-1.5 py-0.5 rounded text-[10px] font-mono">{{ p }}</span>
+                  class="px-1.5 py-0.5 rounded text-[10px] font-mono" style="background:rgba(59,130,246,0.2);color:#93c5fd">{{ p }}</span>
           </div>
         </div>
         <div class="flex justify-end gap-2 pt-2">
@@ -135,7 +135,7 @@
           <strong>Save this password</strong> — it will not be shown again.
         </Message>
         <div>
-          <label class="text-sm font-medium text-slate-700 block mb-1">
+          <label class="text-sm font-medium block mb-1" style="color:#cbd5e1">
             Temporary password for <strong>{{ createdUser?.email }}</strong>
           </label>
           <div class="flex gap-2">
@@ -152,7 +152,7 @@
     <!-- ── Reset password ─────────────────────────────────────────────────── -->
     <Dialog v-model:visible="showResetPass" header="Reset Password" :modal="true" :style="{ width: '400px' }">
       <form class="pt-2 flex flex-col gap-4" @submit.prevent="doResetPassword">
-        <p class="text-sm text-slate-600">Set a new password for <strong>{{ activeUser?.email }}</strong>.</p>
+        <p class="text-sm" style="color:#94a3b8">Set a new password for <strong>{{ activeUser?.email }}</strong>.</p>
         <div class="flex flex-col gap-1.5">
           <label class="text-sm font-medium text-slate-700">New Password *</label>
           <Password v-model="newPassword" :feedback="false" required toggle-mask class="w-full"
@@ -172,41 +172,41 @@
       <div v-if="permUser" class="pt-2">
 
         <!-- Role badge -->
-        <div class="flex items-center gap-2 mb-4 p-3 bg-slate-50 rounded-xl">
+        <div class="flex items-center gap-2 mb-4 p-3 rounded-xl" style="background:rgba(255,255,255,0.05)">
           <div class="w-6 h-6 rounded flex items-center justify-center text-white text-xs font-bold"
                :style="{ background: roleColor(permUser.role) }">
             {{ permUser.fullName.charAt(0) }}
           </div>
-          <span class="text-sm font-semibold text-slate-700">{{ permUser.email }}</span>
+          <span class="text-sm font-semibold" style="color:#cbd5e1">{{ permUser.email }}</span>
           <Tag :value="roleLabel(permUser.role)" :severity="roleSeverity(permUser.role)" class="ml-auto" />
         </div>
 
         <!-- Permission groups -->
         <div class="space-y-4 max-h-[440px] overflow-auto pr-1">
           <div v-for="group in permissionGroups" :key="group.label">
-            <p class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">{{ group.label }}</p>
+            <p class="text-xs font-bold uppercase tracking-wider mb-2" style="color:#475569">{{ group.label }}</p>
             <div class="grid grid-cols-2 gap-1.5">
               <div v-for="perm in group.perms" :key="perm"
                    class="flex items-center gap-2 p-2 rounded-lg border transition-all"
-                   :class="isPermActive(perm)
-                     ? isCustomPerm(perm) ? 'border-blue-200 bg-blue-50' : 'border-emerald-200 bg-emerald-50'
-                     : 'border-slate-100 bg-slate-50/50 opacity-60'">
+                   :style="isPermActive(perm)
+                     ? isCustomPerm(perm) ? 'border-color:rgba(59,130,246,0.3);background:rgba(59,130,246,0.1)' : 'border-color:rgba(16,185,129,0.3);background:rgba(16,185,129,0.1)'
+                     : 'border-color:rgba(255,255,255,0.06);background:rgba(255,255,255,0.02);opacity:0.7'">
                 <Checkbox v-model="permSelections[perm]" :binary="true"
                           :disabled="isRolePerm(perm) || !can('ADMIN_USER_MANAGE')" />
                 <div class="min-w-0">
-                  <p class="text-xs font-mono text-slate-700 truncate">{{ perm }}</p>
-                  <p v-if="isRolePerm(perm)" class="text-[10px] text-emerald-600">from role</p>
-                  <p v-else-if="isCustomPerm(perm)" class="text-[10px] text-blue-600">custom</p>
+                  <p class="text-xs font-mono truncate" style="color:#cbd5e1">{{ perm }}</p>
+                  <p v-if="isRolePerm(perm)" class="text-[10px] text-emerald-400">from role</p>
+                  <p v-else-if="isCustomPerm(perm)" class="text-[10px] text-blue-400">custom</p>
                 </div>
               </div>
             </div>
           </div>
         </div>
 
-        <div class="flex items-center justify-between pt-4 border-t border-slate-100 mt-3">
-          <p class="text-xs text-slate-400">
+        <div class="flex items-center justify-between pt-4 mt-3" style="border-top:1px solid rgba(255,255,255,0.07)">
+          <p class="text-xs" style="color:#475569">
             {{ permUser.permissions?.length ?? 0 }} total ·
-            <span class="text-blue-600">{{ Object.values(permSelections).filter(Boolean).length - rolePerms.size }} custom</span>
+            <span class="text-blue-400">{{ Object.values(permSelections).filter(Boolean).length - rolePerms.size }} custom</span>
           </p>
           <div class="flex gap-2">
             <Button label="Cancel" severity="secondary" text @click="showPermissions = false" />

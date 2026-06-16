@@ -6,10 +6,10 @@
       <div class="flex-1">
         <div class="flex items-center gap-3">
           <ProviderLogo :brand="provider.name" size="md" />
-          <h1 class="text-2xl font-bold text-slate-800">{{ provider.name }}</h1>
+          <h1 class="text-2xl font-bold" style="color:#f1f5f9">{{ provider.name }}</h1>
           <Tag :value="provider.status" :severity="statusSev(provider.status)" />
         </div>
-        <p class="text-xs text-slate-400 mt-0.5">{{ provider.registryName }}</p>
+        <p class="text-xs mt-0.5" style="color:#475569">{{ provider.registryName }}</p>
       </div>
       <Button
         :label="provider.status === 'ACTIVE' ? 'Deactivate' : 'Activate'"
@@ -30,23 +30,23 @@
         <!-- ── Overview ── -->
         <TabPanel value="0">
           <div class="max-w-xl space-y-4">
-            <div class="bg-white rounded-xl border border-slate-200 p-5">
-              <h3 class="font-semibold text-slate-700 mb-4">General</h3>
+            <div class="rounded-xl p-5" style="background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08)">
+              <h3 class="font-semibold mb-4" style="color:#cbd5e1">General</h3>
               <div class="grid grid-cols-2 gap-x-6 gap-y-2 text-sm">
-                <div><span class="text-slate-400">Registry Name: </span><span class="font-medium">{{ provider.registryName || '—' }}</span></div>
-                <div><span class="text-slate-400">Reg. Flow: </span><span class="font-medium">{{ provider.registrationFlow || '—' }}</span></div>
-                <div><span class="text-slate-400">Reg. Date: </span><span class="font-medium">{{ provider.registrationDate || '—' }}</span></div>
-                <div><span class="text-slate-400">Country: </span><span class="font-medium">{{ provider.country || '—' }}</span></div>
-                <div><span class="text-slate-400">Currency: </span><span class="font-medium font-mono">{{ provider.baseCurrency || '—' }}</span></div>
-                <div class="col-span-2"><span class="text-slate-400">Address: </span><span class="font-medium">{{ provider.registeredAddress || '—' }}</span></div>
+                <div><span style="color:#475569">Registry Name: </span><span class="font-medium" style="color:#cbd5e1">{{ provider.registryName || '—' }}</span></div>
+                <div><span style="color:#475569">Reg. Flow: </span><span class="font-medium" style="color:#cbd5e1">{{ provider.registrationFlow || '—' }}</span></div>
+                <div><span style="color:#475569">Reg. Date: </span><span class="font-medium" style="color:#cbd5e1">{{ provider.registrationDate || '—' }}</span></div>
+                <div><span style="color:#475569">Country: </span><span class="font-medium" style="color:#cbd5e1">{{ provider.country || '—' }}</span></div>
+                <div><span style="color:#475569">Currency: </span><span class="font-medium font-mono" style="color:#cbd5e1">{{ provider.baseCurrency || '—' }}</span></div>
+                <div class="col-span-2"><span style="color:#475569">Address: </span><span class="font-medium" style="color:#cbd5e1">{{ provider.registeredAddress || '—' }}</span></div>
               </div>
             </div>
-            <div class="bg-white rounded-xl border border-slate-200 p-5">
-              <h3 class="font-semibold text-slate-700 mb-4">Contact</h3>
+            <div class="rounded-xl p-5" style="background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08)">
+              <h3 class="font-semibold mb-4" style="color:#cbd5e1">Contact</h3>
               <div class="grid grid-cols-2 gap-x-6 gap-y-2 text-sm">
-                <div><span class="text-slate-400">Business Email: </span><span class="font-medium">{{ provider.businessEmail || '—' }}</span></div>
-                <div><span class="text-slate-400">Contact Email: </span><span class="font-medium">{{ provider.contactEmail || '—' }}</span></div>
-                <div><span class="text-slate-400">Phone: </span><span class="font-medium font-mono">{{ provider.contactPhone || '—' }}</span></div>
+                <div><span style="color:#475569">Business Email: </span><span class="font-medium" style="color:#cbd5e1">{{ provider.businessEmail || '—' }}</span></div>
+                <div><span style="color:#475569">Contact Email: </span><span class="font-medium" style="color:#cbd5e1">{{ provider.contactEmail || '—' }}</span></div>
+                <div><span style="color:#475569">Phone: </span><span class="font-medium font-mono" style="color:#cbd5e1">{{ provider.contactPhone || '—' }}</span></div>
               </div>
             </div>
           </div>
@@ -54,14 +54,14 @@
 
         <!-- ── Terminals ── -->
         <TabPanel value="1">
-          <div class="bg-white rounded-xl border border-slate-200 overflow-hidden">
+          <div class="overflow-hidden" style="background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);border-radius:14px">
             <DataTable :value="terminals" :loading="loadingTerminals" row-hover class="cursor-pointer"
                        @row-click="e => router.push(`/terminals/${e.data.id}`)">
               <Column header="Terminal" style="min-width:200px">
                 <template #body="{ data }">
                   <div class="flex items-center gap-2.5">
                     <ProviderLogo :brand="data.providerBrand" size="sm" />
-                    <span class="text-sm font-semibold text-slate-800">{{ data.name }}</span>
+                    <span class="text-sm font-semibold" style="color:#f1f5f9">{{ data.name }}</span>
                   </div>
                 </template>
               </Column>
@@ -72,12 +72,12 @@
                 </template>
               </Column>
               <Column header="Created" style="width:110px">
-                <template #body="{ data }"><span class="text-xs text-slate-400">{{ fmtDate(data.createdAt) }}</span></template>
+                <template #body="{ data }"><span class="text-xs" style="color:#475569">{{ fmtDate(data.createdAt) }}</span></template>
               </Column>
               <Column header="" style="width:40px">
-                <template #body><i class="pi pi-angle-right text-slate-300" /></template>
+                <template #body><i class="pi pi-angle-right" style="color:#1e293b" /></template>
               </Column>
-              <template #empty><div class="text-center py-8 text-slate-400">No terminals</div></template>
+              <template #empty><div class="text-center py-8" style="color:#475569">No terminals</div></template>
             </DataTable>
           </div>
         </TabPanel>

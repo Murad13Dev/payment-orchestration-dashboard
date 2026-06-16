@@ -4,8 +4,8 @@
     <!-- ── Header ─────────────────────────────────────────────────────────── -->
     <div class="flex items-center justify-between mb-4">
       <div>
-        <h1 class="text-2xl font-bold text-slate-800">Shops</h1>
-        <p class="text-slate-400 text-sm mt-0.5">Manage and configure shops as your payment systems</p>
+        <h1 class="text-2xl font-bold" style="color:#f1f5f9">Shops</h1>
+        <p class="text-sm mt-0.5" style="color:#475569">Manage and configure shops as your payment systems</p>
       </div>
       <Button label="New Shop" icon="pi pi-plus" @click="openCreate" />
     </div>
@@ -31,7 +31,7 @@
 
       <!-- Left: table -->
       <div :class="['transition-all duration-300 overflow-auto', selected ? 'w-[50%]' : 'w-full']">
-        <div class="bg-white rounded-xl border border-slate-200 overflow-hidden">
+        <div class="overflow-hidden" style="background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);border-radius:14px">
           <DataTable :value="items" :loading="loading" :rows="pageSize" :total-records="total"
                      lazy paginator row-hover class="cursor-pointer"
                      :row-class="r => r.id === selected?.id ? '!bg-blue-50' : ''"
@@ -47,8 +47,8 @@
                     {{ data.name.charAt(0).toUpperCase() }}
                   </div>
                   <div class="min-w-0">
-                    <p class="text-sm font-semibold text-slate-800 truncate">{{ data.displayName || data.name }}</p>
-                    <p v-if="data.url" class="text-[11px] text-slate-400 truncate">{{ data.url }}</p>
+                    <p class="text-sm font-semibold truncate" style="color:#f1f5f9">{{ data.displayName || data.name }}</p>
+                    <p v-if="data.url" class="text-[11px] truncate" style="color:#475569">{{ data.url }}</p>
                   </div>
                 </div>
               </template>
@@ -59,16 +59,16 @@
               <template #body="{ data }">
                 <div v-if="data.addressCountry" class="flex items-center gap-1.5">
                   <FlagImg :code="data.addressCountry" size="sm" />
-                  <span class="text-xs text-slate-600 font-medium">{{ countryName(data.addressCountry) }}</span>
+                  <span class="text-xs font-medium" style="color:#cbd5e1">{{ countryName(data.addressCountry) }}</span>
                 </div>
-                <span v-else class="text-slate-300 text-xs">—</span>
+                <span v-else class="text-xs" style="color:#1e293b">—</span>
               </template>
             </Column>
 
             <!-- 3. Merchant link -->
             <Column header="Merchant">
               <template #body="{ data }">
-                <button class="text-sm font-medium text-blue-600 hover:text-blue-800 hover:underline transition-colors text-left"
+                <button class="text-sm font-medium text-blue-400 hover:text-blue-300 hover:underline transition-colors text-left"
                         @click.stop="router.push(`/merchants/${data.merchantId}`)">
                   {{ data.merchantName }}
                 </button>
@@ -78,7 +78,7 @@
             <!-- 5. Created -->
             <Column header="Created" style="width:110px">
               <template #body="{ data }">
-                <span class="text-xs text-slate-400">{{ fmtDate(data.createdAt) }}</span>
+                <span class="text-xs" style="color:#475569">{{ fmtDate(data.createdAt) }}</span>
               </template>
             </Column>
 
@@ -96,13 +96,13 @@
                   <Button :icon="data.status==='ACTIVE'?'pi pi-ban':'pi pi-check'"
                           :severity="data.status==='ACTIVE'?'danger':'success'"
                           text rounded size="small" @click="toggleStatus(data)" />
-                  <i class="pi pi-angle-right text-slate-300"/>
+                  <i class="pi pi-angle-right" style="color:#1e293b"/>
                 </div>
               </template>
             </Column>
 
             <template #empty>
-              <div class="text-center py-12 text-slate-400">No shops found</div>
+              <div class="text-center py-12" style="color:#475569">No shops found</div>
             </template>
           </DataTable>
         </div>
@@ -111,10 +111,10 @@
       <!-- Right: detail panel -->
       <Transition name="slide-right">
         <div v-if="selected" class="w-[50%] flex-shrink-0 overflow-auto">
-          <div class="bg-white rounded-xl border border-slate-200 h-full flex flex-col">
+          <div class="h-full flex flex-col" style="background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);border-radius:14px">
 
             <!-- Panel header -->
-            <div class="p-4 border-b border-slate-100 sticky top-0 bg-white z-10">
+            <div class="p-4 sticky top-0 z-10" style="border-bottom:1px solid rgba(255,255,255,0.07);background:rgba(6,11,24,0.95)">
               <div class="flex items-start justify-between">
                 <div class="flex items-start gap-3 min-w-0">
                   <div class="w-10 h-10 rounded-xl flex items-center justify-center text-white font-bold flex-shrink-0"
@@ -123,10 +123,10 @@
                   </div>
                   <div class="min-w-0">
                     <div class="flex items-center gap-2 flex-wrap">
-                      <h3 class="font-bold text-slate-800 text-base truncate">{{ selected.displayName || selected.name }}</h3>
+                      <h3 class="font-bold text-base truncate" style="color:#f1f5f9">{{ selected.displayName || selected.name }}</h3>
                       <Tag :value="selected.status" :severity="selected.status==='ACTIVE'?'success':'warn'" />
                     </div>
-                    <button class="text-xs text-blue-500 hover:text-blue-700 hover:underline mt-0.5"
+                    <button class="text-xs text-blue-400 hover:text-blue-300 hover:underline mt-0.5"
                             @click="router.push(`/merchants/${selected.merchantId}`)">
                       {{ selected.merchantName }}
                     </button>
@@ -142,21 +142,21 @@
 
             <!-- Info + Quick Settings -->
             <div class="p-4 flex-1 overflow-auto space-y-4">
-              <div class="space-y-0 bg-slate-50/50 rounded-xl px-3 py-1">
+              <div class="space-y-0 rounded-xl px-3 py-1" style="background:rgba(255,255,255,0.03)">
                 <InfoRow label="Shop Name"    :value="selected.name" />
                 <InfoRow label="Display Name" :value="selected.displayName ?? '—'" />
                 <InfoRow label="Domain"       :value="selected.url ?? '—'" />
                 <InfoRow label="Country">
                   <div v-if="selected.addressCountry" class="flex items-center gap-1.5">
                     <FlagImg :code="selected.addressCountry" size="sm" />
-                    <span class="text-xs font-medium text-slate-700">{{ countryName(selected.addressCountry) }}</span>
+                    <span class="text-xs font-medium" style="color:#cbd5e1">{{ countryName(selected.addressCountry) }}</span>
                   </div>
-                  <span v-else class="text-slate-400 text-xs">—</span>
+                  <span v-else class="text-xs" style="color:#475569">—</span>
                 </InfoRow>
                 <InfoRow label="Return URL"   :value="selected.returnUrl ?? '—'" />
                 <InfoRow label="Webhook URL"  :value="selected.webhookUrl ?? '—'" />
                 <InfoRow label="Merchant">
-                  <button class="text-xs text-blue-500 hover:text-blue-700 font-medium"
+                  <button class="text-xs text-blue-400 hover:text-blue-300 font-medium"
                           @click="router.push(`/merchants/${selected.merchantId}`)">
                     {{ selected.merchantName }}
                   </button>
@@ -164,7 +164,7 @@
               </div>
 
               <div>
-                <p class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-2.5">Quick Settings</p>
+                <p class="text-xs font-bold uppercase tracking-wider mb-2.5" style="color:#475569">Quick Settings</p>
                 <div v-if="checkoutSettings" class="space-y-2.5">
                   <ToggleRow label="Skip Checkout Page"
                              :value="checkoutSettings.skipCheckoutPage"
@@ -179,7 +179,7 @@
                              :value="checkoutSettings.showDeclineReason"
                              @change="patchCheckout('showDeclineReason', $event)" />
                 </div>
-                <div v-else class="text-xs text-slate-400">Loading settings…</div>
+                <div v-else class="text-xs" style="color:#475569">Loading settings…</div>
               </div>
 
               <Button label="Open Full Shop Settings →" icon="pi pi-arrow-up-right"
@@ -382,11 +382,11 @@ onMounted(() => load())
 const InfoRow = defineComponent({
   props: ['label','value'],
   setup(props, { slots }) {
-    return () => h('div', { class:'flex items-center justify-between py-1.5 border-b border-slate-100 last:border-0 gap-2' }, [
-      h('span', { class:'text-xs text-slate-400 flex-shrink-0' }, props.label),
+    return () => h('div', { class:'flex items-center justify-between py-1.5 last:border-0 gap-2', style:'border-bottom:1px solid rgba(255,255,255,0.06)' }, [
+      h('span', { class:'text-xs flex-shrink-0', style:'color:#475569' }, props.label),
       slots.default
         ? h('div', {}, slots.default())
-        : h('span', { class:'text-xs font-medium text-slate-700 text-right truncate max-w-[180px]' }, props.value ?? '—')
+        : h('span', { class:'text-xs font-medium text-right truncate max-w-[180px]', style:'color:#cbd5e1' }, props.value ?? '—')
     ])
   }
 })
@@ -396,7 +396,7 @@ const ToggleRow = defineComponent({
   emits: ['change'],
   setup(props, { emit }) {
     return () => h('div', { class:'flex items-center justify-between' }, [
-      h('span', { class:'text-xs text-slate-600 font-medium' }, props.label),
+      h('span', { class:'text-xs font-medium', style:'color:#94a3b8' }, props.label),
       h(ToggleSwitch, {
         modelValue: props.value,
         'onUpdate:modelValue': (v: boolean) => emit('change', v)

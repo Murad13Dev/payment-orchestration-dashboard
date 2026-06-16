@@ -1,8 +1,8 @@
 <template>
   <div>
     <div class="mb-6">
-      <h1 class="text-2xl font-bold text-slate-800">Audit Logs</h1>
-      <p class="text-slate-500 text-sm mt-0.5">{{ total }} events total</p>
+      <h1 class="text-2xl font-bold" style="color:#f1f5f9">Audit Logs</h1>
+      <p class="text-sm mt-0.5" style="color:#64748b">{{ total }} events total</p>
     </div>
 
     <!-- Filters -->
@@ -16,7 +16,7 @@
       <Button icon="pi pi-refresh" text @click="clearFilters" />
     </div>
 
-    <div class="bg-white rounded-xl border border-slate-200 overflow-hidden">
+    <div class="overflow-hidden" style="background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);border-radius:14px">
       <DataTable :value="items" :loading="loading" :rows="pageSize" :total-records="total"
                  lazy paginator @page="onPage">
         <Column header="Time" style="width: 160px">
@@ -26,8 +26,8 @@
         <Column header="Entity" style="width: 180px">
           <template #body="{ data }">
             <div class="flex flex-col">
-              <span class="text-xs font-medium text-slate-600">{{ data.entityType }}</span>
-              <code class="text-xs text-slate-400 font-mono">{{ data.entityId.substring(0, 8) }}…</code>
+              <span class="text-xs font-medium" style="color:#94a3b8">{{ data.entityType }}</span>
+              <code class="text-xs font-mono" style="color:#475569">{{ data.entityId.substring(0, 8) }}…</code>
             </div>
           </template>
         </Column>
@@ -37,7 +37,7 @@
           </template>
         </Column>
         <Column field="description" header="Description" />
-        <template #empty><div class="text-center py-12 text-slate-400">No logs found</div></template>
+        <template #empty><div class="text-center py-12" style="color:#475569">No logs found</div></template>
       </DataTable>
     </div>
   </div>

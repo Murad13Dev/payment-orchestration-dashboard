@@ -1,89 +1,181 @@
 <template>
-  <div>
-    <div class="mb-6">
-      <h1 class="text-2xl font-bold text-slate-800">Dashboard</h1>
-      <p class="text-slate-400 text-sm mt-0.5">Payment Orchestration — Admin Backoffice</p>
-    </div>
-
-    <!-- Stats -->
-    <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
-      <StatCard icon="pi-building"     color="blue"   label="Merchants"    :value="stats.merchants" to="/business-entities" />
-      <StatCard icon="pi-server"       color="purple" label="Providers"    :value="stats.providers" to="/business-entities" />
-      <StatCard icon="pi-tablet"       color="teal"   label="PSP Terminals":value="stats.terminals" to="/terminals" />
-      <StatCard icon="pi-shopping-bag" color="emerald"label="Shops"        :value="stats.shops"     to="/shops" />
-    </div>
-
-    <!-- Quick links -->
-    <div class="bg-white rounded-xl border border-slate-200 p-6">
-      <h2 class="text-sm font-bold text-slate-400 uppercase tracking-wider mb-4">Quick Setup Flow</h2>
-      <div class="flex items-center gap-3 flex-wrap text-sm">
-        <router-link to="/business-entities"
-          class="flex items-center gap-2 px-4 py-2.5 rounded-lg bg-blue-50 text-blue-700 hover:bg-blue-100 font-medium transition-colors">
-          <i class="pi pi-building text-sm" /> Merchant / Provider
-        </router-link>
-        <i class="pi pi-arrow-right text-slate-300" />
-        <router-link to="/terminals"
-          class="flex items-center gap-2 px-4 py-2.5 rounded-lg bg-teal-50 text-teal-700 hover:bg-teal-100 font-medium transition-colors">
-          <i class="pi pi-tablet text-sm" /> PSP Terminal
-        </router-link>
-        <i class="pi pi-arrow-right text-slate-300" />
-        <router-link to="/shops"
-          class="flex items-center gap-2 px-4 py-2.5 rounded-lg bg-emerald-50 text-emerald-700 hover:bg-emerald-100 font-medium transition-colors">
-          <i class="pi pi-shopping-bag text-sm" /> Shop
-        </router-link>
-        <i class="pi pi-arrow-right text-slate-300" />
-        <span class="flex items-center gap-2 px-4 py-2.5 rounded-lg bg-slate-50 text-slate-500 font-medium">
-          <i class="pi pi-sitemap text-sm" /> Connectors
-        </span>
-        <i class="pi pi-arrow-right text-slate-300" />
-        <span class="flex items-center gap-2 px-4 py-2.5 rounded-lg bg-slate-50 text-slate-500 font-medium">
-          <i class="pi pi-key text-sm" /> API Keys
-        </span>
+  <div class="dash-root">
+    <!-- Page header -->
+    <div class="dash-header">
+      <div>
+        <h1 class="dash-title">Payment Analytics</h1>
+        <p class="dash-sub">Real-time overview · June 2026</p>
       </div>
+      <div class="header-pills">
+        <span class="pill pill-live">
+          <span class="live-dot" />
+          Live
+        </span>
+        <span class="pill pill-period">Last 12 months</span>
+      </div>
+    </div>
+
+    <!-- KPI row -->
+    <div class="kpi-grid">
+      <MetricCard
+        v-for="kpi in dashboardData.kpis"
+        :key="kpi.id"
+        :label="kpi.label"
+        :value="kpi.value"
+        :change="kpi.change"
+        :change-label="kpi.changeLabel"
+        :trend="kpi.trend"
+        :icon="kpi.icon"
+        :color="kpi.color"
+      />
+    </div>
+
+    <!-- Charts row: 2/3 line + 1/3 donut -->
+    <div class="charts-row">
+      <div class="chart-main">
+        <LineChartCard />
+      </div>
+      <div class="chart-side">
+        <DonutChartCard />
+      </div>
+    </div>
+
+    <!-- Bottom row: merchants + providers + ops queue -->
+    <div class="bottom-row">
+      <CompactTableCard
+        title="Top Merchants"
+        subtitle="By processed volume this month"
+        :rows="merchantRows"
+      />
+      <CompactTableCard
+        title="Provider Health"
+        subtitle="Approval rate · last 7 days"
+        :rows="providerRows"
+      />
+      <OperationsQueueCard />
     </div>
   </div>
 </template>
 
 <script setup lang="ts">
-import { ref, onMounted, defineComponent, h } from 'vue'
-import { useRouter } from 'vue-router'
-import { businessEntityApi } from '@/api/businessEntities'
-import { terminalApi }        from '@/api/terminals'
-import { shopApi }            from '@/api/shops'
+import { computed } from 'vue'
+import { dashboardData }     from './dashboardData'
+import MetricCard            from './components/MetricCard.vue'
+import LineChartCard         from './components/LineChartCard.vue'
+import DonutChartCard        from './components/DonutChartCard.vue'
+import CompactTableCard      from './components/CompactTableCard.vue'
+import OperationsQueueCard   from './components/OperationsQueueCard.vue'
 
-const router = useRouter()
-const stats  = ref({ merchants: 0, providers: 0, terminals: 0, shops: 0 })
+const merchantRows = computed(() =>
+  dashboardData.topMerchants.map(m => ({ name: m.name, value: m.volume, badge: m.risk }))
+)
 
-onMounted(async () => {
-  const [mRes, pRes, termRes, shopRes] = await Promise.allSettled([
-    businessEntityApi.list({ page: 0, size: 1, entityType: 'MERCHANT' }),
-    businessEntityApi.list({ page: 0, size: 1, entityType: 'PROVIDER' }),
-    terminalApi.list({ page: 0, size: 1 }),
-    shopApi.list({ page: 0, size: 1 })
-  ])
-  if (mRes.status    === 'fulfilled') stats.value.merchants = mRes.value.data.data.totalElements
-  if (pRes.status    === 'fulfilled') stats.value.providers = pRes.value.data.data.totalElements
-  if (termRes.status === 'fulfilled') stats.value.terminals = termRes.value.data.data.totalElements
-  if (shopRes.status === 'fulfilled') stats.value.shops     = shopRes.value.data.data.totalElements
-})
-
-const StatCard = defineComponent({
-  props: ['icon', 'color', 'label', 'value', 'to'],
-  setup(props) {
-    const bg: Record<string, string> = { blue:'bg-blue-50', purple:'bg-purple-50', teal:'bg-teal-50', emerald:'bg-emerald-50' }
-    const ic: Record<string, string> = { blue:'text-blue-600', purple:'text-purple-600', teal:'text-teal-600', emerald:'text-emerald-600' }
-    return () => h('div', {
-      class: 'bg-white rounded-xl border border-slate-200 p-5 flex items-center gap-4 cursor-pointer hover:shadow-sm transition-shadow',
-      onClick: () => props.to && router.push(props.to)
-    }, [
-      h('div', { class: `w-10 h-10 rounded-xl ${bg[props.color]} flex items-center justify-center flex-shrink-0` }, [
-        h('i', { class: `pi ${props.icon} text-base ${ic[props.color]}` })
-      ]),
-      h('div', {}, [
-        h('p', { class: 'text-2xl font-black text-slate-800 leading-tight' }, props.value),
-        h('p', { class: 'text-xs text-slate-400 mt-0.5' }, props.label)
-      ])
-    ])
-  }
-})
+const providerRows = computed(() =>
+  dashboardData.providerHealth.map(p => ({ name: p.name, value: p.rate, badge: p.status }))
+)
 </script>
+
+<style scoped>
+.dash-root {
+  min-height:     100%;
+  background:     transparent;
+  padding:        4px 0 32px;
+  display:        flex;
+  flex-direction: column;
+  gap:            20px;
+}
+
+/* ── Header ── */
+.dash-header {
+  display:         flex;
+  align-items:     center;
+  justify-content: space-between;
+  flex-wrap:       wrap;
+  gap:             12px;
+}
+.dash-title {
+  font-size:      26px;
+  font-weight:    900;
+  color:          #f1f5f9;
+  letter-spacing: -0.04em;
+  line-height:    1;
+}
+.dash-sub {
+  font-size:  12px;
+  color:      #475569;
+  margin-top: 4px;
+}
+.header-pills {
+  display:     flex;
+  align-items: center;
+  gap:         10px;
+}
+.pill {
+  font-size:    11px;
+  font-weight:  700;
+  padding:      5px 14px;
+  border-radius:20px;
+  display:      flex;
+  align-items:  center;
+  gap:          6px;
+}
+.pill-live {
+  background: rgba(34,197,94,0.12);
+  border:     1px solid rgba(34,197,94,0.2);
+  color:      #4ade80;
+}
+.live-dot {
+  width:        7px;
+  height:       7px;
+  border-radius:50%;
+  background:   #4ade80;
+  animation:    pulse 2s ease-in-out infinite;
+}
+@keyframes pulse {
+  0%, 100% { opacity:1;   transform:scale(1); }
+  50%       { opacity:0.4; transform:scale(0.8); }
+}
+.pill-period {
+  background: rgba(255,255,255,0.05);
+  border:     1px solid rgba(255,255,255,0.08);
+  color:      #64748b;
+}
+
+/* ── KPI grid: 5 equal columns ── */
+.kpi-grid {
+  display:               grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap:                   14px;
+}
+
+/* ── Charts row: 2/3 + 1/3 ── */
+.charts-row {
+  display:               grid;
+  grid-template-columns: 2fr 1fr;
+  gap:                   14px;
+  align-items:           stretch;
+}
+.chart-main,
+.chart-side { min-width: 0; }
+
+/* ── Bottom row: 3 equal columns ── */
+.bottom-row {
+  display:               grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap:                   14px;
+}
+
+/* ── Responsive ── */
+@media (max-width: 1280px) {
+  .kpi-grid { grid-template-columns: repeat(3, 1fr); }
+}
+@media (max-width: 960px) {
+  .charts-row { grid-template-columns: 1fr; }
+  .bottom-row { grid-template-columns: 1fr 1fr; }
+}
+@media (max-width: 640px) {
+  .dash-root  { padding: 14px 14px 32px; }
+  .kpi-grid   { grid-template-columns: 1fr 1fr; }
+  .bottom-row { grid-template-columns: 1fr; }
+}
+</style>

@@ -84,12 +84,8 @@ const BRAND_DOMAINS: Record<string, string> = {
   giropay:     'giropay.de',
 }
 
-export function providerLogoUrl(brandName?: string): string | null {
-  if (!brandName) return null
-  const key = brandName.toLowerCase().replace(/[^a-z]/g, '')
-  const domain = BRAND_DOMAINS[key]
-  if (!domain) return null
-  return `https://logo.clearbit.com/${domain}`
+export function providerLogoUrl(_brandName?: string): string | null {
+  return null
 }
 
 /**

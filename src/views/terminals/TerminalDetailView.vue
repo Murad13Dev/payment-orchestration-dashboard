@@ -6,11 +6,11 @@
       <div class="flex-1">
         <div class="flex items-center gap-3">
           <ProviderLogo :brand="terminal.providerBrand" size="md" />
-          <h1 class="text-2xl font-bold text-slate-800">{{ terminal.name }}</h1>
+          <h1 class="text-2xl font-bold" style="color:#f1f5f9">{{ terminal.name }}</h1>
           <Tag :value="terminal.status" :severity="terminal.status === 'ACTIVE' ? 'success' : 'danger'" />
         </div>
         <button
-          class="text-purple-500 hover:text-purple-700 hover:underline text-sm transition-colors text-left mt-0.5"
+          class="text-purple-400 hover:text-purple-300 hover:underline text-sm transition-colors text-left mt-0.5"
           @click="router.push(`/providers/${terminal.providerId}`)"
         >{{ terminal.providerName }}</button>
       </div>
@@ -34,8 +34,8 @@
 
         <!-- ── Overview ── -->
         <TabPanel value="0">
-          <div class="max-w-lg bg-white rounded-xl border border-slate-200 p-5">
-            <h3 class="font-semibold text-slate-700 mb-4">Terminal Information</h3>
+          <div class="max-w-lg rounded-xl p-5" style="background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08)">
+            <h3 class="font-semibold mb-4" style="color:#cbd5e1">Terminal Information</h3>
             <div class="space-y-0">
               <InfoRow label="Name"           :value="terminal.name" />
               <InfoRow label="Provider Brand" :value="terminal.providerBrand" />
@@ -52,14 +52,14 @@
 
         <!-- ── Connectors ── -->
         <TabPanel value="1">
-          <div class="bg-white rounded-xl border border-slate-200 overflow-hidden">
+          <div class="overflow-hidden" style="background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);border-radius:14px">
             <DataTable :value="connectors" :loading="loadingConnectors"
                        row-hover class="cursor-pointer"
                        @row-click="e => openConnectorDetail(e.data)">
               <Column field="name" header="Name" />
               <Column field="shopName" header="Shop" style="min-width:130px">
                 <template #body="{ data }">
-                  <button class="text-xs text-blue-500 hover:text-blue-700 hover:underline transition-colors"
+                  <button class="text-xs text-blue-400 hover:text-blue-300 hover:underline transition-colors"
                           @click.stop="router.push(`/shops/${data.shopId}`)">
                     {{ data.shopName }}
                   </button>
@@ -90,7 +90,7 @@
                   </div>
                 </template>
               </Column>
-              <template #empty><div class="text-center py-8 text-slate-400">No connectors linked to this terminal</div></template>
+              <template #empty><div class="text-center py-8" style="color:#475569">No connectors linked to this terminal</div></template>
             </DataTable>
           </div>
 
@@ -100,8 +100,8 @@
                   :modal="true" :style="{ width: '620px' }">
             <div v-if="activeConnector" class="pt-2 space-y-4">
               <div class="flex items-center justify-between">
-                <div class="flex items-center gap-2 text-xs text-slate-400">
-                  <button class="hover:text-blue-500 hover:underline transition-colors"
+                <div class="flex items-center gap-2 text-xs" style="color:#475569">
+                  <button class="hover:text-blue-400 hover:underline transition-colors"
                           @click="router.push(`/shops/${activeConnector.shopId}`)">
                     {{ activeConnector.shopName }}
                   </button>
@@ -114,30 +114,31 @@
                 </div>
               </div>
 
-              <div class="grid grid-cols-2 gap-3 text-sm bg-slate-50 rounded-xl p-4">
-                <div><span class="text-slate-400 text-xs">Method</span><p class="font-medium">{{ activeConnector.paymentMethod || '—' }}</p></div>
-                <div><span class="text-slate-400 text-xs">Currency</span><p class="font-medium font-mono">{{ activeConnector.terminalCurrency || '—' }}</p></div>
-                <div><span class="text-slate-400 text-xs">Priority</span><p class="font-medium">{{ activeConnector.priority }}</p></div>
-                <div><span class="text-slate-400 text-xs">Weight</span><p class="font-medium">{{ activeConnector.weight }}</p></div>
-                <div><span class="text-slate-400 text-xs">DP Min / %</span><p class="font-medium font-mono">{{ activeConnector.dpMinCommission ?? 0 }} / {{ activeConnector.dpCommissionPercent ?? 0 }}%</p></div>
-                <div><span class="text-slate-400 text-xs">WD Min / %</span><p class="font-medium font-mono">{{ activeConnector.wdMinCommission ?? 0 }} / {{ activeConnector.wdCommissionPercent ?? 0 }}%</p></div>
+              <div class="grid grid-cols-2 gap-3 text-sm rounded-xl p-4" style="background:rgba(255,255,255,0.04)">
+                <div><span class="text-xs" style="color:#475569">Method</span><p class="font-medium" style="color:#cbd5e1">{{ activeConnector.paymentMethod || '—' }}</p></div>
+                <div><span class="text-xs" style="color:#475569">Currency</span><p class="font-medium font-mono" style="color:#cbd5e1">{{ activeConnector.terminalCurrency || '—' }}</p></div>
+                <div><span class="text-xs" style="color:#475569">Priority</span><p class="font-medium" style="color:#cbd5e1">{{ activeConnector.priority }}</p></div>
+                <div><span class="text-xs" style="color:#475569">Weight</span><p class="font-medium" style="color:#cbd5e1">{{ activeConnector.weight }}</p></div>
+                <div><span class="text-xs" style="color:#475569">DP Min / %</span><p class="font-medium font-mono" style="color:#cbd5e1">{{ activeConnector.dpMinCommission ?? 0 }} / {{ activeConnector.dpCommissionPercent ?? 0 }}%</p></div>
+                <div><span class="text-xs" style="color:#475569">WD Min / %</span><p class="font-medium font-mono" style="color:#cbd5e1">{{ activeConnector.wdMinCommission ?? 0 }} / {{ activeConnector.wdCommissionPercent ?? 0 }}%</p></div>
               </div>
 
               <div>
                 <div class="flex items-center justify-between mb-2">
-                  <p class="text-sm font-semibold text-slate-700">Routing Filters</p>
+                  <p class="text-sm font-semibold" style="color:#cbd5e1">Routing Filters</p>
                   <Button v-if="!editingFilters" label="Edit" icon="pi pi-pencil"
                           text size="small" @click="startEditFilters" />
                 </div>
                 <div v-if="!editingFilters">
                   <div v-if="activeConnector.filters?.length" class="space-y-1.5">
                     <div v-for="f in activeConnector.filters" :key="f.id"
-                         class="flex items-center justify-between px-3 py-2 bg-slate-50 rounded-lg text-xs">
-                      <span class="font-medium text-slate-600 uppercase tracking-wide">{{ f.filterType.replace(/_/g, ' ') }}</span>
-                      <code class="text-slate-700 bg-white px-2 py-0.5 rounded border border-slate-200">{{ f.filterValue }}</code>
+                         class="flex items-center justify-between px-3 py-2 rounded-lg text-xs"
+                         style="background:rgba(255,255,255,0.04)">
+                      <span class="font-medium uppercase tracking-wide" style="color:#94a3b8">{{ f.filterType.replace(/_/g, ' ') }}</span>
+                      <code class="px-2 py-0.5 rounded font-mono" style="color:#cbd5e1;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.08)">{{ f.filterValue }}</code>
                     </div>
                   </div>
-                  <p v-else class="text-xs text-slate-400">No filters — connector accepts all traffic</p>
+                  <p v-else class="text-xs" style="color:#475569">No filters — connector accepts all traffic</p>
                 </div>
                 <div v-else class="space-y-2">
                   <div v-for="(f, i) in filterRows" :key="i" class="flex gap-2 items-start">
@@ -149,7 +150,7 @@
                   </div>
                   <Button label="Add Filter" icon="pi pi-plus" text size="small"
                           @click="filterRows.push({ filterType: '', filterValue: '' })" />
-                  <div class="flex gap-2 pt-1 border-t border-slate-100">
+                  <div class="flex gap-2 pt-1" style="border-top:1px solid rgba(255,255,255,0.07)">
                     <Button label="Cancel" severity="secondary" text size="small"
                             @click="editingFilters = false" />
                     <Button label="Save Filters" size="small" :loading="savingFilters"
@@ -164,18 +165,19 @@
         <!-- ── Credentials ── -->
         <TabPanel value="2">
           <div class="max-w-lg">
-            <div v-if="terminal.credentials && Object.keys(terminal.credentials).length" class="bg-white rounded-xl border border-slate-200 p-5">
-              <h3 class="font-semibold text-slate-700 mb-4">Credentials</h3>
+            <div v-if="terminal.credentials && Object.keys(terminal.credentials).length" class="rounded-xl p-5" style="background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08)">
+              <h3 class="font-semibold mb-4" style="color:#cbd5e1">Credentials</h3>
               <div class="space-y-0">
                 <div v-for="(val, key) in terminal.credentials" :key="key"
-                     class="flex justify-between items-center py-1.5 border-b border-slate-100 last:border-0 gap-4">
-                  <span class="text-xs text-slate-400 flex-shrink-0">{{ key }}</span>
-                  <code class="text-xs font-mono text-slate-700 bg-slate-50 px-2 py-0.5 rounded truncate max-w-[320px]">{{ val }}</code>
+                     class="flex justify-between items-center py-1.5 last:border-0 gap-4"
+                     style="border-bottom:1px solid rgba(255,255,255,0.06)">
+                  <span class="text-xs flex-shrink-0" style="color:#475569">{{ key }}</span>
+                  <code class="text-xs font-mono px-2 py-0.5 rounded truncate max-w-[320px]" style="color:#cbd5e1;background:rgba(255,255,255,0.06)">{{ val }}</code>
                 </div>
               </div>
             </div>
-            <div v-else class="bg-white rounded-xl border border-slate-200 p-8 text-center text-slate-400 text-sm">
-              <i class="pi pi-key text-3xl text-slate-200 block mb-2" />
+            <div v-else class="rounded-xl p-8 text-center text-sm" style="background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);color:#475569">
+              <i class="pi pi-key text-3xl block mb-2" style="color:#1e293b" />
               No credentials configured
             </div>
           </div>
@@ -327,11 +329,11 @@ onMounted(load)
 const InfoRow = defineComponent({
   props: ['label', 'value', 'mono'],
   setup(props, { slots }) {
-    return () => h('div', { class: 'flex justify-between items-center py-1.5 border-b border-slate-100 last:border-0 gap-2' }, [
-      h('span', { class: 'text-xs text-slate-400 flex-shrink-0' }, props.label),
+    return () => h('div', { class: 'flex justify-between items-center py-1.5 last:border-0 gap-2', style: 'border-bottom:1px solid rgba(255,255,255,0.06)' }, [
+      h('span', { class: 'text-xs flex-shrink-0', style: 'color:#475569' }, props.label),
       slots.default
         ? h('div', {}, slots.default())
-        : h('span', { class: `text-xs font-medium text-slate-700 text-right truncate max-w-[260px] ${props.mono ? 'font-mono' : ''}` }, props.value ?? '—')
+        : h('span', { class: `text-xs font-medium text-right truncate max-w-[260px] ${props.mono ? 'font-mono' : ''}`, style: 'color:#cbd5e1' }, props.value ?? '—')
     ])
   }
 })

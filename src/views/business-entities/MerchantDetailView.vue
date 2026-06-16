@@ -5,10 +5,10 @@
       <Button icon="pi pi-arrow-left" text rounded @click="router.push('/business-entities')" />
       <div class="flex-1">
         <div class="flex items-center gap-3">
-          <h1 class="text-2xl font-bold text-slate-800">{{ merchant.name }}</h1>
+          <h1 class="text-2xl font-bold" style="color:#f1f5f9">{{ merchant.name }}</h1>
           <Tag :value="merchant.status" :severity="statusSev(merchant.status)" />
         </div>
-        <p class="text-xs text-slate-400 mt-0.5">{{ merchant.registryName }}</p>
+        <p class="text-xs mt-0.5" style="color:#475569">{{ merchant.registryName }}</p>
       </div>
       <Button
         :label="merchant.status === 'ACTIVE' ? 'Deactivate' : 'Activate'"
@@ -29,23 +29,23 @@
         <!-- ── Overview ── -->
         <TabPanel value="0">
           <div class="max-w-xl space-y-4">
-            <div class="bg-white rounded-xl border border-slate-200 p-5">
-              <h3 class="font-semibold text-slate-700 mb-4">General</h3>
+            <div class="rounded-xl p-5" style="background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08)">
+              <h3 class="font-semibold mb-4" style="color:#cbd5e1">General</h3>
               <div class="grid grid-cols-2 gap-x-6 gap-y-2 text-sm">
-                <div><span class="text-slate-400">Registry Name: </span><span class="font-medium">{{ merchant.registryName || '—' }}</span></div>
-                <div><span class="text-slate-400">Reg. Flow: </span><span class="font-medium">{{ merchant.registrationFlow || '—' }}</span></div>
-                <div><span class="text-slate-400">Reg. Date: </span><span class="font-medium">{{ merchant.registrationDate || '—' }}</span></div>
-                <div><span class="text-slate-400">Country: </span><span class="font-medium">{{ merchant.country || '—' }}</span></div>
-                <div><span class="text-slate-400">Currency: </span><span class="font-medium font-mono">{{ merchant.baseCurrency || '—' }}</span></div>
-                <div class="col-span-2"><span class="text-slate-400">Address: </span><span class="font-medium">{{ merchant.registeredAddress || '—' }}</span></div>
+                <div><span style="color:#475569">Registry Name: </span><span class="font-medium" style="color:#cbd5e1">{{ merchant.registryName || '—' }}</span></div>
+                <div><span style="color:#475569">Reg. Flow: </span><span class="font-medium" style="color:#cbd5e1">{{ merchant.registrationFlow || '—' }}</span></div>
+                <div><span style="color:#475569">Reg. Date: </span><span class="font-medium" style="color:#cbd5e1">{{ merchant.registrationDate || '—' }}</span></div>
+                <div><span style="color:#475569">Country: </span><span class="font-medium" style="color:#cbd5e1">{{ merchant.country || '—' }}</span></div>
+                <div><span style="color:#475569">Currency: </span><span class="font-medium font-mono" style="color:#cbd5e1">{{ merchant.baseCurrency || '—' }}</span></div>
+                <div class="col-span-2"><span style="color:#475569">Address: </span><span class="font-medium" style="color:#cbd5e1">{{ merchant.registeredAddress || '—' }}</span></div>
               </div>
             </div>
-            <div class="bg-white rounded-xl border border-slate-200 p-5">
-              <h3 class="font-semibold text-slate-700 mb-4">Contact</h3>
+            <div class="rounded-xl p-5" style="background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08)">
+              <h3 class="font-semibold mb-4" style="color:#cbd5e1">Contact</h3>
               <div class="grid grid-cols-2 gap-x-6 gap-y-2 text-sm">
-                <div><span class="text-slate-400">Business Email: </span><span class="font-medium">{{ merchant.businessEmail || '—' }}</span></div>
-                <div><span class="text-slate-400">Contact Email: </span><span class="font-medium">{{ merchant.contactEmail || '—' }}</span></div>
-                <div><span class="text-slate-400">Phone: </span><span class="font-medium font-mono">{{ merchant.contactPhone || '—' }}</span></div>
+                <div><span style="color:#475569">Business Email: </span><span class="font-medium" style="color:#cbd5e1">{{ merchant.businessEmail || '—' }}</span></div>
+                <div><span style="color:#475569">Contact Email: </span><span class="font-medium" style="color:#cbd5e1">{{ merchant.contactEmail || '—' }}</span></div>
+                <div><span style="color:#475569">Phone: </span><span class="font-medium font-mono" style="color:#cbd5e1">{{ merchant.contactPhone || '—' }}</span></div>
               </div>
             </div>
           </div>
@@ -53,15 +53,15 @@
 
         <!-- ── Shops ── -->
         <TabPanel value="1">
-          <div class="bg-white rounded-xl border border-slate-200 overflow-hidden">
+          <div class="overflow-hidden" style="background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);border-radius:14px">
             <DataTable :value="shops" :loading="loadingShops" row-hover class="cursor-pointer"
                        @row-click="e => router.push(`/shops/${e.data.id}`)">
               <Column field="name" header="Name" />
               <Column field="displayName" header="Display Name" style="width:180px">
-                <template #body="{ data }"><span class="text-sm text-slate-500">{{ data.displayName || '—' }}</span></template>
+                <template #body="{ data }"><span class="text-sm" style="color:#64748b">{{ data.displayName || '—' }}</span></template>
               </Column>
               <Column field="url" header="URL" style="min-width:160px">
-                <template #body="{ data }"><span class="text-xs text-slate-400 truncate block max-w-[200px]">{{ data.url || '—' }}</span></template>
+                <template #body="{ data }"><span class="text-xs truncate block max-w-[200px]" style="color:#475569">{{ data.url || '—' }}</span></template>
               </Column>
               <Column header="Status" style="width:100px">
                 <template #body="{ data }">
@@ -69,12 +69,12 @@
                 </template>
               </Column>
               <Column header="Created" style="width:110px">
-                <template #body="{ data }"><span class="text-xs text-slate-400">{{ fmtDate(data.createdAt) }}</span></template>
+                <template #body="{ data }"><span class="text-xs" style="color:#475569">{{ fmtDate(data.createdAt) }}</span></template>
               </Column>
               <Column header="" style="width:40px">
-                <template #body><i class="pi pi-angle-right text-slate-300" /></template>
+                <template #body><i class="pi pi-angle-right" style="color:#1e293b" /></template>
               </Column>
-              <template #empty><div class="text-center py-8 text-slate-400">No shops</div></template>
+              <template #empty><div class="text-center py-8" style="color:#475569">No shops</div></template>
             </DataTable>
           </div>
         </TabPanel>

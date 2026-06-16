@@ -4,8 +4,8 @@
     <!-- ── Header ───────────────────────────────────────────────────────── -->
     <div class="flex items-center justify-between mb-4">
       <div>
-        <h1 class="text-2xl font-bold text-slate-800">Merchants & Providers</h1>
-        <p class="text-slate-400 text-sm mt-0.5">Manage all merchants and their connector providers</p>
+        <h1 class="text-2xl font-bold" style="color:#f1f5f9">Merchants & Providers</h1>
+        <p class="text-sm mt-0.5" style="color:#475569">Manage all merchants and their connector providers</p>
       </div>
       <Button :label="typeFilter==='MERCHANT' ? 'New Merchant' : 'New Provider'"
               icon="pi pi-plus" @click="openCreate" />
@@ -28,10 +28,10 @@
     <!-- ── Tabs + Filters ────────────────────────────────────────────────── -->
     <div class="flex flex-wrap items-center gap-2 mb-4">
       <!-- Merchant / Provider tabs -->
-      <div class="flex bg-slate-100 rounded-xl p-1 gap-0.5 flex-shrink-0">
+      <div class="flex p-1 gap-0.5 flex-shrink-0" style="background:rgba(255,255,255,0.06);border-radius:12px">
         <button v-for="t in typeOptions" :key="t.value"
-                :class="['flex items-center gap-1.5 px-4 py-1.5 rounded-lg text-sm font-semibold transition-all',
-                  typeFilter===t.value ? 'bg-white shadow-sm text-slate-800' : 'text-slate-500 hover:text-slate-700']"
+                :class="['flex items-center gap-1.5 px-4 py-1.5 rounded-lg text-sm font-semibold transition-all']"
+                :style="typeFilter===t.value ? 'background:rgba(255,255,255,0.1);color:#f1f5f9' : 'color:#475569'"
                 @click="typeFilter=t.value; selected=null; load(0)">
           <i :class="['pi text-xs', t.icon, typeFilter===t.value ? t.activeColor : 'text-slate-400']"/>
           {{ t.label }}
@@ -57,7 +57,7 @@
 
       <!-- Left: table -->
       <div :class="['transition-all duration-300 overflow-auto', selected ? 'w-[55%]' : 'w-full']">
-        <div class="bg-white rounded-xl border border-slate-200 overflow-hidden">
+        <div class="overflow-hidden" style="background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);border-radius:14px">
           <DataTable :value="items" :loading="loading" :rows="pageSize" :total-records="total"
                      lazy paginator row-hover class="cursor-pointer"
                      :row-class="r => r.id === selected?.id ? '!bg-blue-50' : ''"
@@ -69,8 +69,8 @@
                 <div class="flex items-center gap-2.5">
                   <ProviderLogo :brand="data.name" :name="data.name" size="sm" />
                   <div class="min-w-0">
-                    <p class="text-sm font-semibold text-slate-800 truncate">{{ data.name }}</p>
-                    <p class="text-[11px] text-slate-400 truncate">{{ data.registryName }}</p>
+                    <p class="text-sm font-semibold truncate" style="color:#f1f5f9">{{ data.name }}</p>
+                    <p class="text-[11px] truncate" style="color:#475569">{{ data.registryName }}</p>
                   </div>
                 </div>
               </template>
@@ -81,9 +81,9 @@
               <template #body="{ data }">
                 <div v-if="data.country" class="flex items-center gap-1.5">
                   <FlagImg :code="data.country" size="sm" />
-                  <span class="text-xs text-slate-600 font-medium">{{ countryName(data.country) }}</span>
+                  <span class="text-xs font-medium" style="color:#cbd5e1">{{ countryName(data.country) }}</span>
                 </div>
-                <span v-else class="text-slate-300 text-xs">—</span>
+                <span v-else class="text-xs" style="color:#1e293b">—</span>
               </template>
             </Column>
 
@@ -92,16 +92,16 @@
               <template #body="{ data }">
                 <div v-if="data.baseCurrency" class="flex items-center gap-1.5">
                   <FlagImg :code="CURRENCY_FLAGS[data.baseCurrency]" size="sm" />
-                  <span class="text-xs font-bold text-slate-700 font-mono">{{ data.baseCurrency }}</span>
+                  <span class="text-xs font-bold font-mono" style="color:#cbd5e1">{{ data.baseCurrency }}</span>
                 </div>
-                <span v-else class="text-slate-300 text-xs">—</span>
+                <span v-else class="text-xs" style="color:#1e293b">—</span>
               </template>
             </Column>
 
             <!-- Created -->
             <Column header="Created" style="width:120px">
               <template #body="{ data }">
-                <span class="text-xs text-slate-400">{{ fmtDate(data.createdAt) }}</span>
+                <span class="text-xs" style="color:#475569">{{ fmtDate(data.createdAt) }}</span>
               </template>
             </Column>
 
@@ -115,12 +115,12 @@
             <!-- Arrow -->
             <Column header="" style="width:40px">
               <template #body>
-                <i class="pi pi-angle-right text-slate-300" />
+                <i class="pi pi-angle-right" style="color:#1e293b" />
               </template>
             </Column>
 
             <template #empty>
-              <div class="text-center py-12 text-slate-400">
+              <div class="text-center py-12" style="color:#475569">
                 No {{ typeFilter==='MERCHANT' ? 'merchants' : 'providers' }} found
               </div>
             </template>
@@ -131,18 +131,18 @@
       <!-- Right: detail panel -->
       <Transition name="slide-right">
         <div v-if="selected" class="w-[45%] flex-shrink-0 overflow-auto">
-          <div class="bg-white rounded-xl border border-slate-200 h-full">
+          <div class="h-full" style="background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);border-radius:14px">
 
             <!-- Panel header -->
-            <div class="flex items-start justify-between p-4 border-b border-slate-100 sticky top-0 bg-white z-10">
+            <div class="flex items-start justify-between p-4 sticky top-0 z-10" style="border-bottom:1px solid rgba(255,255,255,0.07);background:rgba(6,11,24,0.95)">
               <div class="flex items-start gap-3 min-w-0">
                 <ProviderLogo :brand="selected.name" :name="selected.name" size="md" />
                 <div class="min-w-0">
                   <div class="flex items-center gap-2 flex-wrap">
-                    <h3 class="font-bold text-slate-800 text-base leading-tight truncate">{{ selected.name }}</h3>
+                    <h3 class="font-bold text-base leading-tight truncate" style="color:#f1f5f9">{{ selected.name }}</h3>
                     <Tag :value="selected.status" :severity="statusSev(selected.status)" />
                   </div>
-                  <p class="text-xs text-slate-400 mt-0.5">{{ selected.registryName }}</p>
+                  <p class="text-xs mt-0.5" style="color:#475569">{{ selected.registryName }}</p>
                 </div>
               </div>
               <div class="flex items-center gap-1 flex-shrink-0 ml-2">
@@ -168,9 +168,9 @@
                 <InfoRow label="Country">
                   <div v-if="selected.country" class="flex items-center gap-1.5">
                     <FlagImg :code="selected.country" size="sm" />
-                    <span class="text-xs font-medium text-slate-700">{{ countryName(selected.country) }}</span>
+                    <span class="text-xs font-medium" style="color:#cbd5e1">{{ countryName(selected.country) }}</span>
                   </div>
-                  <span v-else class="text-slate-400 text-xs">—</span>
+                  <span v-else class="text-xs" style="color:#475569">—</span>
                 </InfoRow>
                 <InfoRow label="Email"    :value="selected.businessEmail ?? selected.contactEmail ?? '—'" />
                 <InfoRow label="Phone"    :value="selected.contactPhone ?? '—'" mono />
@@ -184,13 +184,13 @@
                 <InfoRow label="Currency">
                   <div v-if="selected.baseCurrency" class="flex items-center gap-1.5">
                     <FlagImg :code="CURRENCY_FLAGS[selected.baseCurrency ?? '']" size="sm" />
-                    <span class="text-xs font-bold text-slate-700 font-mono">{{ selected.baseCurrency }}</span>
+                    <span class="text-xs font-bold font-mono" style="color:#cbd5e1">{{ selected.baseCurrency }}</span>
                   </div>
                 </InfoRow>
               </Section>
 
               <!-- Created -->
-              <p class="text-[11px] text-slate-400">
+              <p class="text-[11px]" style="color:#475569">
                 Created {{ fmtDate(selected.createdAt) }}
               </p>
 
@@ -461,8 +461,8 @@ const Section = defineComponent({
   props:['title'],
   setup(props,{slots}){
     return ()=>h('div',{},[
-      h('p',{class:'text-xs font-bold text-slate-400 uppercase tracking-wider mb-2'},props.title),
-      h('div',{class:'space-y-0 bg-slate-50/50 rounded-xl px-3 py-1'},slots.default?.())
+      h('p',{class:'text-xs font-bold uppercase tracking-wider mb-2',style:'color:#475569'},props.title),
+      h('div',{class:'space-y-0 rounded-xl px-3 py-1',style:'background:rgba(255,255,255,0.03)'},slots.default?.())
     ])
   }
 })
@@ -470,11 +470,11 @@ const Section = defineComponent({
 const InfoRow = defineComponent({
   props:['label','value','mono'],
   setup(props,{slots}){
-    return ()=>h('div',{class:'flex justify-between items-center py-1.5 border-b border-slate-100 last:border-0 gap-2'},[
-      h('span',{class:'text-xs text-slate-400 flex-shrink-0'},props.label),
+    return ()=>h('div',{class:'flex justify-between items-center py-1.5 last:border-0 gap-2',style:'border-bottom:1px solid rgba(255,255,255,0.06)'},[
+      h('span',{class:'text-xs flex-shrink-0',style:'color:#475569'},props.label),
       slots.default
         ?h('div',{},slots.default())
-        :h('span',{class:`text-xs font-medium text-slate-700 text-right truncate max-w-[160px] ${props.mono?'font-mono':''}`},props.value??'—')
+        :h('span',{class:`text-xs font-medium text-right truncate max-w-[160px] ${props.mono?'font-mono':''}`,style:'color:#cbd5e1'},props.value??'—')
     ])
   }
 })
@@ -482,15 +482,15 @@ const InfoRow = defineComponent({
 const StatCard = defineComponent({
   props:['label','value','sub','icon','color'],
   setup(props){
-    const bg:Record<string,string> = {blue:'bg-blue-50',purple:'bg-purple-50',emerald:'bg-emerald-50',violet:'bg-violet-50'}
-    const ic:Record<string,string> = {blue:'text-blue-600',purple:'text-purple-600',emerald:'text-emerald-600',violet:'text-violet-600'}
-    return ()=>h('div',{class:'bg-white rounded-xl border border-slate-200 p-4 flex items-center gap-3'},[
-      h('div',{class:`w-9 h-9 rounded-lg ${bg[props.color]} flex items-center justify-center flex-shrink-0`},[
+    const bg:Record<string,string> = {blue:'rgba(59,130,246,0.15)',purple:'rgba(168,85,247,0.15)',emerald:'rgba(16,185,129,0.15)',violet:'rgba(139,92,246,0.15)'}
+    const ic:Record<string,string> = {blue:'text-blue-400',purple:'text-purple-400',emerald:'text-emerald-400',violet:'text-violet-400'}
+    return ()=>h('div',{class:'rounded-xl p-4 flex items-center gap-3',style:'background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08)'},[
+      h('div',{class:`w-9 h-9 rounded-lg flex items-center justify-center flex-shrink-0`,style:`background:${bg[props.color]}`},[
         h('i',{class:`pi ${props.icon} text-sm ${ic[props.color]}`})
       ]),
       h('div',{},[
-        h('p',{class:'text-xl font-black text-slate-800 leading-tight'},props.value),
-        h('p',{class:'text-xs text-slate-400 mt-0.5'},props.sub)
+        h('p',{class:'text-xl font-black leading-tight',style:'color:#f1f5f9'},props.value),
+        h('p',{class:'text-xs mt-0.5',style:'color:#475569'},props.sub)
       ])
     ])
   }

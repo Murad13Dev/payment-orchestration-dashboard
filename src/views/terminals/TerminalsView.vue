@@ -4,8 +4,8 @@
     <!-- ── Header ─────────────────────────────────────────────────────────── -->
     <div class="flex items-center justify-between mb-4">
       <div>
-        <h1 class="text-2xl font-bold text-slate-800">PSP Terminals</h1>
-        <p class="text-slate-400 text-sm mt-0.5">Manage and configure PSP terminal connections and their connector settings</p>
+        <h1 class="text-2xl font-bold" style="color:#f1f5f9">PSP Terminals</h1>
+        <p class="text-sm mt-0.5" style="color:#475569">Manage and configure PSP terminal connections and their connector settings</p>
       </div>
       <div class="flex gap-2">
         <Button icon="pi pi-refresh" text :loading="loading" @click="load(0)" />
@@ -43,7 +43,7 @@
 
       <!-- Left: table -->
       <div :class="['transition-all duration-300 overflow-auto', selected ? 'w-[56%]' : 'w-full']">
-        <div class="bg-white rounded-xl border border-slate-200 overflow-hidden">
+        <div class="overflow-hidden" style="background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);border-radius:14px">
           <DataTable :value="items" :loading="loading" :rows="pageSize" :total-records="total"
                      lazy paginator row-hover class="cursor-pointer"
                      :row-class="r => r.id === selected?.id ? '!bg-blue-50' : ''"
@@ -54,7 +54,7 @@
               <template #body="{ data }">
                 <div class="flex items-center gap-3">
                   <ProviderLogo :brand="data.providerBrand" :name="data.providerBrand" size="md" />
-                  <p class="text-sm font-semibold text-slate-800 truncate">{{ data.name }}</p>
+                  <p class="text-sm font-semibold truncate" style="color:#f1f5f9">{{ data.name }}</p>
                 </div>
               </template>
             </Column>
@@ -63,8 +63,8 @@
             <Column header="Provider Brand" style="min-width:130px">
               <template #body="{ data }">
                 <div class="flex flex-col">
-                  <span class="text-sm font-medium text-slate-700">{{ data.providerBrand }}</span>
-                  <button class="text-xs text-slate-400 hover:text-purple-600 transition-colors text-left"
+                  <span class="text-sm font-medium" style="color:#cbd5e1">{{ data.providerBrand }}</span>
+                  <button class="text-xs hover:text-purple-400 transition-colors text-left" style="color:#475569"
                           @click.stop="router.push(`/providers/${data.providerId}`)">
                     {{ data.providerName }}
                   </button>
@@ -75,7 +75,7 @@
             <!-- Terminal ID -->
             <Column header="Terminal ID" style="width:130px">
               <template #body="{ data }">
-                <code class="text-xs text-slate-400 font-mono">
+                <code class="text-xs font-mono" style="color:#475569">
                   {{ data.id.substring(0,12) }}…
                 </code>
               </template>
@@ -91,7 +91,7 @@
             <!-- Created -->
             <Column header="Created" style="width:110px">
               <template #body="{ data }">
-                <span class="text-xs text-slate-400">{{ fmtDate(data.createdAt) }}</span>
+                <span class="text-xs" style="color:#475569">{{ fmtDate(data.createdAt) }}</span>
               </template>
             </Column>
 
@@ -102,13 +102,13 @@
                   <Button :icon="data.status==='ACTIVE'?'pi pi-ban':'pi pi-check'"
                           :severity="data.status==='ACTIVE'?'danger':'success'"
                           text rounded size="small" @click="toggleStatus(data)" />
-                  <i class="pi pi-angle-right text-slate-300" />
+                  <i class="pi pi-angle-right" style="color:#1e293b" />
                 </div>
               </template>
             </Column>
 
             <template #empty>
-              <div class="text-center py-12 text-slate-400">No terminals found</div>
+              <div class="text-center py-12" style="color:#475569">No terminals found</div>
             </template>
           </DataTable>
         </div>
@@ -117,18 +117,18 @@
       <!-- Right: detail panel -->
       <Transition name="slide-right">
         <div v-if="selected" class="w-[44%] flex-shrink-0 overflow-auto">
-          <div class="bg-white rounded-xl border border-slate-200 h-full flex flex-col">
+          <div class="h-full flex flex-col" style="background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);border-radius:14px">
 
             <!-- Panel header -->
-            <div class="flex items-start justify-between p-4 border-b border-slate-100">
+            <div class="flex items-start justify-between p-4" style="border-bottom:1px solid rgba(255,255,255,0.07)">
               <div class="flex items-start gap-3">
                 <ProviderLogo :brand="selected.providerName" size="md" />
                 <div>
                   <div class="flex items-center gap-2 flex-wrap">
-                    <h3 class="font-bold text-slate-800">{{ selected.name }}</h3>
+                    <h3 class="font-bold" style="color:#f1f5f9">{{ selected.name }}</h3>
                     <Tag :value="selected.status" :severity="selected.status==='ACTIVE'?'success':'danger'" />
                   </div>
-                  <button class="text-xs text-purple-500 hover:text-purple-700 hover:underline mt-0.5 transition-colors"
+                  <button class="text-xs text-purple-400 hover:text-purple-300 hover:underline mt-0.5 transition-colors"
                           @click="router.push(`/providers/${selected.providerId}`)">
                     {{ selected.providerName }}
                   </button>
@@ -139,7 +139,7 @@
 
             <!-- Tabs -->
             <Tabs v-model:value="detailTab">
-              <TabList class="px-4 border-b border-slate-100">
+              <TabList class="px-4" style="border-bottom:1px solid rgba(255,255,255,0.07)">
                 <Tab value="overview">Overview</Tab>
                 <Tab value="connectors">Connectors</Tab>
               </TabList>
@@ -148,7 +148,7 @@
 
                 <!-- Overview -->
                 <TabPanel value="overview" class="space-y-3">
-                  <div class="space-y-0 bg-slate-50/50 rounded-xl px-3 py-1">
+                  <div class="space-y-0 rounded-xl px-3 py-1" style="background:rgba(255,255,255,0.03)">
                     <InfoRow label="Name"           :value="selected.name" />
                     <InfoRow label="Provider Brand" :value="selected.providerBrand" />
                     <InfoRow label="Provider"       :value="selected.providerName" />
@@ -170,22 +170,23 @@
 
                 <!-- Connectors -->
                 <TabPanel value="connectors">
-                  <div v-if="connLoading" class="py-6 text-center text-slate-400 text-sm">Loading…</div>
-                  <div v-else-if="!connectors.length" class="py-8 text-center text-slate-400 text-sm">
-                    <i class="pi pi-sitemap text-3xl text-slate-200 block mb-2"/>
+                  <div v-if="connLoading" class="py-6 text-center text-sm" style="color:#475569">Loading…</div>
+                  <div v-else-if="!connectors.length" class="py-8 text-center text-sm" style="color:#475569">
+                    <i class="pi pi-sitemap text-3xl block mb-2" style="color:#1e293b"/>
                     No connectors linked
                   </div>
                   <div v-else class="space-y-2">
                     <div v-for="c in connectors" :key="c.id"
-                         class="flex items-center justify-between p-3 rounded-xl border border-slate-100 bg-slate-50/50 cursor-pointer hover:border-slate-200 text-sm"
+                         class="flex items-center justify-between p-3 rounded-xl cursor-pointer text-sm"
+                         style="border:1px solid rgba(255,255,255,0.07);background:rgba(255,255,255,0.03)"
                          @click="router.push(`/connectors/${c.id}`)">
                       <div class="flex items-center gap-2">
                         <Tag :value="c.status" :severity="c.status==='ACTIVE'?'success':'danger'" />
-                        <span class="font-medium text-slate-700">{{ c.name }}</span>
+                        <span class="font-medium" style="color:#cbd5e1">{{ c.name }}</span>
                       </div>
-                      <div class="flex items-center gap-2 text-xs text-slate-400">
+                      <div class="flex items-center gap-2 text-xs" style="color:#475569">
                         <span>Pri: {{ c.priority }}</span>
-                        <i class="pi pi-angle-right text-slate-300"/>
+                        <i class="pi pi-angle-right" style="color:#1e293b"/>
                       </div>
                     </div>
                   </div>
@@ -359,15 +360,15 @@ onMounted(() => { load(); loadAll() })
 const StatCard = defineComponent({
   props:['icon','color','label','value'],
   setup(props){
-    const bg:Record<string,string> = {blue:'bg-blue-50',emerald:'bg-emerald-50',red:'bg-red-50',indigo:'bg-indigo-50',slate:'bg-slate-50',violet:'bg-violet-50'}
-    const ic:Record<string,string> = {blue:'text-blue-600',emerald:'text-emerald-600',red:'text-red-500',indigo:'text-indigo-600',slate:'text-slate-400',violet:'text-violet-600'}
-    return ()=>h('div',{class:'bg-white rounded-xl border border-slate-200 px-4 py-3 flex items-center gap-3'},[
-      h('div',{class:`w-9 h-9 rounded-lg ${bg[props.color]} flex items-center justify-center flex-shrink-0`},[
+    const bg:Record<string,string> = {blue:'rgba(59,130,246,0.15)',emerald:'rgba(16,185,129,0.15)',red:'rgba(239,68,68,0.15)',indigo:'rgba(99,102,241,0.15)',slate:'rgba(100,116,139,0.1)',violet:'rgba(139,92,246,0.15)'}
+    const ic:Record<string,string> = {blue:'text-blue-400',emerald:'text-emerald-400',red:'text-red-400',indigo:'text-indigo-400',slate:'text-slate-400',violet:'text-violet-400'}
+    return ()=>h('div',{class:'rounded-xl px-4 py-3 flex items-center gap-3',style:'background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08)'},[
+      h('div',{class:`w-9 h-9 rounded-lg flex items-center justify-center flex-shrink-0`,style:`background:${bg[props.color]}`},[
         h('i',{class:`pi ${props.icon} text-sm ${ic[props.color]}`})
       ]),
       h('div',{},[
-        h('p',{class:'text-xl font-black text-slate-800 leading-tight'},props.value),
-        h('p',{class:'text-xs text-slate-400 mt-0.5'},props.label)
+        h('p',{class:'text-xl font-black leading-tight',style:'color:#f1f5f9'},props.value),
+        h('p',{class:'text-xs mt-0.5',style:'color:#475569'},props.label)
       ])
     ])
   }
@@ -376,11 +377,11 @@ const StatCard = defineComponent({
 const InfoRow = defineComponent({
   props:['label','value','mono'],
   setup(props,{slots}){
-    return ()=>h('div',{class:'flex justify-between items-center py-1.5 border-b border-slate-100 last:border-0 gap-2'},[
-      h('span',{class:'text-xs text-slate-400 flex-shrink-0'},props.label),
+    return ()=>h('div',{class:'flex justify-between items-center py-1.5 last:border-0 gap-2',style:'border-bottom:1px solid rgba(255,255,255,0.06)'},[
+      h('span',{class:'text-xs flex-shrink-0',style:'color:#475569'},props.label),
       slots.default
         ?h('div',{},slots.default())
-        :h('span',{class:`text-xs font-medium text-slate-700 text-right truncate max-w-[160px] ${props.mono?'font-mono':''}`},props.value??'—')
+        :h('span',{class:`text-xs font-medium text-right truncate max-w-[160px] ${props.mono?'font-mono':''}`,style:'color:#cbd5e1'},props.value??'—')
     ])
   }
 })
