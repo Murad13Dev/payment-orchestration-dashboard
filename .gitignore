@@ -4,3 +4,9 @@ dist/
 .env.local
 .DS_Store
 *.local
+
+# Test & local artifacts (Playwright MCP, root-level screenshots)
+.playwright-mcp/
+/*.png
+/*.jpg
+/*.jpeg

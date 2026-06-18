@@ -2,16 +2,13 @@
   <div class="flex flex-col h-full">
 
     <!-- ── Header ─────────────────────────────────────────────────────────── -->
-    <div class="flex items-center justify-between mb-4">
-      <div>
-        <h1 class="text-2xl font-bold" style="color:#f1f5f9">Shops</h1>
-        <p class="text-sm mt-0.5" style="color:#475569">Manage and configure shops as your payment systems</p>
-      </div>
+    <PageHeader icon="pi-shopping-bag" title="Shops" subtitle="Manage and configure shops as your payment systems">
+      <Button label="Export" icon="pi pi-download" severity="secondary" outlined :disabled="!items.length" @click="exportCsv" />
       <Button label="New Shop" icon="pi pi-plus" @click="openCreate" />
-    </div>
+    </PageHeader>
 
     <!-- ── Filters ────────────────────────────────────────────────────────── -->
-    <div class="flex gap-2 mb-4 flex-wrap items-center">
+    <div class="filter-bar">
       <IconField class="flex-1 min-w-[180px] max-w-xs">
         <InputIcon class="pi pi-search" />
         <InputText v-model="search" placeholder="Search by shop name…"
@@ -27,11 +24,11 @@
     </div>
 
     <!-- ── Split panel ────────────────────────────────────────────────────── -->
-    <div class="flex gap-4 flex-1 min-h-0">
+    <div class="flex flex-col lg:flex-row gap-4 flex-1 min-h-0">
 
       <!-- Left: table -->
-      <div :class="['transition-all duration-300 overflow-auto', selected ? 'w-[50%]' : 'w-full']">
-        <div class="overflow-hidden" style="background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);border-radius:14px">
+      <div :class="['transition-all duration-300 overflow-x-auto overflow-y-auto', selected ? 'lg:w-[50%]' : 'w-full']">
+        <div class="table-card">
           <DataTable :value="items" :loading="loading" :rows="pageSize" :total-records="total"
                      lazy paginator row-hover class="cursor-pointer"
                      :row-class="r => r.id === selected?.id ? '!bg-blue-50' : ''"
@@ -61,7 +58,7 @@
                   <FlagImg :code="data.addressCountry" size="sm" />
                   <span class="text-xs font-medium" style="color:#cbd5e1">{{ countryName(data.addressCountry) }}</span>
                 </div>
-                <span v-else class="text-xs" style="color:#1e293b">—</span>
+                <span v-else class="text-xs" style="color:#64748b">—</span>
               </template>
             </Column>
 
@@ -78,7 +75,7 @@
             <!-- 5. Created -->
             <Column header="Created" style="width:110px">
               <template #body="{ data }">
-                <span class="text-xs" style="color:#475569">{{ fmtDate(data.createdAt) }}</span>
+                <span class="text-xs" style="color:#94a3b8">{{ fmtDate(data.createdAt) }}</span>
               </template>
             </Column>
 
@@ -96,13 +93,14 @@
                   <Button :icon="data.status==='ACTIVE'?'pi pi-ban':'pi pi-check'"
                           :severity="data.status==='ACTIVE'?'danger':'success'"
                           text rounded size="small" @click="toggleStatus(data)" />
-                  <i class="pi pi-angle-right" style="color:#1e293b"/>
+                  <i class="pi pi-angle-right" style="color:#64748b"/>
                 </div>
               </template>
             </Column>
 
             <template #empty>
-              <div class="text-center py-12" style="color:#475569">No shops found</div>
+              <EmptyState icon="pi-shopping-bag" title="No shops found"
+                          message="Try a different search or status filter, or create a new shop." />
             </template>
           </DataTable>
         </div>
@@ -110,7 +108,7 @@
 
       <!-- Right: detail panel -->
       <Transition name="slide-right">
-        <div v-if="selected" class="w-[50%] flex-shrink-0 overflow-auto">
+        <div v-if="selected" class="w-full lg:w-[50%] flex-shrink-0 overflow-auto">
           <div class="h-full flex flex-col" style="background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);border-radius:14px">
 
             <!-- Panel header -->
@@ -261,6 +259,9 @@ import { merchantApi }   from '@/api/merchants'
 import type { ShopResponse, CheckoutSettingsResponse } from '@/types'
 import { countryName } from '@/composables/useBrand'
 import FlagImg from '@/components/FlagImg.vue'
+import PageHeader from '@/components/ui/PageHeader.vue'
+import EmptyState from '@/components/ui/EmptyState.vue'
+import { exportToCsv } from '@/composables/useCsvExport'
 import DataTable  from 'primevue/datatable'
 import Column     from 'primevue/column'
 import Button     from 'primevue/button'
@@ -336,6 +337,14 @@ async function patchCheckout(field: string, val: boolean) {
     const { data } = await shopApi.updateCheckoutSettings(selected.value.id, { [field]: val });
     (checkoutSettings.value as any)[field] = val
   } catch { /* ignore */ }
+}
+
+function exportCsv() {
+  exportToCsv('shops', items.value, [
+    { key: 'name', label: 'Name' }, { key: 'displayName', label: 'Display Name' },
+    { key: 'merchantName', label: 'Merchant' }, { key: 'addressCountry', label: 'Country' },
+    { key: 'url', label: 'URL' }, { key: 'status', label: 'Status' }, { key: 'createdAt', label: 'Created' },
+  ])
 }
 
 async function openCreate() {

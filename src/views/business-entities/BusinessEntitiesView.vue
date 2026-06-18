@@ -2,14 +2,12 @@
   <div class="flex flex-col h-full">
 
     <!-- ── Header ───────────────────────────────────────────────────────── -->
-    <div class="flex items-center justify-between mb-4">
-      <div>
-        <h1 class="text-2xl font-bold" style="color:#f1f5f9">Merchants & Providers</h1>
-        <p class="text-sm mt-0.5" style="color:#475569">Manage all merchants and their connector providers</p>
-      </div>
+    <PageHeader icon="pi-building" title="Merchants &amp; Providers"
+                subtitle="Manage all merchants and their connector providers">
+      <Button label="Export" icon="pi pi-download" severity="secondary" outlined :disabled="!items.length" @click="exportCsv" />
       <Button :label="typeFilter==='MERCHANT' ? 'New Merchant' : 'New Provider'"
               icon="pi pi-plus" @click="openCreate" />
-    </div>
+    </PageHeader>
 
     <!-- ── Stats row ──────────────────────────────────────────────────────── -->
     <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-4">
@@ -53,11 +51,11 @@
     </div>
 
     <!-- ── Split panel ────────────────────────────────────────────────────── -->
-    <div class="flex gap-4 flex-1 min-h-0">
+    <div class="flex flex-col lg:flex-row gap-4 flex-1 min-h-0">
 
       <!-- Left: table -->
-      <div :class="['transition-all duration-300 overflow-auto', selected ? 'w-[55%]' : 'w-full']">
-        <div class="overflow-hidden" style="background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);border-radius:14px">
+      <div :class="['transition-all duration-300 overflow-x-auto overflow-y-auto', selected ? 'lg:w-[55%]' : 'w-full']">
+        <div class="table-card">
           <DataTable :value="items" :loading="loading" :rows="pageSize" :total-records="total"
                      lazy paginator row-hover class="cursor-pointer"
                      :row-class="r => r.id === selected?.id ? '!bg-blue-50' : ''"
@@ -83,7 +81,7 @@
                   <FlagImg :code="data.country" size="sm" />
                   <span class="text-xs font-medium" style="color:#cbd5e1">{{ countryName(data.country) }}</span>
                 </div>
-                <span v-else class="text-xs" style="color:#1e293b">—</span>
+                <span v-else class="text-xs" style="color:#64748b">—</span>
               </template>
             </Column>
 
@@ -94,14 +92,14 @@
                   <FlagImg :code="CURRENCY_FLAGS[data.baseCurrency]" size="sm" />
                   <span class="text-xs font-bold font-mono" style="color:#cbd5e1">{{ data.baseCurrency }}</span>
                 </div>
-                <span v-else class="text-xs" style="color:#1e293b">—</span>
+                <span v-else class="text-xs" style="color:#64748b">—</span>
               </template>
             </Column>
 
             <!-- Created -->
             <Column header="Created" style="width:120px">
               <template #body="{ data }">
-                <span class="text-xs" style="color:#475569">{{ fmtDate(data.createdAt) }}</span>
+                <span class="text-xs" style="color:#94a3b8">{{ fmtDate(data.createdAt) }}</span>
               </template>
             </Column>
 
@@ -115,14 +113,14 @@
             <!-- Arrow -->
             <Column header="" style="width:40px">
               <template #body>
-                <i class="pi pi-angle-right" style="color:#1e293b" />
+                <i class="pi pi-angle-right" style="color:#64748b" />
               </template>
             </Column>
 
             <template #empty>
-              <div class="text-center py-12" style="color:#475569">
-                No {{ typeFilter==='MERCHANT' ? 'merchants' : 'providers' }} found
-              </div>
+              <EmptyState :icon="typeFilter==='MERCHANT' ? 'pi-building' : 'pi-server'"
+                          :title="`No ${typeFilter==='MERCHANT' ? 'merchants' : 'providers'} found`"
+                          message="Try a different search or status filter, or create a new one." />
             </template>
           </DataTable>
         </div>
@@ -130,7 +128,7 @@
 
       <!-- Right: detail panel -->
       <Transition name="slide-right">
-        <div v-if="selected" class="w-[45%] flex-shrink-0 overflow-auto">
+        <div v-if="selected" class="w-full lg:w-[45%] flex-shrink-0 overflow-auto">
           <div class="h-full" style="background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);border-radius:14px">
 
             <!-- Panel header -->
@@ -284,6 +282,9 @@ import Dialog       from 'primevue/dialog'
 import Tag          from 'primevue/tag'
 import DatePicker   from 'primevue/datepicker'
 import ProviderLogo from '@/components/ProviderLogo.vue'
+import PageHeader from '@/components/ui/PageHeader.vue'
+import EmptyState from '@/components/ui/EmptyState.vue'
+import { exportToCsv } from '@/composables/useCsvExport'
 
 const CURRENCY_FLAGS: Record<string,string> = {
   USD:'us', EUR:'eu', GBP:'gb', AZN:'az', TRY:'tr',
@@ -381,6 +382,14 @@ function selectRow(item: BusinessEntityResponse) {
   selected.value = selected.value?.id === item.id ? null : item
 }
 
+
+function exportCsv() {
+  exportToCsv(typeFilter.value === 'MERCHANT' ? 'merchants' : 'providers', items.value, [
+    { key: 'name', label: 'Name' }, { key: 'entityType', label: 'Type' },
+    { key: 'registryName', label: 'Registry Name' }, { key: 'country', label: 'Country' },
+    { key: 'baseCurrency', label: 'Currency' }, { key: 'status', label: 'Status' }, { key: 'createdAt', label: 'Created' },
+  ])
+}
 
 function openCreate() {
   editItem.value = null

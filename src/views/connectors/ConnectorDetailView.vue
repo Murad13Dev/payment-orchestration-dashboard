@@ -2,21 +2,19 @@
   <div v-if="loading" class="flex justify-center py-20"><ProgressSpinner /></div>
 
   <div v-else-if="!connector" class="rounded-xl p-12 text-center" style="background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);color:#475569">
-    <i class="pi pi-sitemap text-4xl mb-3 block" style="color:#1e293b" />
+    <i class="pi pi-sitemap text-4xl mb-3 block" style="color:#64748b" />
     <p class="font-medium">Connector not found</p>
     <Button class="mt-4" label="Back" icon="pi pi-arrow-left" text @click="router.back()" />
   </div>
 
   <div v-else>
     <!-- ── Header ─────────────────────────────────────────────────────────── -->
-    <div class="flex items-center gap-4 mb-6">
-      <Button icon="pi pi-arrow-left" text rounded @click="router.back()" />
+    <div class="detail-header">
+      <button class="back-btn" @click="router.back()"><i class="pi pi-arrow-left" /></button>
+      <span class="entity-chip"><i class="pi pi-sitemap" /></span>
       <div class="flex-1 min-w-0">
         <div class="flex items-center gap-3 flex-wrap">
-          <div class="w-9 h-9 rounded-xl flex items-center justify-center flex-shrink-0" style="background:rgba(16,185,129,0.15)">
-            <i class="pi pi-sitemap text-emerald-400 text-base" />
-          </div>
-          <h1 class="text-2xl font-bold" style="color:#f1f5f9">{{ connector.name }}</h1>
+          <h1 class="text-2xl font-bold" style="color:#f1f5f9;letter-spacing:-0.03em">{{ connector.name }}</h1>
           <Tag :value="connector.status" :severity="connector.status === 'ACTIVE' ? 'success' : 'danger'" />
           <Tag v-if="connector.paymentMethod" :value="connector.paymentMethod" severity="info" />
         </div>
@@ -27,14 +25,14 @@
                   @click="router.push(`/shops/${connector.shopId}`)">
             {{ connector.shopName }}
           </button>
-          <i class="pi pi-angle-right text-xs" style="color:#1e293b" />
+          <i class="pi pi-angle-right text-xs" style="color:#64748b" />
           <span class="text-xs" style="color:#64748b">{{ connector.name }}</span>
-          <i class="pi pi-angle-right text-xs" style="color:#1e293b" />
+          <i class="pi pi-angle-right text-xs" style="color:#64748b" />
           <button class="text-purple-400 hover:text-purple-300 hover:underline text-xs transition-colors"
                   @click="router.push(`/terminals/${connector.pspTerminalId}`)">
             {{ connector.pspTerminalName }}
           </button>
-          <i class="pi pi-angle-right text-xs" style="color:#1e293b" />
+          <i class="pi pi-angle-right text-xs" style="color:#64748b" />
           <button class="text-purple-400 hover:text-purple-300 hover:underline text-xs transition-colors"
                   @click="router.push(`/providers/${connector.providerId ?? ''}`)">
             {{ connector.providerName }}

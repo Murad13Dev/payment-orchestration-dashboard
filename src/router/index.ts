@@ -76,11 +76,23 @@ const router = createRouter({
           component: () => import('@/views/shops/ShopDetailView.vue'),
           meta: { requiresAuth: true, permission: 'MERCHANT_VIEW' } },
 
+        { path: 'shops/:id/checkout-preview', name: 'checkout-preview',
+          component: () => import('@/views/shops/CheckoutPreviewView.vue'),
+          meta: { requiresAuth: true, permission: 'MERCHANT_VIEW' } },
+
         { path: 'connectors/:id', name: 'connector-detail',
           component: () => import('@/views/connectors/ConnectorDetailView.vue'),
           meta: { requiresAuth: true, permission: 'MERCHANT_VIEW' } },
 
         // ── System ────────────────────────────────────────────────────────
+        { path: 'api-keys', name: 'api-keys',
+          component: () => import('@/views/apikeys/ApiKeysView.vue'),
+          meta: { requiresAuth: true, permission: 'MERCHANT_VIEW' } },
+
+        { path: 'settings', name: 'settings',
+          component: () => import('@/views/settings/SettingsView.vue'),
+          meta: { requiresAuth: true } },
+
         { path: 'audit-logs', name: 'audit-logs',
           component: () => import('@/views/audit-logs/AuditLogsView.vue'),
           meta: { requiresAuth: true, permission: 'AUDIT_VIEW' } },

@@ -2,47 +2,28 @@
   <div class="flex flex-col h-full">
 
     <!-- ── Header ─────────────────────────────────────────────────────────── -->
-    <div class="flex items-center justify-between mb-4">
-      <div>
-        <h1 class="text-2xl font-bold" style="color:#f1f5f9">API Keys</h1>
-        <p class="text-sm mt-0.5" style="color:#64748b">Manage merchant API access keys across all shops</p>
-      </div>
-      <Button label="Create API Key" icon="pi pi-plus" size="small" @click="openCreate" />
-    </div>
+    <PageHeader icon="pi-key" title="API Keys" subtitle="Manage merchant API access keys across all shops">
+      <Button label="Create API Key" icon="pi pi-plus" @click="openCreate" />
+    </PageHeader>
 
     <!-- ── Stats row ──────────────────────────────────────────────────────── -->
-    <div class="grid grid-cols-3 gap-3 mb-4">
-      <div class="rounded-xl p-4 flex items-center gap-3" style="background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08)">
-        <div class="w-9 h-9 rounded-lg flex items-center justify-center" style="background:rgba(59,130,246,0.15)">
-          <i class="pi pi-key text-blue-400 text-sm" />
-        </div>
-        <div>
-          <p class="text-xl font-bold" style="color:#f1f5f9">{{ total }}</p>
-          <p class="text-xs" style="color:#475569">Total Keys</p>
-        </div>
+    <div class="stat-strip">
+      <div class="stat-tile">
+        <span class="stat-ic t-blue"><i class="pi pi-key" /></span>
+        <div class="stat-body"><p class="stat-val">{{ total }}</p><p class="stat-lbl">Total Keys</p></div>
       </div>
-      <div class="rounded-xl p-4 flex items-center gap-3" style="background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08)">
-        <div class="w-9 h-9 rounded-lg flex items-center justify-center" style="background:rgba(16,185,129,0.15)">
-          <i class="pi pi-check text-emerald-400 text-sm" />
-        </div>
-        <div>
-          <p class="text-xl font-bold text-emerald-400">{{ activeCount }}</p>
-          <p class="text-xs" style="color:#475569">Active</p>
-        </div>
+      <div class="stat-tile">
+        <span class="stat-ic t-green"><i class="pi pi-check-circle" /></span>
+        <div class="stat-body"><p class="stat-val" style="color:#4ade80">{{ activeCount }}</p><p class="stat-lbl">Active</p></div>
       </div>
-      <div class="rounded-xl p-4 flex items-center gap-3" style="background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08)">
-        <div class="w-9 h-9 rounded-lg flex items-center justify-center" style="background:rgba(239,68,68,0.15)">
-          <i class="pi pi-ban text-red-400 text-sm" />
-        </div>
-        <div>
-          <p class="text-xl font-bold text-red-400">{{ disabledCount }}</p>
-          <p class="text-xs" style="color:#475569">Disabled</p>
-        </div>
+      <div class="stat-tile">
+        <span class="stat-ic t-red"><i class="pi pi-ban" /></span>
+        <div class="stat-body"><p class="stat-val" style="color:#f87171">{{ disabledCount }}</p><p class="stat-lbl">Disabled</p></div>
       </div>
     </div>
 
     <!-- ── Filters ────────────────────────────────────────────────────────── -->
-    <div class="flex gap-2 mb-4 flex-wrap">
+    <div class="filter-bar">
       <!-- Status tabs -->
       <div class="flex p-1 gap-0.5" style="background:rgba(255,255,255,0.06);border-radius:12px">
         <button v-for="tab in statusTabs" :key="tab.value ?? 'all'"
@@ -63,11 +44,11 @@
     </div>
 
     <!-- ── Split panel ────────────────────────────────────────────────────── -->
-    <div class="flex gap-4 flex-1 min-h-0">
+    <div class="flex flex-col lg:flex-row gap-4 flex-1 min-h-0">
 
       <!-- Left: table -->
-      <div :class="['transition-all duration-300 overflow-auto', selected ? 'w-[58%]' : 'w-full']">
-        <div class="overflow-hidden" style="background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);border-radius:14px">
+      <div :class="['transition-all duration-300 min-h-0 overflow-hidden', selected ? 'lg:w-[58%]' : 'w-full']">
+        <div class="table-card overflow-x-auto overflow-y-auto h-full">
           <DataTable :value="items" :loading="loading" :rows="pageSize" :total-records="total"
                      lazy paginator row-hover class="cursor-pointer" data-key="id"
                      :row-class="r => r.id === selected?.id ? 'bg-blue-50' : ''"
@@ -77,7 +58,14 @@
               <template #body="{ data }">
                 <div>
                   <p class="font-semibold text-sm" style="color:#f1f5f9">{{ data.name || 'API Key' }}</p>
-                  <code class="text-xs font-mono" style="color:#475569">{{ data.publicKey || '—' }}</code>
+                  <div v-if="data.publicKey" class="flex items-center gap-1.5 group/key">
+                    <code class="text-xs font-mono truncate max-w-[220px]" style="color:#94a3b8">{{ data.publicKey }}</code>
+                    <button class="opacity-0 group-hover/key:opacity-100 transition-opacity text-slate-500 hover:text-indigo-400 flex-shrink-0"
+                            v-tooltip.top="'Copy public key'" @click.stop="copy(data.publicKey)">
+                      <i class="pi pi-copy" style="font-size:11px" />
+                    </button>
+                  </div>
+                  <code v-else class="text-xs font-mono" style="color:#475569">—</code>
                 </div>
               </template>
             </Column>
@@ -92,7 +80,7 @@
 
             <Column field="shopName" header="Shop">
               <template #body="{ data }">
-                <span class="text-sm" style="color:#94a3b8">{{ data.shopName || '—' }}</span>
+                <span class="text-sm font-medium" style="color:#cbd5e1">{{ data.shopName || '—' }}</span>
               </template>
             </Column>
 
@@ -120,13 +108,14 @@
                   <Button :icon="data.status === 'ACTIVE' ? 'pi pi-ban' : 'pi pi-check'"
                           :severity="data.status === 'ACTIVE' ? 'danger' : 'success'"
                           text rounded size="small" @click="toggleStatus(data)" />
-                  <i class="pi pi-angle-right" style="color:#1e293b" />
+                  <i class="pi pi-angle-right" style="color:#64748b" />
                 </div>
               </template>
             </Column>
 
             <template #empty>
-              <div class="text-center py-12" style="color:#475569">No API keys found</div>
+              <EmptyState icon="pi-key" title="No API keys found"
+                          message="Create an API key to give a shop programmatic access." />
             </template>
           </DataTable>
         </div>
@@ -134,7 +123,7 @@
 
       <!-- Right: detail panel -->
       <Transition name="slide-right">
-        <div v-if="selected" class="w-[42%] flex-shrink-0 overflow-auto">
+        <div v-if="selected" class="w-full lg:w-[42%] flex-shrink-0 overflow-auto">
           <div class="h-full p-5" style="background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);border-radius:14px">
 
             <div class="flex items-start justify-between mb-5">
@@ -260,6 +249,8 @@ import { useToast }   from 'primevue/usetoast'
 import { apiKeyApi }  from '@/api/apiKeys'
 import { shopApi }    from '@/api/shops'
 import type { ApiKeyResponse } from '@/types'
+import PageHeader from '@/components/ui/PageHeader.vue'
+import EmptyState from '@/components/ui/EmptyState.vue'
 import DataTable  from 'primevue/datatable'
 import Column     from 'primevue/column'
 import Button     from 'primevue/button'

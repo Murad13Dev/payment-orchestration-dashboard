@@ -1,18 +1,21 @@
 <template>
   <div v-if="shop">
     <!-- Header -->
-    <div class="flex items-center gap-4 mb-6">
-      <Button icon="pi pi-arrow-left" text rounded @click="router.push('/shops')" />
-      <div class="flex-1">
-        <div class="flex items-center gap-3">
-          <h1 class="text-2xl font-bold" style="color:#f1f5f9">{{ shop.displayName || shop.name }}</h1>
+    <div class="detail-header">
+      <button class="back-btn" @click="router.push('/shops')"><i class="pi pi-arrow-left" /></button>
+      <span class="entity-chip"><i class="pi pi-shopping-bag" /></span>
+      <div class="flex-1 min-w-0">
+        <div class="flex items-center gap-3 flex-wrap">
+          <h1 class="text-2xl font-bold" style="color:#f1f5f9;letter-spacing:-0.03em">{{ shop.displayName || shop.name }}</h1>
           <Tag :value="shop.status" :severity="shop.status === 'ACTIVE' ? 'success' : 'warn'" />
         </div>
         <button
-          class="text-blue-400 hover:text-blue-300 hover:underline text-sm transition-colors text-left"
+          class="text-indigo-400 hover:text-indigo-300 hover:underline text-sm transition-colors text-left mt-1"
           @click="router.push(`/merchants/${shop.merchantId}`)"
         >{{ shop.merchantName }}</button>
       </div>
+      <Button label="Preview Checkout" icon="pi pi-eye" outlined size="small"
+              @click="router.push(`/shops/${shopId}/checkout-preview`)" />
       <Button
         :label="shop.status === 'ACTIVE' ? 'Disable' : 'Enable'"
         :severity="shop.status === 'ACTIVE' ? 'danger' : 'success'"
@@ -21,20 +24,27 @@
       <Button label="Edit" icon="pi pi-pencil" outlined size="small" @click="showEditDialog = true" />
     </div>
 
-    <Tabs v-model:value="activeTab">
-      <TabList>
-        <Tab value="0">Basic Info</Tab>
-        <Tab value="1">Processing</Tab>
-        <Tab value="2">Checkout Settings</Tab>
-        <Tab value="3">Connectors</Tab>
-        <Tab value="4">Checkout Options</Tab>
-        <Tab value="5">API Keys</Tab>
-      </TabList>
+    <!-- ── Sticky section navigation ── -->
+    <DetailSectionNav :items="sectionNav" />
 
-      <TabPanels>
+    <!-- ── Stacked collapsible sections ── -->
+    <div class="detail-sections">
+        <CollapsibleSection title="Setup Health" icon="pi-verified">
+          <div class="health-panel">
+            <HealthRing :value="setupScore" :size="118" label="Ready" />
+            <div class="health-checks">
+              <div v-for="ch in setupChecks" :key="ch.label" class="health-check">
+                <span class="hc-ic" :class="ch.ok ? 'ok' : 'bad'"><i :class="['pi', ch.ok ? 'pi-check' : 'pi-times']" /></span>
+                <div class="min-w-0">
+                  <p class="hc-label">{{ ch.label }}</p>
+                  <p class="hc-hint">{{ ch.hint }}</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </CollapsibleSection>
 
-        <!-- ── Basic Info ── -->
-        <TabPanel value="0">
+        <CollapsibleSection title="Basic Info" icon="pi-info-circle">
           <div class="max-w-2xl space-y-4">
             <div class="rounded-xl p-5" style="background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08)">
               <h3 class="font-semibold mb-4" style="color:#cbd5e1">Shop Information</h3>
@@ -56,10 +66,9 @@
               </div>
             </div>
           </div>
-        </TabPanel>
+        </CollapsibleSection>
 
-        <!-- ── Processing ── -->
-        <TabPanel value="1">
+        <CollapsibleSection title="Processing" icon="pi-cog">
           <div class="max-w-xl rounded-xl p-5" v-if="processing" style="background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08)">
             <h3 class="font-semibold mb-4" style="color:#cbd5e1">Processing Settings</h3>
             <div class="space-y-3">
@@ -73,10 +82,9 @@
               </div>
             </div>
           </div>
-        </TabPanel>
+        </CollapsibleSection>
 
-        <!-- ── Checkout Settings ── -->
-        <TabPanel value="2">
+        <CollapsibleSection title="Checkout Settings" icon="pi-sliders-h">
           <div class="max-w-2xl rounded-xl p-5" v-if="checkout" style="background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08)">
             <h3 class="font-semibold mb-4" style="color:#cbd5e1">Checkout Settings</h3>
             <form @submit.prevent="saveCheckout">
@@ -116,15 +124,17 @@
               <Button label="Save Settings" type="submit" :loading="savingCheckout" size="small" class="mt-4" />
             </form>
           </div>
-        </TabPanel>
+        </CollapsibleSection>
 
-        <!-- ── Connectors ── -->
-        <TabPanel value="3">
-          <div class="flex justify-between items-center mb-4">
-            <h3 class="font-semibold" style="color:#cbd5e1">Connectors</h3>
+        <CollapsibleSection title="Payment Routing" icon="pi-sitemap">
+          <RoutingMap :shop-name="shop.displayName || shop.name" :connectors="connectors" />
+        </CollapsibleSection>
+
+        <CollapsibleSection title="Connectors" icon="pi-link" :count="connectors.length">
+          <template #actions>
             <Button label="Add Connector" icon="pi pi-plus" size="small" @click="openAddConnector" />
-          </div>
-          <div class="overflow-hidden" style="background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);border-radius:14px">
+          </template>
+          <div class="overflow-hidden -mx-2">
             <DataTable :value="connectors" :loading="loadingConnectors"
                        row-hover class="cursor-pointer"
                        @row-click="e => openConnectorDetail(e.data)">
@@ -159,7 +169,7 @@
                   </div>
                 </template>
               </Column>
-              <template #empty><div class="text-center py-8" style="color:#475569">No connectors</div></template>
+              <template #empty><EmptyState icon="pi-link" title="No connectors" message="Add a connector to route this shop's payments to a PSP terminal." /></template>
             </DataTable>
           </div>
 
@@ -289,15 +299,13 @@
               </div>
             </form>
           </Dialog>
-        </TabPanel>
+        </CollapsibleSection>
 
-        <!-- ── Checkout Options ── -->
-        <TabPanel value="4">
-          <div class="flex justify-between items-center mb-4">
-            <h3 class="font-semibold" style="color:#cbd5e1">Checkout Options</h3>
+        <CollapsibleSection title="Checkout Options" icon="pi-credit-card" :count="checkoutOptions.length">
+          <template #actions>
             <Button label="Add Option" icon="pi pi-plus" size="small" @click="openAddOption" />
-          </div>
-          <div class="overflow-hidden" style="background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);border-radius:14px">
+          </template>
+          <div class="overflow-hidden -mx-2">
             <DataTable :value="checkoutOptions" :loading="loadingOptions">
               <Column field="name" header="Name" />
               <Column field="paymentMethod" header="Method" style="width:110px">
@@ -326,7 +334,7 @@
                   </div>
                 </template>
               </Column>
-              <template #empty><div class="text-center py-8" style="color:#475569">No checkout options</div></template>
+              <template #empty><EmptyState icon="pi-credit-card" title="No checkout options" message="Add a checkout option to offer a payment method on this shop." /></template>
             </DataTable>
           </div>
 
@@ -462,15 +470,13 @@
               </div>
             </form>
           </Dialog>
-        </TabPanel>
+        </CollapsibleSection>
 
-        <!-- ── API Keys ── -->
-        <TabPanel value="5">
-          <div class="flex justify-between items-center mb-4">
-            <h3 class="font-semibold" style="color:#cbd5e1">API Keys</h3>
+        <CollapsibleSection title="API Keys" icon="pi-key" :count="apiKeys.length">
+          <template #actions>
             <Button label="Create API Key" icon="pi pi-plus" size="small" @click="openCreateKey" />
-          </div>
-          <div class="overflow-hidden" style="background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);border-radius:14px">
+          </template>
+          <div class="overflow-hidden -mx-2">
             <DataTable :value="apiKeys" :loading="loadingKeys">
               <Column field="name" header="Name" />
               <Column header="Public Key" style="width:230px">
@@ -495,7 +501,7 @@
                           text rounded size="small" @click="toggleKeyStatus(data)" />
                 </template>
               </Column>
-              <template #empty><div class="text-center py-8" style="color:#475569">No API keys</div></template>
+              <template #empty><EmptyState icon="pi-key" title="No API keys" message="Generate an API key to give this shop programmatic access." /></template>
             </DataTable>
           </div>
 
@@ -530,10 +536,12 @@
               <Button label="I copied both keys" @click="showNewKeyDialog = false" />
             </template>
           </Dialog>
-        </TabPanel>
+        </CollapsibleSection>
 
-      </TabPanels>
-    </Tabs>
+        <CollapsibleSection title="Audit Logs" icon="pi-history" :count="shopAuditLogs.length" :default-open="false">
+          <ActivityTimeline :events="shopAuditLogs" />
+        </CollapsibleSection>
+    </div>
 
     <!-- Edit Dialog -->
     <Dialog v-model:visible="showEditDialog" header="Edit Shop" :modal="true" :style="{ width: '560px' }">
@@ -572,13 +580,11 @@
     </Dialog>
   </div>
 
-  <div v-else-if="loadingShop" class="flex justify-center py-20">
-    <i class="pi pi-spin pi-spinner text-3xl text-slate-400" />
-  </div>
+  <DetailSkeleton v-else-if="loadingShop" :sections="4" />
 </template>
 
 <script setup lang="ts">
-import { ref, reactive, onMounted, watch } from 'vue'
+import { ref, reactive, computed, onMounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useToast } from 'primevue/usetoast'
 import { shopApi } from '@/api/shops'
@@ -586,9 +592,27 @@ import { connectorApi } from '@/api/connectors'
 import { checkoutOptionApi } from '@/api/checkoutOptions'
 import { apiKeyApi } from '@/api/apiKeys'
 import { terminalApi } from '@/api/terminals'
-import type { ShopResponse, ProcessingSettingsResponse, CheckoutSettingsResponse, ConnectorResponse, CheckoutOptionResponse, ApiKeyResponse, TerminalResponse } from '@/types'
-import Tabs from 'primevue/tabs'; import TabList from 'primevue/tablist'; import Tab from 'primevue/tab'
-import TabPanels from 'primevue/tabpanels'; import TabPanel from 'primevue/tabpanel'
+import { auditLogApi } from '@/api/auditLogs'
+import type { ShopResponse, ProcessingSettingsResponse, CheckoutSettingsResponse, ConnectorResponse, CheckoutOptionResponse, ApiKeyResponse, TerminalResponse, AuditLogResponse } from '@/types'
+import CollapsibleSection from '@/components/ui/CollapsibleSection.vue'
+import DetailSectionNav from '@/components/ui/DetailSectionNav.vue'
+import DetailSkeleton from '@/components/ui/DetailSkeleton.vue'
+import ActivityTimeline from '@/components/ui/ActivityTimeline.vue'
+import EmptyState from '@/components/ui/EmptyState.vue'
+import HealthRing from '@/components/ui/HealthRing.vue'
+import RoutingMap from '@/components/dashboard/RoutingMap.vue'
+
+const sectionNav = [
+  { title: 'Setup Health',      icon: 'pi-verified' },
+  { title: 'Basic Info',        icon: 'pi-info-circle' },
+  { title: 'Processing',        icon: 'pi-cog' },
+  { title: 'Checkout Settings', icon: 'pi-sliders-h' },
+  { title: 'Payment Routing',   icon: 'pi-sitemap' },
+  { title: 'Connectors',        icon: 'pi-link' },
+  { title: 'Checkout Options',  icon: 'pi-credit-card' },
+  { title: 'API Keys',          icon: 'pi-key' },
+  { title: 'Audit Logs',        icon: 'pi-history' },
+]
 import Button from 'primevue/button'; import InputText from 'primevue/inputtext'; import InputNumber from 'primevue/inputnumber'
 import ToggleSwitch from 'primevue/toggleswitch'; import Select from 'primevue/select'
 import DataTable from 'primevue/datatable'; import Column from 'primevue/column'
@@ -597,7 +621,7 @@ import Checkbox from 'primevue/checkbox'
 
 const route = useRoute(); const router = useRouter(); const toast = useToast()
 const shopId = route.params.id as string
-const shop = ref<ShopResponse | null>(null); const loadingShop = ref(true); const activeTab = ref('0')
+const shop = ref<ShopResponse | null>(null); const loadingShop = ref(true)
 const showEditDialog = ref(false); const savingShop = ref(false); const regenerating = ref(false)
 const togglingStatus = ref(false)
 const editForm = reactive({ name: '', displayName: '', url: '', addressCountry: '', returnUrl: '', webhookUrl: '' })
@@ -648,6 +672,23 @@ const showAddOption = ref(false); const savingOption = ref(false)
 const optionForm = reactive({ name: '', customName: '', status: 'ENABLED' as any, paymentMethod: '' as any, paymentType: 'DEPOSIT' as any, currency: '', customerCountry: '', minAmount: undefined as any, maxAmount: undefined as any, predefinedAmount1: undefined as any, predefinedAmount2: undefined as any, predefinedAmount3: undefined as any, defaultAmount: undefined as any, routingGroup: '', footerText: '', exitIframe: false, sortOrder: 0, connectorId: undefined as string | undefined })
 
 const apiKeys = ref<ApiKeyResponse[]>([]); const loadingKeys = ref(false)
+
+// ── Setup health (completeness) ──────────────────────────────────────────────
+const setupChecks = computed(() => {
+  const s = shop.value
+  return [
+    { label: 'Active connector linked',   ok: connectors.value.some(c => c.status === 'ACTIVE'), hint: 'Required to route payments' },
+    { label: 'Active API key issued',     ok: apiKeys.value.some(k => k.status === 'ACTIVE'),     hint: 'Required for API access' },
+    { label: 'Webhook URL configured',    ok: !!s?.webhookUrl, hint: 'For payment status callbacks' },
+    { label: 'Return URL configured',     ok: !!s?.returnUrl,  hint: 'Where the customer returns after checkout' },
+    { label: 'Checkout option available', ok: checkoutOptions.value.length > 0, hint: 'At least one payment option' },
+  ]
+})
+const setupScore = computed(() => {
+  const c = setupChecks.value
+  return c.length ? Math.round((c.filter(x => x.ok).length / c.length) * 100) : 0
+})
+const shopAuditLogs = ref<AuditLogResponse[]>([]); const loadingAuditLogs = ref(false)
 const showCreateKey = ref(false); const savingKey = ref(false)
 const showNewKeyDialog = ref(false); const newPublicKey = ref(''); const newSecretKey = ref('')
 const keyForm = reactive({ name: '' })
@@ -916,13 +957,34 @@ async function toggleKeyStatus(k: ApiKeyResponse) {
   try { await apiKeyApi.updateStatus(k.id, next); k.status = next as any } catch {}
 }
 
-watch(activeTab, tab => {
-  if (tab === '1' && !processing.value) loadProcessing()
-  if (tab === '2' && !checkout.value) loadCheckout()
-  if (tab === '3' && connectors.value.length === 0) loadConnectors()
-  if (tab === '4' && checkoutOptions.value.length === 0) loadCheckoutOptions()
-  if (tab === '5' && apiKeys.value.length === 0) loadApiKeys()
-})
+async function loadShopAuditLogs() {
+  loadingAuditLogs.value = true
+  try {
+    const { data } = await auditLogApi.list({ entityId: shopId, size: 50 })
+    shopAuditLogs.value = data.data.content
+  } finally { loadingAuditLogs.value = false }
+}
 
-onMounted(loadShop)
+onMounted(async () => {
+  await loadShop()
+  // All sections are visible on one page now — load their data up-front.
+  loadProcessing()
+  loadCheckout()
+  loadConnectors()
+  loadCheckoutOptions()
+  loadApiKeys()
+  loadShopAuditLogs()
+})
 </script>
+
+<style scoped>
+.health-panel { display: flex; align-items: center; gap: 28px; flex-wrap: wrap; }
+.health-checks { flex: 1; min-width: 240px; display: grid; grid-template-columns: 1fr 1fr; gap: 10px 18px; }
+.health-check { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.hc-ic { width: 24px; height: 24px; border-radius: 7px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-size: 11px; }
+.hc-ic.ok { color: #4ade80; background: rgba(74,222,128,0.14); }
+.hc-ic.bad { color: #f87171; background: rgba(248,113,113,0.14); }
+.hc-label { font-size: 13px; font-weight: 600; color: #cbd5e1; }
+.hc-hint { font-size: 10.5px; color: #64748b; }
+@media (max-width: 640px) { .health-checks { grid-template-columns: 1fr; } }
+</style>

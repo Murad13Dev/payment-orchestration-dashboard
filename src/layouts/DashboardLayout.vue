@@ -16,9 +16,10 @@
         'flex flex-col flex-shrink-0 transition-all duration-300 z-30',
         'max-lg:fixed max-lg:inset-y-0 max-lg:left-0',
         isMobile ? (sidebarOpen ? 'max-lg:w-64 max-lg:translate-x-0' : 'max-lg:w-64 max-lg:-translate-x-full') : '',
-        !isMobile ? (sidebarOpen ? 'w-64' : 'w-[60px]') : 'w-64'
+        !isMobile ? (sidebarOpen ? 'w-64' : 'w-[60px]') : 'w-64',
+        sidebarOpen ? 'is-open' : ''
       ]"
-      class="sidebar-root"
+      class="sidebar-root sidebar-mobile"
     >
       <!-- ── Logo ── -->
       <!-- Collapsed: bütün logo sahəsi klik ilə açılır -->
@@ -105,13 +106,20 @@
 
           <div class="hidden sm:flex items-center gap-2 text-sm">
             <span style="color:#334155;font-weight:500">Admin</span>
-            <i class="pi pi-angle-right text-xs" style="color:#1e293b" />
+            <i class="pi pi-angle-right text-xs" style="color:#64748b" />
             <span style="color:#94a3b8;font-weight:600" class="truncate max-w-[200px]">{{ pageTitle }}</span>
           </div>
           <span style="color:#94a3b8;font-weight:600" class="sm:hidden text-sm truncate max-w-[180px]">{{ pageTitle }}</span>
         </div>
 
         <div class="flex items-center gap-1.5">
+          <!-- Command palette trigger -->
+          <button class="cmdk-trigger" @click="openCommandPalette">
+            <i class="pi pi-search" style="font-size:12px" />
+            <span class="hidden md:inline">Search</span>
+            <kbd class="hidden md:inline-flex">⌘K</kbd>
+          </button>
+
           <!-- Profile button -->
           <button
             class="group relative flex items-center gap-2.5 ml-2 pl-1 pr-3 py-1 rounded-full transition-all duration-200 outline-none"
@@ -352,6 +360,9 @@
       </main>
     </div>
 
+    <!-- Global command palette (⌘K) -->
+    <CommandPalette />
+
   </div>
 </template>
 
@@ -361,6 +372,9 @@ import { useRoute, useRouter } from 'vue-router'
 import { useAuthStore }        from '@/stores/auth'
 import { usePermission }       from '@/composables/usePermission'
 import { useToast }            from 'primevue/usetoast'
+import CommandPalette          from '@/components/CommandPalette.vue'
+
+function openCommandPalette() { window.dispatchEvent(new CustomEvent('open-command-palette')) }
 import { meApi }               from '@/api/me'
 import Dialog                  from 'primevue/dialog'
 import InputText               from 'primevue/inputtext'
@@ -551,8 +565,10 @@ const navSections: NavSection[] = [
     folderColor: 'bg-violet-600',
     defaultExpanded: true,
     items: [
-      { to: '/admin-users', icon: 'pi-users',   label: 'Admin Users', badge: false, permission: 'ADMIN_USER_MANAGE' },
+      { to: '/api-keys',    icon: 'pi-key',     label: 'API Keys',    badge: false, permission: 'MERCHANT_VIEW'     },
       { to: '/audit-logs',  icon: 'pi-history', label: 'Audit Logs',  badge: false, permission: 'AUDIT_VIEW'        },
+      { to: '/admin-users', icon: 'pi-users',   label: 'Admin Users', badge: false, permission: 'ADMIN_USER_MANAGE' },
+      { to: '/settings',    icon: 'pi-cog',     label: 'Settings',    badge: false },
     ]
   }
 ]
@@ -596,8 +612,8 @@ const routeLabels: Record<string, string> = {
   terminals: 'Terminals', shops: 'Shops', 'shop-detail': 'Shop Detail',
   'audit-logs': 'Audit Logs', 'admin-users': 'Admin Users', backup: 'Backup Status',
   incidents: 'Incidents', consistency: 'Financial Consistency', release: 'Release',
-  'api-keys': 'API Keys', 'merchant-detail': 'Merchant Detail', 'provider-detail': 'Provider Detail',
-  'terminal-detail': 'Terminal Detail', 'connector-detail': 'Connector Detail',
+  'settings': 'Settings', 'api-keys': 'API Keys', 'merchant-detail': 'Merchant Detail', 'provider-detail': 'Provider Detail',
+  'terminal-detail': 'Terminal Detail', 'connector-detail': 'Connector Detail', 'checkout-preview': 'Checkout Preview',
   payments: 'Payments', 'payment-detail': 'Payment Detail',
   settlements: 'Settlements', reconciliation: 'Reconciliation',
   reports: 'Reports', risk: 'Risk Management', disputes: 'Disputes',
@@ -625,6 +641,27 @@ async function handleLogout() {
   display: flex;
   flex-direction: column;
   overflow: hidden;
+}
+
+/*
+ * Mobile off-canvas drawer.
+ * Tailwind's `-translate-x-full` is inert in this project because preflight is
+ * disabled, so the `--tw-translate-*` vars are never initialized and the utility
+ * resolves to `transform: none`. We drive the slide with an explicit transform.
+ */
+@media (max-width: 1023px) {
+  .sidebar-mobile {
+    position: fixed;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    width: 16rem !important;
+    transform: translateX(-100%);
+    transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+  .sidebar-mobile.is-open {
+    transform: translateX(0);
+  }
 }
 
 /* ── Logo area ────────────────────────────────────────────────────────────── */
@@ -867,4 +904,18 @@ async function handleLogout() {
   color: #f87171;
 }
 .sidebar-logout .sidebar-item-icon { color: inherit; }
+
+/* ── Command palette trigger (topbar) ─────────────────────────────────────── */
+.cmdk-trigger {
+  display: inline-flex; align-items: center; gap: 8px; height: 34px; padding: 0 9px 0 12px;
+  border-radius: 9px; background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.1);
+  color: #64748b; font-size: 12.5px; font-weight: 500; cursor: pointer;
+  transition: border-color 0.15s, color 0.15s, background 0.15s;
+}
+.cmdk-trigger:hover { border-color: rgba(99,102,241,0.4); color: #cbd5e1; background: rgba(255,255,255,0.06); }
+.cmdk-trigger kbd {
+  font-size: 10px; font-weight: 700; color: #64748b;
+  background: rgba(255,255,255,0.07); border: 1px solid rgba(255,255,255,0.1);
+  border-radius: 5px; padding: 1px 5px; align-items: center;
+}
 </style>

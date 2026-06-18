@@ -1,15 +1,15 @@
 <template>
   <div v-if="provider">
     <!-- Header -->
-    <div class="flex items-center gap-4 mb-6">
-      <Button icon="pi pi-arrow-left" text rounded @click="router.push('/business-entities')" />
-      <div class="flex-1">
-        <div class="flex items-center gap-3">
+    <div class="detail-header">
+      <button class="back-btn" @click="router.push('/business-entities')"><i class="pi pi-arrow-left" /></button>
+      <div class="flex-1 min-w-0">
+        <div class="flex items-center gap-3 flex-wrap">
           <ProviderLogo :brand="provider.name" size="md" />
-          <h1 class="text-2xl font-bold" style="color:#f1f5f9">{{ provider.name }}</h1>
+          <h1 class="text-2xl font-bold" style="color:#f1f5f9;letter-spacing:-0.03em">{{ provider.name }}</h1>
           <Tag :value="provider.status" :severity="statusSev(provider.status)" />
         </div>
-        <p class="text-xs mt-0.5" style="color:#475569">{{ provider.registryName }}</p>
+        <p class="text-xs mt-1" style="color:#64748b">{{ provider.registryName }}</p>
       </div>
       <Button
         :label="provider.status === 'ACTIVE' ? 'Deactivate' : 'Activate'"
@@ -19,71 +19,54 @@
       <Button label="Edit" icon="pi pi-pencil" outlined size="small" @click="openEdit" />
     </div>
 
-    <Tabs v-model:value="activeTab">
-      <TabList>
-        <Tab value="0">Overview</Tab>
-        <Tab value="1">Terminals</Tab>
-      </TabList>
+    <!-- ── Stacked collapsible sections ── -->
+    <CollapsibleSection title="General" icon="pi-info-circle">
+      <div class="info-grid">
+        <div><span class="lbl">Registry Name</span><span class="val">{{ provider.registryName || '—' }}</span></div>
+        <div><span class="lbl">Reg. Flow</span><span class="val">{{ provider.registrationFlow || '—' }}</span></div>
+        <div><span class="lbl">Reg. Date</span><span class="val">{{ provider.registrationDate || '—' }}</span></div>
+        <div><span class="lbl">Country</span><span class="val">{{ provider.country || '—' }}</span></div>
+        <div><span class="lbl">Currency</span><span class="val font-mono">{{ provider.baseCurrency || '—' }}</span></div>
+        <div class="col-span-2"><span class="lbl">Address</span><span class="val">{{ provider.registeredAddress || '—' }}</span></div>
+      </div>
+    </CollapsibleSection>
 
-      <TabPanels>
+    <CollapsibleSection title="Contact" icon="pi-envelope">
+      <div class="info-grid">
+        <div><span class="lbl">Business Email</span><span class="val">{{ provider.businessEmail || '—' }}</span></div>
+        <div><span class="lbl">Contact Email</span><span class="val">{{ provider.contactEmail || '—' }}</span></div>
+        <div><span class="lbl">Phone</span><span class="val font-mono">{{ provider.contactPhone || '—' }}</span></div>
+      </div>
+    </CollapsibleSection>
 
-        <!-- ── Overview ── -->
-        <TabPanel value="0">
-          <div class="max-w-xl space-y-4">
-            <div class="rounded-xl p-5" style="background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08)">
-              <h3 class="font-semibold mb-4" style="color:#cbd5e1">General</h3>
-              <div class="grid grid-cols-2 gap-x-6 gap-y-2 text-sm">
-                <div><span style="color:#475569">Registry Name: </span><span class="font-medium" style="color:#cbd5e1">{{ provider.registryName || '—' }}</span></div>
-                <div><span style="color:#475569">Reg. Flow: </span><span class="font-medium" style="color:#cbd5e1">{{ provider.registrationFlow || '—' }}</span></div>
-                <div><span style="color:#475569">Reg. Date: </span><span class="font-medium" style="color:#cbd5e1">{{ provider.registrationDate || '—' }}</span></div>
-                <div><span style="color:#475569">Country: </span><span class="font-medium" style="color:#cbd5e1">{{ provider.country || '—' }}</span></div>
-                <div><span style="color:#475569">Currency: </span><span class="font-medium font-mono" style="color:#cbd5e1">{{ provider.baseCurrency || '—' }}</span></div>
-                <div class="col-span-2"><span style="color:#475569">Address: </span><span class="font-medium" style="color:#cbd5e1">{{ provider.registeredAddress || '—' }}</span></div>
+    <CollapsibleSection title="Terminals" icon="pi-tablet" :count="terminals.length">
+      <div class="overflow-hidden -mx-2">
+        <DataTable :value="terminals" :loading="loadingTerminals" row-hover class="cursor-pointer"
+                   @row-click="e => router.push(`/terminals/${e.data.id}`)">
+          <Column header="Terminal" style="min-width:200px">
+            <template #body="{ data }">
+              <div class="flex items-center gap-2.5">
+                <ProviderLogo :brand="data.providerBrand" size="sm" />
+                <span class="text-sm font-semibold" style="color:#f1f5f9">{{ data.name }}</span>
               </div>
-            </div>
-            <div class="rounded-xl p-5" style="background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08)">
-              <h3 class="font-semibold mb-4" style="color:#cbd5e1">Contact</h3>
-              <div class="grid grid-cols-2 gap-x-6 gap-y-2 text-sm">
-                <div><span style="color:#475569">Business Email: </span><span class="font-medium" style="color:#cbd5e1">{{ provider.businessEmail || '—' }}</span></div>
-                <div><span style="color:#475569">Contact Email: </span><span class="font-medium" style="color:#cbd5e1">{{ provider.contactEmail || '—' }}</span></div>
-                <div><span style="color:#475569">Phone: </span><span class="font-medium font-mono" style="color:#cbd5e1">{{ provider.contactPhone || '—' }}</span></div>
-              </div>
-            </div>
-          </div>
-        </TabPanel>
-
-        <!-- ── Terminals ── -->
-        <TabPanel value="1">
-          <div class="overflow-hidden" style="background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);border-radius:14px">
-            <DataTable :value="terminals" :loading="loadingTerminals" row-hover class="cursor-pointer"
-                       @row-click="e => router.push(`/terminals/${e.data.id}`)">
-              <Column header="Terminal" style="min-width:200px">
-                <template #body="{ data }">
-                  <div class="flex items-center gap-2.5">
-                    <ProviderLogo :brand="data.providerBrand" size="sm" />
-                    <span class="text-sm font-semibold" style="color:#f1f5f9">{{ data.name }}</span>
-                  </div>
-                </template>
-              </Column>
-              <Column field="providerBrand" header="Brand" style="width:130px" />
-              <Column header="Status" style="width:100px">
-                <template #body="{ data }">
-                  <Tag :value="data.status" :severity="data.status === 'ACTIVE' ? 'success' : 'danger'" />
-                </template>
-              </Column>
-              <Column header="Created" style="width:110px">
-                <template #body="{ data }"><span class="text-xs" style="color:#475569">{{ fmtDate(data.createdAt) }}</span></template>
-              </Column>
-              <Column header="" style="width:40px">
-                <template #body><i class="pi pi-angle-right" style="color:#1e293b" /></template>
-              </Column>
-              <template #empty><div class="text-center py-8" style="color:#475569">No terminals</div></template>
-            </DataTable>
-          </div>
-        </TabPanel>
-
-      </TabPanels>
-    </Tabs>
+            </template>
+          </Column>
+          <Column field="providerBrand" header="Brand" style="width:130px" />
+          <Column header="Status" style="width:100px">
+            <template #body="{ data }">
+              <Tag :value="data.status" :severity="data.status === 'ACTIVE' ? 'success' : 'danger'" />
+            </template>
+          </Column>
+          <Column header="Created" style="width:110px">
+            <template #body="{ data }"><span class="text-xs" style="color:#475569">{{ fmtDate(data.createdAt) }}</span></template>
+          </Column>
+          <Column header="" style="width:40px">
+            <template #body><i class="pi pi-angle-right" style="color:#64748b" /></template>
+          </Column>
+          <template #empty><EmptyState icon="pi-tablet" title="No terminals" message="This provider has no PSP terminals yet." /></template>
+        </DataTable>
+      </div>
+    </CollapsibleSection>
 
     <!-- Edit Dialog -->
     <Dialog v-model:visible="showEdit" header="Edit Provider" :modal="true" :style="{ width: '560px' }">
@@ -130,24 +113,20 @@
     </Dialog>
   </div>
 
-  <div v-else-if="loading" class="flex justify-center py-20">
-    <i class="pi pi-spin pi-spinner text-3xl text-slate-400" />
-  </div>
+  <DetailSkeleton v-else-if="loading" :sections="3" />
 </template>
 
 <script setup lang="ts">
-import { ref, reactive, onMounted, watch } from 'vue'
+import { ref, reactive, onMounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useToast } from 'primevue/usetoast'
 import { providerApi } from '@/api/providers'
 import { businessEntityApi } from '@/api/businessEntities'
 import { terminalApi } from '@/api/terminals'
 import type { ProviderResponse, TerminalResponse } from '@/types'
-import Tabs         from 'primevue/tabs'
-import TabList      from 'primevue/tablist'
-import Tab          from 'primevue/tab'
-import TabPanels    from 'primevue/tabpanels'
-import TabPanel     from 'primevue/tabpanel'
+import CollapsibleSection from '@/components/ui/CollapsibleSection.vue'
+import DetailSkeleton from '@/components/ui/DetailSkeleton.vue'
+import EmptyState from '@/components/ui/EmptyState.vue'
 import Button       from 'primevue/button'
 import Tag          from 'primevue/tag'
 import DataTable    from 'primevue/datatable'
@@ -165,7 +144,6 @@ const provider   = ref<ProviderResponse | null>(null)
 const loading    = ref(true)
 const toggling   = ref(false)
 const saving     = ref(false)
-const activeTab  = ref('0')
 const showEdit   = ref(false)
 
 const terminals        = ref<TerminalResponse[]>([])
@@ -251,9 +229,8 @@ function fmtDate(iso?: string) {
   return new Date(iso).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' })
 }
 
-watch(activeTab, tab => {
-  if (tab === '1' && terminals.value.length === 0) loadTerminals()
+onMounted(async () => {
+  await load()
+  loadTerminals()
 })
-
-onMounted(load)
 </script>

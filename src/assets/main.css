@@ -123,8 +123,98 @@ body {
 }
 .stat-card:hover { box-shadow: var(--shadow-md); transform: translateY(-1px); }
 
+/* ── Shared premium list-page primitives ────────────────────────────────────── */
+.filter-bar {
+  display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 16px;
+}
+.table-card {
+  background: rgba(255,255,255,0.035);
+  border: 1px solid rgba(255,255,255,0.08);
+  border-radius: 16px;
+  overflow: hidden;
+}
+
+/* Stat tiles — consistent with the dashboard KPI cards */
+.stat-strip {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 14px;
+  margin-bottom: 20px;
+}
+.stat-tile {
+  display: flex; align-items: center; gap: 14px;
+  background: rgba(255,255,255,0.035);
+  border: 1px solid rgba(255,255,255,0.08);
+  border-radius: 14px; padding: 16px 18px;
+  transition: border-color 0.18s, transform 0.18s;
+}
+.stat-tile:hover { border-color: rgba(255,255,255,0.14); transform: translateY(-1px); }
+.stat-ic {
+  width: 42px; height: 42px; border-radius: 12px; flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center; font-size: 17px;
+}
+.stat-ic.t-blue   { color: #60a5fa; background: rgba(96,165,250,0.12); }
+.stat-ic.t-green  { color: #4ade80; background: rgba(74,222,128,0.12); }
+.stat-ic.t-purple { color: #a78bfa; background: rgba(167,139,250,0.12); }
+.stat-ic.t-teal   { color: #2dd4bf; background: rgba(45,212,191,0.12); }
+.stat-ic.t-amber  { color: #fbbf24; background: rgba(251,191,36,0.12); }
+.stat-ic.t-red    { color: #f87171; background: rgba(248,113,113,0.12); }
+.stat-body { min-width: 0; }
+.stat-val { font-size: 22px; font-weight: 800; color: #f1f5f9; letter-spacing: -0.03em; line-height: 1; }
+.stat-lbl { font-size: 11px; color: #64748b; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; margin-top: 5px; }
+
+/* Generic status / category pill used in tables */
+.pill {
+  display: inline-flex; align-items: center; gap: 5px;
+  font-size: 10.5px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase;
+  padding: 3px 9px; border-radius: 20px; white-space: nowrap;
+}
+.pill.p-green  { background: rgba(74,222,128,0.14); color: #4ade80; }
+.pill.p-red    { background: rgba(248,113,113,0.14); color: #f87171; }
+.pill.p-amber  { background: rgba(251,191,36,0.14); color: #fbbf24; }
+.pill.p-blue   { background: rgba(96,165,250,0.14); color: #60a5fa; }
+.pill.p-purple { background: rgba(167,139,250,0.14); color: #a78bfa; }
+.pill.p-slate  { background: rgba(148,163,184,0.14); color: #94a3b8; }
+
+/* Slightly richer DataTable interactions */
+.p-datatable .p-datatable-tbody > tr { transition: background 0.12s; }
+
+/* ── Detail-page primitives ─────────────────────────────────────────────────── */
+.back-btn {
+  width: 40px; height: 40px; border-radius: 11px; flex-shrink: 0;
+  display: inline-flex; align-items: center; justify-content: center;
+  background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1);
+  color: #94a3b8; cursor: pointer; transition: background 0.15s, color 0.15s, border-color 0.15s;
+}
+.back-btn:hover { background: rgba(255,255,255,0.09); color: #e2e8f0; border-color: rgba(255,255,255,0.18); }
+.back-btn i { font-size: 14px; }
+
+.entity-chip {
+  width: 46px; height: 46px; border-radius: 13px; flex-shrink: 0;
+  display: inline-flex; align-items: center; justify-content: center; font-size: 19px; color: #fff;
+  background: linear-gradient(135deg, #3b82f6, #6366f1);
+  box-shadow: 0 6px 18px rgba(99, 102, 241, 0.32);
+}
+
+.detail-card {
+  background: rgba(255,255,255,0.035);
+  border: 1px solid rgba(255,255,255,0.08);
+  border-radius: 16px;
+  padding: 20px;
+}
+.detail-header { display: flex; align-items: center; gap: 14px; margin-bottom: 22px; flex-wrap: wrap; }
+
+/* Premium label/value info grid used inside detail sections */
+.info-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px 32px; }
+.info-grid > div { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.info-grid .lbl { font-size: 11px; color: #64748b; font-weight: 500; letter-spacing: 0.01em; }
+.info-grid .val { font-size: 13.5px; color: #e2e8f0; font-weight: 600; word-break: break-word; }
+.info-grid .col-span-2 { grid-column: span 2; }
+@media (max-width: 640px) { .info-grid { grid-template-columns: 1fr; } .info-grid .col-span-2 { grid-column: span 1; } }
+
 /* ── Responsive table wrapper ───────────────────────────────────────────────── */
 .card .p-datatable-wrapper { overflow-x: auto !important; -webkit-overflow-scrolling: touch; }
+.table-card .p-datatable-wrapper { overflow-x: auto !important; -webkit-overflow-scrolling: touch; }
 
 /* ── Mobile-friendly dialog ─────────────────────────────────────────────────── */
 @media (max-width: 640px) {

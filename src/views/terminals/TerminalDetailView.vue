@@ -1,16 +1,16 @@
 <template>
   <div v-if="terminal">
     <!-- Header -->
-    <div class="flex items-center gap-4 mb-6">
-      <Button icon="pi pi-arrow-left" text rounded @click="router.push('/terminals')" />
-      <div class="flex-1">
-        <div class="flex items-center gap-3">
+    <div class="detail-header">
+      <button class="back-btn" @click="router.push('/terminals')"><i class="pi pi-arrow-left" /></button>
+      <div class="flex-1 min-w-0">
+        <div class="flex items-center gap-3 flex-wrap">
           <ProviderLogo :brand="terminal.providerBrand" size="md" />
-          <h1 class="text-2xl font-bold" style="color:#f1f5f9">{{ terminal.name }}</h1>
+          <h1 class="text-2xl font-bold" style="color:#f1f5f9;letter-spacing:-0.03em">{{ terminal.name }}</h1>
           <Tag :value="terminal.status" :severity="terminal.status === 'ACTIVE' ? 'success' : 'danger'" />
         </div>
         <button
-          class="text-purple-400 hover:text-purple-300 hover:underline text-sm transition-colors text-left mt-0.5"
+          class="text-indigo-400 hover:text-indigo-300 hover:underline text-sm transition-colors text-left mt-1"
           @click="router.push(`/providers/${terminal.providerId}`)"
         >{{ terminal.providerName }}</button>
       </div>
@@ -23,20 +23,12 @@
       />
     </div>
 
-    <Tabs v-model:value="activeTab">
-      <TabList>
-        <Tab value="0">Overview</Tab>
-        <Tab value="1">Connectors</Tab>
-        <Tab value="2">Credentials</Tab>
-      </TabList>
+    <!-- ── Sticky section navigation ── -->
+    <DetailSectionNav :items="sectionNav" />
 
-      <TabPanels>
-
-        <!-- ── Overview ── -->
-        <TabPanel value="0">
-          <div class="max-w-lg rounded-xl p-5" style="background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08)">
-            <h3 class="font-semibold mb-4" style="color:#cbd5e1">Terminal Information</h3>
-            <div class="space-y-0">
+    <!-- ── Stacked collapsible sections ── -->
+    <CollapsibleSection title="Terminal Information" icon="pi-info-circle">
+      <div class="space-y-0">
               <InfoRow label="Name"           :value="terminal.name" />
               <InfoRow label="Provider Brand" :value="terminal.providerBrand" />
               <InfoRow label="Provider"       :value="terminal.providerName" />
@@ -47,12 +39,10 @@
               <InfoRow label="Created"  :value="fmtDate(terminal.createdAt)" />
               <InfoRow label="Updated"  :value="fmtDate(terminal.updatedAt)" />
             </div>
-          </div>
-        </TabPanel>
+    </CollapsibleSection>
 
-        <!-- ── Connectors ── -->
-        <TabPanel value="1">
-          <div class="overflow-hidden" style="background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);border-radius:14px">
+    <CollapsibleSection title="Connectors" icon="pi-link" :count="connectors.length">
+      <div class="overflow-hidden -mx-2">
             <DataTable :value="connectors" :loading="loadingConnectors"
                        row-hover class="cursor-pointer"
                        @row-click="e => openConnectorDetail(e.data)">
@@ -90,7 +80,7 @@
                   </div>
                 </template>
               </Column>
-              <template #empty><div class="text-center py-8" style="color:#475569">No connectors linked to this terminal</div></template>
+              <template #empty><EmptyState icon="pi-link" title="No connectors" message="No connectors are linked to this terminal yet." /></template>
             </DataTable>
           </div>
 
@@ -160,50 +150,44 @@
               </div>
             </div>
           </Dialog>
-        </TabPanel>
+    </CollapsibleSection>
 
-        <!-- ── Credentials ── -->
-        <TabPanel value="2">
-          <div class="max-w-lg">
-            <div v-if="terminal.credentials && Object.keys(terminal.credentials).length" class="rounded-xl p-5" style="background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08)">
-              <h3 class="font-semibold mb-4" style="color:#cbd5e1">Credentials</h3>
-              <div class="space-y-0">
-                <div v-for="(val, key) in terminal.credentials" :key="key"
-                     class="flex justify-between items-center py-1.5 last:border-0 gap-4"
-                     style="border-bottom:1px solid rgba(255,255,255,0.06)">
-                  <span class="text-xs flex-shrink-0" style="color:#475569">{{ key }}</span>
-                  <code class="text-xs font-mono px-2 py-0.5 rounded truncate max-w-[320px]" style="color:#cbd5e1;background:rgba(255,255,255,0.06)">{{ val }}</code>
-                </div>
-              </div>
-            </div>
-            <div v-else class="rounded-xl p-8 text-center text-sm" style="background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);color:#475569">
-              <i class="pi pi-key text-3xl block mb-2" style="color:#1e293b" />
-              No credentials configured
-            </div>
-          </div>
-        </TabPanel>
-
-      </TabPanels>
-    </Tabs>
+    <CollapsibleSection title="Credentials" icon="pi-key">
+      <div v-if="terminal.credentials && Object.keys(terminal.credentials).length" class="space-y-0">
+        <div v-for="(val, key) in terminal.credentials" :key="key"
+             class="flex justify-between items-center py-1.5 last:border-0 gap-4"
+             style="border-bottom:1px solid rgba(255,255,255,0.06)">
+          <span class="text-xs flex-shrink-0" style="color:#475569">{{ key }}</span>
+          <code class="text-xs font-mono px-2 py-0.5 rounded truncate max-w-[320px]" style="color:#cbd5e1;background:rgba(255,255,255,0.06)">{{ val }}</code>
+        </div>
+      </div>
+      <div v-else class="text-center py-8 text-sm" style="color:#475569">
+        <i class="pi pi-key text-3xl block mb-2" style="color:#64748b" />
+        No credentials configured
+      </div>
+    </CollapsibleSection>
   </div>
 
-  <div v-else-if="loading" class="flex justify-center py-20">
-    <i class="pi pi-spin pi-spinner text-3xl text-slate-400" />
-  </div>
+  <DetailSkeleton v-else-if="loading" :sections="3" />
 </template>
 
 <script setup lang="ts">
-import { ref, defineComponent, h, onMounted, watch } from 'vue'
+import { ref, defineComponent, h, onMounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useToast } from 'primevue/usetoast'
 import { terminalApi } from '@/api/terminals'
 import { connectorApi } from '@/api/connectors'
 import type { TerminalResponse, ConnectorResponse } from '@/types'
-import Tabs        from 'primevue/tabs'
-import TabList     from 'primevue/tablist'
-import Tab         from 'primevue/tab'
-import TabPanels   from 'primevue/tabpanels'
-import TabPanel    from 'primevue/tabpanel'
+import CollapsibleSection from '@/components/ui/CollapsibleSection.vue'
+import DetailSectionNav from '@/components/ui/DetailSectionNav.vue'
+import DetailSkeleton from '@/components/ui/DetailSkeleton.vue'
+import EmptyState from '@/components/ui/EmptyState.vue'
+
+const sectionNav = [
+  { title: 'Terminal Information', icon: 'pi-info-circle' },
+  { title: 'Connectors',          icon: 'pi-link' },
+  { title: 'Credentials',         icon: 'pi-key' },
+]
 import Button      from 'primevue/button'
 import Tag         from 'primevue/tag'
 import DataTable   from 'primevue/datatable'
@@ -221,7 +205,6 @@ const terminalId = route.params.id as string
 const terminal   = ref<TerminalResponse | null>(null)
 const loading    = ref(true)
 const toggling   = ref(false)
-const activeTab  = ref('0')
 
 const connectors        = ref<ConnectorResponse[]>([])
 const loadingConnectors = ref(false)
@@ -320,11 +303,10 @@ function fmtDate(iso?: string) {
   return new Date(iso).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' })
 }
 
-watch(activeTab, tab => {
-  if (tab === '1' && connectors.value.length === 0) loadConnectors()
+onMounted(async () => {
+  await load()
+  loadConnectors()
 })
-
-onMounted(load)
 
 const InfoRow = defineComponent({
   props: ['label', 'value', 'mono'],

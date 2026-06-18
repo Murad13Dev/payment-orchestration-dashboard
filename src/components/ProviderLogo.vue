@@ -1,16 +1,14 @@
 <template>
-  <!-- Logo loaded successfully -->
   <div :class="sizeClass"
-       class="rounded-xl overflow-hidden flex items-center justify-center bg-white border border-slate-100 shadow-sm flex-shrink-0">
+       :style="{ background: (logoUrl && !imgError) ? 'rgba(255,255,255,0.1)' : color }"
+       class="rounded-lg overflow-hidden flex items-center justify-center flex-shrink-0">
     <img v-if="logoUrl && !imgError"
          :src="logoUrl"
          :alt="brand"
          class="w-full h-full object-contain p-1"
          @error="imgError = true" />
-    <!-- Fallback: colored initials -->
     <span v-else
-          :style="{ background: color }"
-          class="w-full h-full flex items-center justify-center text-white font-bold leading-none"
+          class="flex items-center justify-center text-white font-bold leading-none w-full h-full"
           :class="initialsSize">
       {{ initials }}
     </span>

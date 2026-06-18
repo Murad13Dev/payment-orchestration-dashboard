@@ -1,16 +1,13 @@
 <template>
   <div>
     <!-- ── Header ──────────────────────────────────────────────────────────── -->
-    <div class="flex items-center justify-between mb-6">
-      <div>
-        <h1 class="text-2xl font-bold" style="color:#f1f5f9">Admin Users</h1>
-        <p class="text-sm mt-0.5" style="color:#64748b">{{ total }} user(s) · role-based access control</p>
-      </div>
+    <PageHeader icon="pi-users" title="Admin Users"
+                :subtitle="`${total} user(s) · role-based access control`">
       <Button v-if="can('ADMIN_USER_MANAGE')" label="New User" icon="pi pi-plus" @click="openCreate" />
-    </div>
+    </PageHeader>
 
     <!-- ── Table ───────────────────────────────────────────────────────────── -->
-    <div class="overflow-hidden" style="background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);border-radius:14px">
+    <div class="table-card">
       <DataTable :value="items" :loading="loading" :rows="pageSize" :total-records="total"
                  lazy paginator @page="e => load(e.page)">
 
@@ -65,7 +62,7 @@
 
         <Column header="Last Login" style="width:150px">
           <template #body="{ data }">
-            <span class="text-xs" style="color:#475569">{{ data.lastLoginAt ? fmtDate(data.lastLoginAt) : '—' }}</span>
+            <span class="text-xs" style="color:#94a3b8">{{ data.lastLoginAt ? fmtDate(data.lastLoginAt) : '—' }}</span>
           </template>
         </Column>
 
@@ -89,7 +86,7 @@
         </Column>
 
         <template #empty>
-          <div class="text-center py-12" style="color:#475569">No admin users found</div>
+          <EmptyState icon="pi-users" title="No admin users found" message="Invite a new admin to get started." />
         </template>
       </DataTable>
     </div>
@@ -227,6 +224,8 @@ import { useConfirm }    from 'primevue/useconfirm'
 import { usePermission } from '@/composables/usePermission'
 import { adminUsersApi } from '@/api/adminUsers'
 import type { AdminUserResponse, AdminRole, Permission } from '@/types'
+import PageHeader from '@/components/ui/PageHeader.vue'
+import EmptyState from '@/components/ui/EmptyState.vue'
 
 import DataTable  from 'primevue/datatable'
 import Column     from 'primevue/column'

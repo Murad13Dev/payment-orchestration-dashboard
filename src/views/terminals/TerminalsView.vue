@@ -2,26 +2,22 @@
   <div class="flex flex-col h-full">
 
     <!-- ── Header ─────────────────────────────────────────────────────────── -->
-    <div class="flex items-center justify-between mb-4">
-      <div>
-        <h1 class="text-2xl font-bold" style="color:#f1f5f9">PSP Terminals</h1>
-        <p class="text-sm mt-0.5" style="color:#475569">Manage and configure PSP terminal connections and their connector settings</p>
-      </div>
-      <div class="flex gap-2">
-        <Button icon="pi pi-refresh" text :loading="loading" @click="load(0)" />
-        <Button label="New Terminal" icon="pi pi-plus" @click="openCreate" />
-      </div>
-    </div>
+    <PageHeader icon="pi-tablet" title="PSP Terminals"
+                subtitle="Manage and configure PSP terminal connections and their connector settings">
+      <Button icon="pi pi-refresh" text :loading="loading" @click="load(0)" />
+      <Button label="Export" icon="pi pi-download" severity="secondary" outlined :disabled="!items.length" @click="exportCsv" />
+      <Button label="New Terminal" icon="pi pi-plus" @click="openCreate" />
+    </PageHeader>
 
     <!-- ── Stats row ──────────────────────────────────────────────────────── -->
-    <div class="grid grid-cols-3 gap-3 mb-4">
+    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-4">
       <StatCard icon="pi-tablet"       color="blue"   label="Total"    :value="total"        />
       <StatCard icon="pi-check-circle" color="emerald" label="Active"  :value="activeCount"  />
       <StatCard icon="pi-times-circle" color="red"    label="Disabled" :value="disabledCount" />
     </div>
 
     <!-- ── Filters ────────────────────────────────────────────────────────── -->
-    <div class="flex gap-2 mb-4 flex-wrap items-center">
+    <div class="filter-bar">
       <Select v-model="providerFilter" :options="providerOptions" option-label="label" option-value="value"
               placeholder="All Providers" show-clear class="w-44" @change="load(0)" />
       <Select v-model="statusFilter"
@@ -39,11 +35,11 @@
     </div>
 
     <!-- ── Split panel ────────────────────────────────────────────────────── -->
-    <div class="flex gap-4 flex-1 min-h-0">
+    <div class="flex flex-col lg:flex-row gap-4 flex-1 min-h-0">
 
       <!-- Left: table -->
-      <div :class="['transition-all duration-300 overflow-auto', selected ? 'w-[56%]' : 'w-full']">
-        <div class="overflow-hidden" style="background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);border-radius:14px">
+      <div :class="['transition-all duration-300 min-h-0 overflow-hidden', selected ? 'lg:w-[56%]' : 'w-full']">
+        <div class="table-card overflow-x-auto overflow-y-auto h-full">
           <DataTable :value="items" :loading="loading" :rows="pageSize" :total-records="total"
                      lazy paginator row-hover class="cursor-pointer"
                      :row-class="r => r.id === selected?.id ? '!bg-blue-50' : ''"
@@ -64,7 +60,7 @@
               <template #body="{ data }">
                 <div class="flex flex-col">
                   <span class="text-sm font-medium" style="color:#cbd5e1">{{ data.providerBrand }}</span>
-                  <button class="text-xs hover:text-purple-400 transition-colors text-left" style="color:#475569"
+                  <button class="text-xs hover:text-purple-400 transition-colors text-left" style="color:#94a3b8"
                           @click.stop="router.push(`/providers/${data.providerId}`)">
                     {{ data.providerName }}
                   </button>
@@ -75,7 +71,7 @@
             <!-- Terminal ID -->
             <Column header="Terminal ID" style="width:130px">
               <template #body="{ data }">
-                <code class="text-xs font-mono" style="color:#475569">
+                <code class="text-xs font-mono" style="color:#94a3b8">
                   {{ data.id.substring(0,12) }}…
                 </code>
               </template>
@@ -91,7 +87,7 @@
             <!-- Created -->
             <Column header="Created" style="width:110px">
               <template #body="{ data }">
-                <span class="text-xs" style="color:#475569">{{ fmtDate(data.createdAt) }}</span>
+                <span class="text-xs" style="color:#94a3b8">{{ fmtDate(data.createdAt) }}</span>
               </template>
             </Column>
 
@@ -102,13 +98,14 @@
                   <Button :icon="data.status==='ACTIVE'?'pi pi-ban':'pi pi-check'"
                           :severity="data.status==='ACTIVE'?'danger':'success'"
                           text rounded size="small" @click="toggleStatus(data)" />
-                  <i class="pi pi-angle-right" style="color:#1e293b" />
+                  <i class="pi pi-angle-right" style="color:#64748b" />
                 </div>
               </template>
             </Column>
 
             <template #empty>
-              <div class="text-center py-12" style="color:#475569">No terminals found</div>
+              <EmptyState icon="pi-tablet" title="No terminals found"
+                          message="Try a different filter, or create a new PSP terminal." />
             </template>
           </DataTable>
         </div>
@@ -116,7 +113,7 @@
 
       <!-- Right: detail panel -->
       <Transition name="slide-right">
-        <div v-if="selected" class="w-[44%] flex-shrink-0 overflow-auto">
+        <div v-if="selected" class="w-full lg:w-[44%] flex-shrink-0 overflow-auto">
           <div class="h-full flex flex-col" style="background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);border-radius:14px">
 
             <!-- Panel header -->
@@ -172,7 +169,7 @@
                 <TabPanel value="connectors">
                   <div v-if="connLoading" class="py-6 text-center text-sm" style="color:#475569">Loading…</div>
                   <div v-else-if="!connectors.length" class="py-8 text-center text-sm" style="color:#475569">
-                    <i class="pi pi-sitemap text-3xl block mb-2" style="color:#1e293b"/>
+                    <i class="pi pi-sitemap text-3xl block mb-2" style="color:#64748b"/>
                     No connectors linked
                   </div>
                   <div v-else class="space-y-2">
@@ -186,7 +183,7 @@
                       </div>
                       <div class="flex items-center gap-2 text-xs" style="color:#475569">
                         <span>Pri: {{ c.priority }}</span>
-                        <i class="pi pi-angle-right" style="color:#1e293b"/>
+                        <i class="pi pi-angle-right" style="color:#64748b"/>
                       </div>
                     </div>
                   </div>
@@ -251,6 +248,9 @@ import Tab          from 'primevue/tab'
 import TabPanels    from 'primevue/tabpanels'
 import TabPanel     from 'primevue/tabpanel'
 import ProviderLogo from '@/components/ProviderLogo.vue'
+import PageHeader from '@/components/ui/PageHeader.vue'
+import EmptyState from '@/components/ui/EmptyState.vue'
+import { exportToCsv } from '@/composables/useCsvExport'
 
 const router = useRouter()
 const toast  = useToast()
@@ -325,6 +325,13 @@ async function toggleStatus(item: TerminalResponse) {
     await terminalApi.updateStatus(item.id, next)
     item.status = next as any
   } catch { /* ignore */ }
+}
+
+function exportCsv() {
+  exportToCsv('psp-terminals', items.value, [
+    { key: 'name', label: 'Name' }, { key: 'providerName', label: 'Provider' },
+    { key: 'providerBrand', label: 'Brand' }, { key: 'status', label: 'Status' }, { key: 'createdAt', label: 'Created' },
+  ])
 }
 
 async function openCreate() {
