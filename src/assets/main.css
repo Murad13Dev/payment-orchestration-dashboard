@@ -40,6 +40,11 @@
 /* ── Base ───────────────────────────────────────────────────────────────────── */
 *, *::before, *::after { box-sizing: border-box; }
 
+/* Tailwind preflight is off (PrimeVue conflict), so reset only the browser defaults
+   that leak through. :where() keeps specificity at zero, so any class still wins. */
+:where(button) { background: transparent; border: 0; padding: 0; font: inherit; color: inherit; cursor: pointer; }
+:where(p, h1, h2, h3, h4) { margin: 0; }
+
 html { -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
 
 body {

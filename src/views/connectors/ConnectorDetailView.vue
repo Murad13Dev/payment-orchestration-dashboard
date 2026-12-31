@@ -247,10 +247,13 @@ function fmtPct(v?: number | null) { return v != null ? v + '%' : '—' }
 
 const InfoRow = defineComponent({
   props: ['label', 'value'],
-  template: `<div class="flex justify-between items-center py-1 last:border-0" style="border-bottom:1px solid rgba(255,255,255,0.05)">
-    <span class="text-xs" style="color:#475569">{{ label }}</span>
-    <span class="font-semibold text-xs" style="color:#cbd5e1">{{ value }}</span>
-  </div>`
+  // Render function: the production Vue build has no runtime template compiler
+  setup(props) {
+    return () => h('div', { class: 'flex justify-between items-center py-1 last:border-0', style: 'border-bottom:1px solid rgba(255,255,255,0.05)' }, [
+      h('span', { class: 'text-xs', style: 'color:#94a3b8' }, props.label),
+      h('span', { class: 'font-semibold text-xs', style: 'color:#cbd5e1' }, props.value)
+    ])
+  }
 })
 
 const Section = defineComponent({
